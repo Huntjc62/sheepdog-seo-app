@@ -2792,7 +2792,7 @@ document.addEventListener('click',e=>{
   else if(a==='auRun')auRun();
   else if(a==='rpPdf')rpPdf();
   else if(a==='rpCopy')copy(rpText(),'Summary');
-  else if(a==='acct'){if(!can('edit_settings'))return toast('You don’t have permission to change account settings');acctDlg(false)};
+  else if(a==='acct'){if(!can('edit_settings'))return toast('You don’t have permission to change account settings');acctDlg(false)}
   else if(a==='newAcct'){if(!can('add_websites'))return toast('You don’t have permission to add websites');acctDlg(true)}
   else if(a==='agency'){if(dlg.open)dlg.close();agencyDlg()}
   else if(a==='addExtra')addExtra(false);
