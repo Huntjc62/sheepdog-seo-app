@@ -394,7 +394,9 @@ button.inv{background:var(--cy);border-color:var(--cy);color:#16130a}
 /* ---------- left sidebar navigation ---------- */
 .shell{display:grid;grid-template-columns:252px minmax(0,1fr);align-items:start}
 .shell:has(> .side[hidden]){grid-template-columns:minmax(0,1fr)}
-.shell>main.wrap{margin:0;width:100%;max-width:1240px}
+.shell>main.wrap{margin:0;width:100%;max-width:none}
+/* use the whole screen width: header spans it too, so it lines up with the sidebar and content */
+header .wrap,footer .wrap{max-width:none}
 .side{position:sticky;top:0;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;background:light-dark(#f5f6fb,#0f1124);border-right:1px solid var(--ln);padding:16px 12px 20px;display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 80px)}
 .side nav#tabs{display:flex;flex-direction:column;gap:2px;overflow:visible}
 .side .grp{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sl);margin:16px 10px 4px}
