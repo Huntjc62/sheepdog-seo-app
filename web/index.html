@@ -1271,7 +1271,7 @@ const sdOn=()=>!!window.SD?.profile;
 const can=n=>!sdOn()||SD.perm(n);
 const isAdm=()=>sdOn()&&SD.isAdmin;
 /* ---------- Sheepdog SEO: plans, accounts, demo ---------- */
-const DEMO_PID='p_heritage';
+const DEMO_PID='p__none';
 const FEAT={
   opps:['Action plan & opportunities','A prioritised to-do list built from rankings, audits and backlinks, and the keywords closest to the top 3.'],
   groups:['Keyword groups & share of voice','Group keywords by service, place or theme and see your share of the clicks against competitors.'],
@@ -1303,7 +1303,8 @@ const TIERS={
 const TORD=['starter','growth','enterprise'];
 const gbp=n=>'£'+n.toLocaleString('en-GB');
 const yearly=t=>TIERS[t].p*10;
-const monthly=()=>myPlan()==='agency'?null:TIERS[myPlan()].p+45*extras();
+const comp=()=>!!docs.s_plan?.comp; // complimentary: set by an admin, no charge
+const monthly=()=>myPlan()==='agency'?null:comp()?0:TIERS[myPlan()].p+45*extras();
 let DEMO=new Set(),RO_OWN=false,RO_DEMO=true,CD=null,DBH=null,UID=null,GRANT=null,MYENQ=null,ENQS=null,GRANTS=null;
 try{DEMO=new Set(JSON.parse(localStorage.getItem('sheepdog-seo-v1')||'{}').dm||[])}catch(e){}
 const isDemo=()=>ui.pid===DEMO_PID;
@@ -1399,7 +1400,7 @@ function renderPlan(){
     if(RO_OWN||GRANT||(sdOn()&&!isAdm()))return'';const up=TORD.indexOf(t)>TORD.indexOf(cur);return`<button class="${up?'pri':''}" data-plan="${t}">${up?'Upgrade':'Switch'} to ${esc(TIERS[t].n)}</button>`};
   const rows=[...BASEF.map(([a,d])=>[a,d,null]),...Object.entries(FEAT).map(([k,[a,d]])=>[a,d,k])];
   $('#v-plan').innerHTML=`
-  <section><div class="chh"><h2>${own?`You’re on ${esc(TIERS[myPlan()].n)}`:`Plans for your business`}</h2>${own?`<span class="hint">${n} of ${cap===Infinity?'unlimited':cap} website${cap===1?'':'s'}${extras()&&myPlan()!=="agency"?` (${TIERS[myPlan()].sites} included + ${extras()} extra)`:''}${monthly()!=null?` · ${gbp(monthly())} a month`:''} · ${num(kn)} of ${num(TIERS[cur].kw)} keywords on ${esc(p?.name||'this account')}</span>`:''}</div>
+  <section><div class="chh"><h2>${own?`You’re on ${esc(TIERS[myPlan()].n)}`:`Plans for your business`}</h2>${own?`<span class="hint">${n} of ${cap===Infinity?'unlimited':cap} website${cap===1?'':'s'}${extras()&&myPlan()!=="agency"?` (${TIERS[myPlan()].sites} included + ${extras()} extra)`:''}${monthly()!=null?(comp()?' · no charge':` · ${gbp(monthly())} a month`):''} · ${num(kn)} of ${num(TIERS[cur].kw)} keywords on ${esc(p?.name||'this account')}</span>`:''}</div>
   ${own&&!RO_OWN?usageCard():''}
   <p class="note" style="margin:0 0 14px">Every plan is for one business. Starter includes 1 website, Growth 2 and Enterprise 5. Add more websites for ${EXTRA} a month each.</p>
   <div class="tiers${AGC?' t4':''}">${ALL.map(t=>`<div class="tier${t==='agency'?' ag':''}${t===cur&&t!=='agency'&&!GRANT?' on':''}${t==='agency'&&GRANT&&own?' on':''}"><span class="eyebrow">${esc(TIERS[t].n)}</span><p class="hint">${esc(TIERS[t].tag)}</p>${TIERS[t].rec?'<span class="rec">Most popular</span>':''}<div class="price">${t==='agency'?'Custom':gbp(TIERS[t].p)}<small>${t==='agency'?' pricing':' a month'}</small></div><span class="hint">${t==='agency'?'Get in touch for a quote':`or ${gbp(yearly(t))} a year (2 months free)`}</span><b class="lim">${lim(t)}</b>
@@ -1442,10 +1443,10 @@ function updNav(){
   {const u=$('#tabs [data-tab=users]');if(u)u.hidden=!isAdm();const pl=$('#tabs [data-tab=plan]');if(pl)pl.hidden=!can('see_plan')}
   const own=!isDemo(),cur=tier(),cap=siteCap(),n=ownProjects().length,kn=S?.ks.length||0,kc=TIERS[cur].kw;
   const bar=(v,m)=>`<span class="mt"><i style="width:${m===Infinity?Math.min(100,v*4):Math.min(100,Math.round(v/m*100))}%"></i></span>`;
-  $('#sidef').innerHTML=own?`<div class="sfh"><b>${esc(TIERS[cur].n)} plan</b>${RO?'':`<button type="button" class="linkb" data-tab="plan">${cur==='enterprise'||cur==='agency'?'Manage':'Upgrade'}</button>`}</div>
+  $('#sidef').innerHTML=own?`<div class="sfh"><b>${esc(TIERS[cur].n)} plan${comp()?' <span class="sub">· no charge</span>':''}</b>${RO?'':`<button type="button" class="linkb" data-tab="plan">${cur==='enterprise'||cur==='agency'?'Manage':'Upgrade'}</button>`}</div>
     <div class="su"><span>Websites</span><span>${n} of ${cap===Infinity?'unlimited':cap}</span></div>${bar(n,cap)}
     <div class="su"><span>Keywords</span><span>${num(kn)} of ${num(kc)}</span></div>${bar(kn,kc)}${rtMeterSide()}${CAPS[cur]?(()=>{const ks=Object.keys(CAP_N),pc=Math.max(...ks.map(k=>capOf(k)?usedOf(k)/capOf(k):0));const p2=Math.min(100,Math.round(pc*100));return`<div class="su"><span>Research &amp; checks</span><span${pc>=1?' class="lose"':''}>${p2}%</span></div><span class="mt${pc>=1?' over':pc>.85?' warn':''}" title="${ks.map(k=>`${CAP_N[k][0]}: ${usedOf(k)} of ${capOf(k)}`).join(' · ')}"><i style="width:${p2}%"></i></span>`})():''}`
-   :`<div class="sfh"><b>Demo account</b></div><p class="hint" style="margin:0 0 8px">Showing ${esc(p?.name||'the demo')} on the ${esc(TIERS[cur].n)} plan.</p>${RO_OWN?'':'<button type="button" class="sm pri" data-act="newAcct" style="width:100%">Add your own website</button>'}`;
+   :`<div class="sfh"><b>Demo account</b></div><p class="hint" style="margin:0 0 8px">Showing ${esc(p?.name||'the demo')} on the ${esc(TIERS[cur].n)} plan.</p>${RO_OWN||!can('add_websites')?'':'<button type="button" class="sm pri" data-act="newAcct" style="width:100%">Add your own website</button>'}`;
   if(sdOn()){const pr=SD.profile;if(!can('see_plan')&&own)$('#sidef').innerHTML='';$('#sidef').insertAdjacentHTML('beforeend',`<div class="sme"><span class="av" aria-hidden="true">${esc((pr.full_name||pr.email||'?').trim()[0].toUpperCase())}</span><span class="grow"><b>${esc(pr.full_name||pr.email)}</b><span class="sub">${esc(ROLES[pr.role]?.[0]||pr.role)}</span></span><button type="button" class="linkb" data-act="signOut">Sign out</button></div>`)}
 }
 const LOC_N=()=>BR.length;
@@ -1537,7 +1538,7 @@ const secName=k=>({branches:`${LOC} performance`,bkw:`${LOC} keywords`,bopps:`${
 function renderBnr(){
   const e=$('#bnr');if(!e)return;const p=P();
   if(!p){e.innerHTML='';return}
-  if(isDemo())e.innerHTML=`<div class="bnr"><span class="grow"><b>Demo account.</b> Real data for ${esc(p.name)}, shown as the ${esc(TIERS[tier()].n)} plan${RO_DEMO?'. It’s view only.':'. You can edit it because you manage this page.'}</span><span class="chips">${TORD.map(t=>`<button class="chip" data-dtier="${t}" aria-pressed="${tier()===t}">${esc(TIERS[t].n)}</button>`).join('')}</span>${RO_OWN?'':'<button class="sm pri" data-act="newAcct">Add your own website</button>'}</div>`;
+  if(isDemo())e.innerHTML=`<div class="bnr"><span class="grow"><b>Demo account.</b> Real data for ${esc(p.name)}, shown as the ${esc(TIERS[tier()].n)} plan${RO_DEMO?'. It’s view only.':'. You can edit it because you manage this page.'}</span><span class="chips">${TORD.map(t=>`<button class="chip" data-dtier="${t}" aria-pressed="${tier()===t}">${esc(TIERS[t].n)}</button>`).join('')}</span>${RO_OWN||!can('add_websites')?'':'<button class="sm pri" data-act="newAcct">Add your own website</button>'}</div>`;
   else if(overLimit(p))e.innerHTML=`<div class="bnr warn"><span class="grow"><b>${esc(p.name)} is over your plan’s website limit,</b> so it’s view only. Add an extra website for ${EXTRA} a month, or delete one you no longer need.</span><button class="sm pri" data-act="addExtra">Add a website for ${EXTRA}/month</button><button class="sm del" data-act="delProj">Delete this website</button></div>`;
   else if(RO_OWN)e.innerHTML=`<div class="bnr"><span class="grow"><b>View only.</b> Ask the page owner for Contributor access to add your own websites.</span></div>`;
   else e.innerHTML='';
@@ -2791,8 +2792,8 @@ document.addEventListener('click',e=>{
   else if(a==='auRun')auRun();
   else if(a==='rpPdf')rpPdf();
   else if(a==='rpCopy')copy(rpText(),'Summary');
-  else if(a==='acct')acctDlg(false);
-  else if(a==='newAcct')acctDlg(true);
+  else if(a==='acct'){if(!can('edit_settings'))return toast('You don’t have permission to change account settings');acctDlg(false)};
+  else if(a==='newAcct'){if(!can('add_websites'))return toast('You don’t have permission to add websites');acctDlg(true)}
   else if(a==='agency'){if(dlg.open)dlg.close();agencyDlg()}
   else if(a==='addExtra')addExtra(false);
   else if(a==='dropExtra')dropExtra();
@@ -2877,7 +2878,7 @@ function renderUsers(){
   ${L.map(u=>{const pl=u.plan?.plan;return`<tr data-act="uEdit" data-id="${esc(u.id)}" tabindex="0"><td><b>${esc(u.full_name||u.email)}</b>${u.id===SD.uid?' <span class="newt fol">You</span>':''}<div class="sub">${esc(u.email)}</div></td>
    <td><span class="rolep r-${esc(u.role)}">${esc(ROLES[u.role]?.[0]||u.role)}</span></td>
    <td class="sub">${u.role==='admin'||u.all_sites?'All websites':u.sites.length?esc(u.sites.slice(0,2).map(siteName).join(', '))+(u.sites.length>2?` +${u.sites.length-2}`:''):'None yet'}</td>
-   <td>${pl&&TIERS[pl]?esc(TIERS[pl].n)+(u.plan.extra?` +${u.plan.extra}`:''):'<span class="sub">Starter</span>'}</td>
+   <td>${pl&&TIERS[pl]?esc(TIERS[pl].n)+(u.plan.extra?` +${u.plan.extra}`:'')+(u.plan.comp?'<div class="sub">No charge</div>':''):'<span class="sub">Starter</span>'}</td>
    <td>${u.status==='suspended'?'<span class="lose"><b>Suspended</b></span>':u.confirmed?'Active':'<span class="sub">Invite sent</span>'}</td>
    <td class="sub">${u.last_sign_in_at?fmtDay(ymd(new Date(u.last_sign_in_at))):'Never'}</td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No one matches.</td></tr>'}
   </tbody></table></div></div>
@@ -2897,11 +2898,12 @@ function userDlg(id){
    <div class="kpick" id="uSiteList">${sites.map(s=>`<label class="chk"><input type="checkbox" name="site" value="${esc(s.id)}"${u.sites.includes(s.id)?' checked':''}> <span>${esc(s.name||s.id)} <span class="sub">${esc(s.domain||'')}</span></span></label>`).join('')||'<p class="hint">No websites yet. Add one from the sidebar first.</p>'}</div></fieldset>
   <fieldset><legend>Plan</legend><div class="grid2"><label><span>Plan</span><select name="plan">${TORD.map(t=>`<option value="${t}"${(u.plan?.plan||'starter')===t?' selected':''}>${esc(TIERS[t].n)} (${gbp(TIERS[t].p)} a month)</option>`).join('')}</select></label>
    <label><span>Extra websites (${EXTRA} a month each)</span><input name="extra" type="number" min="0" max="50" value="${+u.plan?.extra||0}"></label></div>
+   <label class="chk" style="margin-top:10px"><input type="checkbox" name="comp"${u.plan?.comp?' checked':''}> <span><b>No charge</b> <span class="sub">(complimentary: same allowances, nothing to pay)</span></span></label>
    <p class="hint" style="margin:6px 0 0">Sets the allowances for the websites this person adds. Staff working on clients’ websites can stay on Starter.</p></fieldset>
   ${id&&!me?`<div class="row udanger"><button type="button" class="sm" data-act="uResend" data-id="${esc(id)}">${u.confirmed?'Send password reset':'Resend invite'}</button><button type="button" class="sm${u.status==='suspended'?'':' del'}" data-act="uSuspend" data-id="${esc(id)}" data-on="${u.status==='suspended'?0:1}">${u.status==='suspended'?'Restore access':'Suspend'}</button><button type="button" class="sm del" data-act="uRemove" data-id="${esc(id)}">Remove user</button></div>`:''}`,
   fd=>{
     const role=fd.get('role')||u.role,perms={};Object.keys(PERM_N).forEach(n=>{const d=(SD.ROLE_DEFAULTS[role]||[]).includes(n),v=!!fd.get('pm_'+n);if(role!=='admin'&&v!==d)perms[n]=v});
-    const body={full_name:String(fd.get('full_name')||'').trim(),role,perms,all_sites:!!fd.get('all_sites'),sites:fd.getAll('site'),plan:fd.get('plan'),extra:Math.max(0,Math.min(50,+fd.get('extra')||0))};
+    const body={full_name:String(fd.get('full_name')||'').trim(),role,perms,all_sites:!!fd.get('all_sites'),sites:fd.getAll('site'),plan:fd.get('plan'),extra:Math.max(0,Math.min(50,+fd.get('extra')||0)),comp:!!fd.get('comp')};
     if(!id){body.email=String(fd.get('email')||'').trim();if(!body.email){toast('Enter their email');return false}}
     else body.id=id;
     saveUser(id?'update':'invite',body);

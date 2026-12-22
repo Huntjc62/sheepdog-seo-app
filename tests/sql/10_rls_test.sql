@@ -57,3 +57,4 @@ select 'editor deletes website', t('00000000-0000-0000-0000-00000000000c', $q$de
 \echo --- suspension
 update profiles set status='suspended' where email='editor@x.test';
 select 'suspended editor reads', t('00000000-0000-0000-0000-00000000000c', $q$select count(*)::text from docs$q$);
+

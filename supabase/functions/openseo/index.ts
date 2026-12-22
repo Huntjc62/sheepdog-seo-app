@@ -92,20 +92,21 @@ Deno.serve(async (req) => {
 
   // Which website is this for? The person must be able to open it.
   const project = typeof args.projectId === "string" ? args.projectId : "";
-  if (SETUP.has(tool) || !project) {
-    if (!(p.role === "admin" || hasPerm(p, "edit_settings")))
-      return json({ payload: { ok: false, error: "Only people who can change account settings can link OpenSEO. Ask your admin." } });
-  } else if (p.role !== "admin" && !p.all_sites) {
+  if (SETUP.has(tool)) {
+    // Lists every OpenSEO project on the account, so admins only
+    if (p.role !== "admin") return json({ payload: { ok: false, error: "Only admins can link websites to OpenSEO." } });
+  } else if (project && p.role !== "admin") {
     const sb = admin();
-    const { data: sites } = await sb.from("docs").select("id").eq("col", "ws").like("id", "p\\_%").eq("data->oseo->>id", project);
-    const ids = (sites ?? []).map((s) => s.id);
-    const { data: acc } = ids.length
-      ? await sb.from("site_access").select("site").eq("user_id", p.id).in("site", ids)
-      : { data: [] };
-    // A project already linked to a website you can't open is off limits. One not linked yet
-    // (while it's being set up) is open only to people who can change account settings.
-    if (!acc?.length && (ids.length || !hasPerm(p, "edit_settings")))
-      return json({ payload: { ok: false, error: "You don’t have access to that website." } });
+    const { data: sites } = await sb.from("docs").select("col,id").in("col", ["ws", "trk"]).like("id", "p\\_%").eq("data->oseo->>id", project);
+    const ws = (sites ?? []).filter((s) => s.col === "ws").map((s) => s.id);
+    const all = (sites ?? []).map((s) => s.id);
+    let ok = p.all_sites && ws.length > 0;
+    if (!ok && all.length) {
+      const { data: acc } = await sb.from("site_access").select("site").eq("user_id", p.id).in("site", all);
+      ok = !!acc?.length;
+    }
+    // A project that isn't linked to a website you can open (or to any website) is off limits
+    if (!ok) return json({ payload: { ok: false, error: "You don’t have access to that website’s OpenSEO data." } });
   }
 
   try {

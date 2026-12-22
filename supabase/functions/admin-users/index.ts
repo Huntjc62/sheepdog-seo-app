@@ -45,11 +45,12 @@ Deno.serve(async (req) => {
         if (error) throw error;
       }
     }
-    if (typeof b.plan === "string" || typeof b.extra === "number") {
+    if (typeof b.plan === "string" || typeof b.extra === "number" || typeof b.comp === "boolean") {
       const { data: cur } = await sb.from("docs").select("data").eq("col", "priv").eq("id", "s_plan").eq("owner", id).maybeSingle();
       const d = { ...(cur?.data ?? {}), id: "s_plan" } as Record<string, unknown>;
       if (typeof b.plan === "string") { if (!PLANS.includes(b.plan)) throw new Error("Unknown plan"); d.plan = b.plan; }
       if (typeof b.extra === "number") d.extra = Math.max(0, Math.min(50, Math.floor(b.extra)));
+      if (typeof b.comp === "boolean") d.comp = b.comp;
       d.at = Date.now();
       const { error } = await sb.from("docs").upsert({ col: "priv", id: "s_plan", owner: id, okey: id, data: d }, { onConflict: "col,id,okey" });
       if (error) throw error;

@@ -15,3 +15,5 @@ rep("\nfromHash();render();\n", "\n"+open('src/users.js').read()+"\nfromHash();r
 rep("<script>new MutationObserver(", '<script src="config.js"></script>\n<script src="vendor/supabase-2.121.0.js"></script>\n<script src="sd-auth.js"></script>\n<script>new MutationObserver(')
 src=src.replace("<title>", "<meta name=\"robots\" content=\"noindex\">\n<title>", 1)
 src=src.replace('</style>', open('src/web.css').read()+'</style>',1)
+# No shared demo in the standalone version: Heritage Healthcare is a real client website here
+rep("const DEMO_PID='p_heritage';", "const DEMO_PID='p__none';")

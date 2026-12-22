@@ -19,7 +19,7 @@ function renderUsers(){
   ${L.map(u=>{const pl=u.plan?.plan;return`<tr data-act="uEdit" data-id="${esc(u.id)}" tabindex="0"><td><b>${esc(u.full_name||u.email)}</b>${u.id===SD.uid?' <span class="newt fol">You</span>':''}<div class="sub">${esc(u.email)}</div></td>
    <td><span class="rolep r-${esc(u.role)}">${esc(ROLES[u.role]?.[0]||u.role)}</span></td>
    <td class="sub">${u.role==='admin'||u.all_sites?'All websites':u.sites.length?esc(u.sites.slice(0,2).map(siteName).join(', '))+(u.sites.length>2?` +${u.sites.length-2}`:''):'None yet'}</td>
-   <td>${pl&&TIERS[pl]?esc(TIERS[pl].n)+(u.plan.extra?` +${u.plan.extra}`:''):'<span class="sub">Starter</span>'}</td>
+   <td>${pl&&TIERS[pl]?esc(TIERS[pl].n)+(u.plan.extra?` +${u.plan.extra}`:'')+(u.plan.comp?'<div class="sub">No charge</div>':''):'<span class="sub">Starter</span>'}</td>
    <td>${u.status==='suspended'?'<span class="lose"><b>Suspended</b></span>':u.confirmed?'Active':'<span class="sub">Invite sent</span>'}</td>
    <td class="sub">${u.last_sign_in_at?fmtDay(ymd(new Date(u.last_sign_in_at))):'Never'}</td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No one matches.</td></tr>'}
   </tbody></table></div></div>
@@ -39,11 +39,12 @@ function userDlg(id){
    <div class="kpick" id="uSiteList">${sites.map(s=>`<label class="chk"><input type="checkbox" name="site" value="${esc(s.id)}"${u.sites.includes(s.id)?' checked':''}> <span>${esc(s.name||s.id)} <span class="sub">${esc(s.domain||'')}</span></span></label>`).join('')||'<p class="hint">No websites yet. Add one from the sidebar first.</p>'}</div></fieldset>
   <fieldset><legend>Plan</legend><div class="grid2"><label><span>Plan</span><select name="plan">${TORD.map(t=>`<option value="${t}"${(u.plan?.plan||'starter')===t?' selected':''}>${esc(TIERS[t].n)} (${gbp(TIERS[t].p)} a month)</option>`).join('')}</select></label>
    <label><span>Extra websites (${EXTRA} a month each)</span><input name="extra" type="number" min="0" max="50" value="${+u.plan?.extra||0}"></label></div>
+   <label class="chk" style="margin-top:10px"><input type="checkbox" name="comp"${u.plan?.comp?' checked':''}> <span><b>No charge</b> <span class="sub">(complimentary: same allowances, nothing to pay)</span></span></label>
    <p class="hint" style="margin:6px 0 0">Sets the allowances for the websites this person adds. Staff working on clients’ websites can stay on Starter.</p></fieldset>
   ${id&&!me?`<div class="row udanger"><button type="button" class="sm" data-act="uResend" data-id="${esc(id)}">${u.confirmed?'Send password reset':'Resend invite'}</button><button type="button" class="sm${u.status==='suspended'?'':' del'}" data-act="uSuspend" data-id="${esc(id)}" data-on="${u.status==='suspended'?0:1}">${u.status==='suspended'?'Restore access':'Suspend'}</button><button type="button" class="sm del" data-act="uRemove" data-id="${esc(id)}">Remove user</button></div>`:''}`,
   fd=>{
     const role=fd.get('role')||u.role,perms={};Object.keys(PERM_N).forEach(n=>{const d=(SD.ROLE_DEFAULTS[role]||[]).includes(n),v=!!fd.get('pm_'+n);if(role!=='admin'&&v!==d)perms[n]=v});
-    const body={full_name:String(fd.get('full_name')||'').trim(),role,perms,all_sites:!!fd.get('all_sites'),sites:fd.getAll('site'),plan:fd.get('plan'),extra:Math.max(0,Math.min(50,+fd.get('extra')||0))};
+    const body={full_name:String(fd.get('full_name')||'').trim(),role,perms,all_sites:!!fd.get('all_sites'),sites:fd.getAll('site'),plan:fd.get('plan'),extra:Math.max(0,Math.min(50,+fd.get('extra')||0)),comp:!!fd.get('comp')};
     if(!id){body.email=String(fd.get('email')||'').trim();if(!body.email){toast('Enter their email');return false}}
     else body.id=id;
     saveUser(id?'update':'invite',body);

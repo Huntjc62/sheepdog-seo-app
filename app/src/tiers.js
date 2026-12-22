@@ -37,7 +37,8 @@ const TIERS={
 const TORD=['starter','growth','enterprise'];
 const gbp=n=>'£'+n.toLocaleString('en-GB');
 const yearly=t=>TIERS[t].p*10;
-const monthly=()=>myPlan()==='agency'?null:TIERS[myPlan()].p+45*extras();
+const comp=()=>!!docs.s_plan?.comp; // complimentary: set by an admin, no charge
+const monthly=()=>myPlan()==='agency'?null:comp()?0:TIERS[myPlan()].p+45*extras();
 let DEMO=new Set(),RO_OWN=false,RO_DEMO=true,CD=null,DBH=null,UID=null,GRANT=null,MYENQ=null,ENQS=null,GRANTS=null;
 try{DEMO=new Set(JSON.parse(localStorage.getItem('sheepdog-seo-v1')||'{}').dm||[])}catch(e){}
 const isDemo=()=>ui.pid===DEMO_PID;
@@ -133,7 +134,7 @@ function renderPlan(){
     if(RO_OWN||GRANT||(sdOn()&&!isAdm()))return'';const up=TORD.indexOf(t)>TORD.indexOf(cur);return`<button class="${up?'pri':''}" data-plan="${t}">${up?'Upgrade':'Switch'} to ${esc(TIERS[t].n)}</button>`};
   const rows=[...BASEF.map(([a,d])=>[a,d,null]),...Object.entries(FEAT).map(([k,[a,d]])=>[a,d,k])];
   $('#v-plan').innerHTML=`
-  <section><div class="chh"><h2>${own?`You’re on ${esc(TIERS[myPlan()].n)}`:`Plans for your business`}</h2>${own?`<span class="hint">${n} of ${cap===Infinity?'unlimited':cap} website${cap===1?'':'s'}${extras()&&myPlan()!=="agency"?` (${TIERS[myPlan()].sites} included + ${extras()} extra)`:''}${monthly()!=null?` · ${gbp(monthly())} a month`:''} · ${num(kn)} of ${num(TIERS[cur].kw)} keywords on ${esc(p?.name||'this account')}</span>`:''}</div>
+  <section><div class="chh"><h2>${own?`You’re on ${esc(TIERS[myPlan()].n)}`:`Plans for your business`}</h2>${own?`<span class="hint">${n} of ${cap===Infinity?'unlimited':cap} website${cap===1?'':'s'}${extras()&&myPlan()!=="agency"?` (${TIERS[myPlan()].sites} included + ${extras()} extra)`:''}${monthly()!=null?(comp()?' · no charge':` · ${gbp(monthly())} a month`):''} · ${num(kn)} of ${num(TIERS[cur].kw)} keywords on ${esc(p?.name||'this account')}</span>`:''}</div>
   ${own&&!RO_OWN?usageCard():''}
   <p class="note" style="margin:0 0 14px">Every plan is for one business. Starter includes 1 website, Growth 2 and Enterprise 5. Add more websites for ${EXTRA} a month each.</p>
   <div class="tiers${AGC?' t4':''}">${ALL.map(t=>`<div class="tier${t==='agency'?' ag':''}${t===cur&&t!=='agency'&&!GRANT?' on':''}${t==='agency'&&GRANT&&own?' on':''}"><span class="eyebrow">${esc(TIERS[t].n)}</span><p class="hint">${esc(TIERS[t].tag)}</p>${TIERS[t].rec?'<span class="rec">Most popular</span>':''}<div class="price">${t==='agency'?'Custom':gbp(TIERS[t].p)}<small>${t==='agency'?' pricing':' a month'}</small></div><span class="hint">${t==='agency'?'Get in touch for a quote':`or ${gbp(yearly(t))} a year (2 months free)`}</span><b class="lim">${lim(t)}</b>
@@ -176,10 +177,10 @@ function updNav(){
   {const u=$('#tabs [data-tab=users]');if(u)u.hidden=!isAdm();const pl=$('#tabs [data-tab=plan]');if(pl)pl.hidden=!can('see_plan')}
   const own=!isDemo(),cur=tier(),cap=siteCap(),n=ownProjects().length,kn=S?.ks.length||0,kc=TIERS[cur].kw;
   const bar=(v,m)=>`<span class="mt"><i style="width:${m===Infinity?Math.min(100,v*4):Math.min(100,Math.round(v/m*100))}%"></i></span>`;
-  $('#sidef').innerHTML=own?`<div class="sfh"><b>${esc(TIERS[cur].n)} plan</b>${RO?'':`<button type="button" class="linkb" data-tab="plan">${cur==='enterprise'||cur==='agency'?'Manage':'Upgrade'}</button>`}</div>
+  $('#sidef').innerHTML=own?`<div class="sfh"><b>${esc(TIERS[cur].n)} plan${comp()?' <span class="sub">· no charge</span>':''}</b>${RO?'':`<button type="button" class="linkb" data-tab="plan">${cur==='enterprise'||cur==='agency'?'Manage':'Upgrade'}</button>`}</div>
     <div class="su"><span>Websites</span><span>${n} of ${cap===Infinity?'unlimited':cap}</span></div>${bar(n,cap)}
     <div class="su"><span>Keywords</span><span>${num(kn)} of ${num(kc)}</span></div>${bar(kn,kc)}${rtMeterSide()}${CAPS[cur]?(()=>{const ks=Object.keys(CAP_N),pc=Math.max(...ks.map(k=>capOf(k)?usedOf(k)/capOf(k):0));const p2=Math.min(100,Math.round(pc*100));return`<div class="su"><span>Research &amp; checks</span><span${pc>=1?' class="lose"':''}>${p2}%</span></div><span class="mt${pc>=1?' over':pc>.85?' warn':''}" title="${ks.map(k=>`${CAP_N[k][0]}: ${usedOf(k)} of ${capOf(k)}`).join(' · ')}"><i style="width:${p2}%"></i></span>`})():''}`
-   :`<div class="sfh"><b>Demo account</b></div><p class="hint" style="margin:0 0 8px">Showing ${esc(p?.name||'the demo')} on the ${esc(TIERS[cur].n)} plan.</p>${RO_OWN?'':'<button type="button" class="sm pri" data-act="newAcct" style="width:100%">Add your own website</button>'}`;
+   :`<div class="sfh"><b>Demo account</b></div><p class="hint" style="margin:0 0 8px">Showing ${esc(p?.name||'the demo')} on the ${esc(TIERS[cur].n)} plan.</p>${RO_OWN||!can('add_websites')?'':'<button type="button" class="sm pri" data-act="newAcct" style="width:100%">Add your own website</button>'}`;
   if(sdOn()){const pr=SD.profile;if(!can('see_plan')&&own)$('#sidef').innerHTML='';$('#sidef').insertAdjacentHTML('beforeend',`<div class="sme"><span class="av" aria-hidden="true">${esc((pr.full_name||pr.email||'?').trim()[0].toUpperCase())}</span><span class="grow"><b>${esc(pr.full_name||pr.email)}</b><span class="sub">${esc(ROLES[pr.role]?.[0]||pr.role)}</span></span><button type="button" class="linkb" data-act="signOut">Sign out</button></div>`)}
 }
 const LOC_N=()=>BR.length;
@@ -271,7 +272,7 @@ const secName=k=>({branches:`${LOC} performance`,bkw:`${LOC} keywords`,bopps:`${
 function renderBnr(){
   const e=$('#bnr');if(!e)return;const p=P();
   if(!p){e.innerHTML='';return}
-  if(isDemo())e.innerHTML=`<div class="bnr"><span class="grow"><b>Demo account.</b> Real data for ${esc(p.name)}, shown as the ${esc(TIERS[tier()].n)} plan${RO_DEMO?'. It’s view only.':'. You can edit it because you manage this page.'}</span><span class="chips">${TORD.map(t=>`<button class="chip" data-dtier="${t}" aria-pressed="${tier()===t}">${esc(TIERS[t].n)}</button>`).join('')}</span>${RO_OWN?'':'<button class="sm pri" data-act="newAcct">Add your own website</button>'}</div>`;
+  if(isDemo())e.innerHTML=`<div class="bnr"><span class="grow"><b>Demo account.</b> Real data for ${esc(p.name)}, shown as the ${esc(TIERS[tier()].n)} plan${RO_DEMO?'. It’s view only.':'. You can edit it because you manage this page.'}</span><span class="chips">${TORD.map(t=>`<button class="chip" data-dtier="${t}" aria-pressed="${tier()===t}">${esc(TIERS[t].n)}</button>`).join('')}</span>${RO_OWN||!can('add_websites')?'':'<button class="sm pri" data-act="newAcct">Add your own website</button>'}</div>`;
   else if(overLimit(p))e.innerHTML=`<div class="bnr warn"><span class="grow"><b>${esc(p.name)} is over your plan’s website limit,</b> so it’s view only. Add an extra website for ${EXTRA} a month, or delete one you no longer need.</span><button class="sm pri" data-act="addExtra">Add a website for ${EXTRA}/month</button><button class="sm del" data-act="delProj">Delete this website</button></div>`;
   else if(RO_OWN)e.innerHTML=`<div class="bnr"><span class="grow"><b>View only.</b> Ask the page owner for Contributor access to add your own websites.</span></div>`;
   else e.innerHTML='';

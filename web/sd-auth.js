@@ -174,11 +174,11 @@
     const btn = f.querySelector('button'); btn.disabled = true;
     try {
       if (kind === 'signin') {
-        const { error } = await SD.sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+        const { error } = await SD.sb.auth.signInWithPassword({ email: f.email.value.trim().toLowerCase(), password: f.password.value });
         if (error) throw new Error(/invalid/i.test(error.message) ? 'That email and password don’t match. Try again, or reset your password.' : error.message);
         await start();
       } else if (kind === 'forgot') {
-        const { error } = await SD.sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: location.origin + location.pathname });
+        const { error } = await SD.sb.auth.resetPasswordForEmail(f.email.value.trim().toLowerCase(), { redirectTo: location.origin + location.pathname });
         if (error) throw error;
         screen('signin', 'If that email has an account, a reset link is on its way.', true);
       } else if (kind === 'setpw') {
