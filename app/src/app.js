@@ -107,7 +107,7 @@ function renderOverview(){
   const ring=(v,lbl)=>{const R=34,Lc=2*Math.PI*R;return`<div class="ringw"><svg viewBox="0 0 84 84" class="ring2" aria-hidden="true"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--ln)" stroke-width="9"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${v>=90?'var(--good)':v>=50?'var(--cy)':'var(--pk2)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(v||0)/100*Lc} ${Lc}" transform="rotate(-90 42 42)"/></svg><b>${v??'—'}</b><span>${esc(lbl)}</span></div>`};
   const open=acts.filter(a=>a.s!=='done'),done=acts.length-open.length;
   const bmax=Math.max(1,...br.map(b=>b.cl));
-  const k=(l,v,s='')=>`<div class="kpi"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  const k=(l,v,s='',g)=>g?`<button type="button" class="kpi go" ${goA(...g)}><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}<em class="goa" aria-hidden="true">→</em></button>`:`<div class="kpi"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
   $('#v-overview').innerHTML=`
   <section class="hero"><div class="hero-t">
     <span class="eyebrow">Search visibility · ${esc(p.domain)}</span>
@@ -116,14 +116,14 @@ function renderOverview(){
     <div class="row"><button class="pri inv" data-tab="opps">See the opportunities</button><button class="ghost inv2" data-tab="tech">Technical health</button></div>
   </div><div class="hero-s" aria-hidden="true"></div></section>
   <section class="kpis k8">
-    ${k('Keywords ranking in Google',num(total||S.rk.length),total?`top ${S.ks.length} tracked here`:'')}
-    ${k('In the top 3',num(S.t3),`${S.ks.length?Math.round(S.t3/S.ks.length*100):0}% of tracked`)}
-    ${k('On page 1',num(S.t10),`${num(S.s20)} more on page 2`)}
-    ${k('Est. visits / month',num(S.cl),'from tracked keywords')}
-    ${!has('links')?k('Websites linking to you',lockTag('links')):k('Websites linking to you',num(B?.sum?.referringDomains),B?`${num(B.sum.backlinks)} links · rank ${num(B.sum.rank)}`:'')}
-    ${has('locations')&&BR.length?k(`${LOCS} on page 1`,`${br.filter(b=>b.t10).length}<small style="display:inline;font-size:16px"> / ${BR.length}</small>`,'with a top-10 keyword'):k('Keywords tracked',num(S.ks.length),`of ${num(kwCap())} on your plan`)}
-    ${!has('tech')?k('Site health',lockTag('tech'))+k('Mobile speed',lockTag('tech')):k('Site health',as?.health!=null?as.health+'%':'—',as?`${as.warnPages} of ${as.n} pages need a fix`:'')
-    +k('Mobile speed',as?.mob!=null?as.mob+'/100':'—',as?`desktop ${as.dsk}/100`:'')}
+    ${k('Keywords ranking in Google',num(total||S.rk.length),total?`top ${S.ks.length} tracked here`:'',['rankings',{band:'rk'}])}
+    ${k('In the top 3',num(S.t3),`${S.ks.length?Math.round(S.t3/S.ks.length*100):0}% of tracked`,['rankings',{band:'t3'}])}
+    ${k('On page 1',num(S.t10),`${num(S.s20)} more on page 2`,['rankings',{band:'p10'}])}
+    ${k('Est. visits / month',num(S.cl),'from tracked keywords',['opps',{to:'#oppTable'}])}
+    ${!has('links')?k('Websites linking to you',lockTag('links')):k('Websites linking to you',num(B?.sum?.referringDomains),B?`${num(B.sum.backlinks)} links · rank ${num(B.sum.rank)}`:'',['data',{to:'#blD'}])}
+    ${has('locations')&&BR.length?k(`${LOCS} on page 1`,`${br.filter(b=>b.t10).length}<small style="display:inline;font-size:16px"> / ${BR.length}</small>`,'with a top-10 keyword',['branches',{}]):k('Keywords tracked',num(S.ks.length),`of ${num(kwCap())} on your plan`,['rankings',{band:''}])}
+    ${!has('tech')?k('Site health',lockTag('tech'))+k('Mobile speed',lockTag('tech')):k('Site health',as?.health!=null?as.health+'%':'—',as?`${as.warnPages} of ${as.n} pages need a fix`:'',['tech',{to:'#techIss'}])
+    +k('Mobile speed',as?.mob!=null?as.mob+'/100':'—',as?`desktop ${as.dsk}/100`:'',['tech',{to:'#techSpeed'}])}
   </section>
   <section class="ov2">
     ${!has('opps')?lockCard('opps'):`<div class="card"><div class="chh"><h2>Top actions</h2><span class="hint">${done} of ${acts.length} done</span></div>
@@ -134,7 +134,7 @@ function renderOverview(){
       ${has('locations')&&BR.length?`<div class="card"><div class="chh"><h3>${esc(LOC)} leaderboard</h3><button class="sm ghost" data-tab="branches">All ${BR.length}</button></div>
         <div class="lb">${br.slice(0,10).map((b,i)=>`<button class="lbr" data-br="${esc(b.s)}"><span class="lbn">${i+1}</span><span class="grow"><b>${esc(b.n)}</b><i style="width:${b.cl/bmax*100}%"></i></span><span class="n">${num(b.cl)}<small>visits/mo</small></span></button>`).join('')}</div>
         <p class="note">Estimated monthly visits from the tracked keywords each ${esc(LOC.toLowerCase())} page ranks for.</p></div>`:''}
-      ${has('tech')?`<div class="card"><h3 style="margin-bottom:10px">Scores</h3><div class="rings">${ring(as?.health,'Site health')}${ring(as?.mob,'Mobile speed')}${ring(as?.dsk,'Desktop speed')}${ring(as?Math.round((lhOf('/','mobile')?.s??0)):null,'SEO basics')}</div></div>`:lockCard('tech',true)}
+      ${has('tech')?`<div class="card"><div class="chh"><h3>Scores</h3><button class="sm ghost" data-tab="tech">Technical SEO</button></div><div class="rings"><div ${goA('tech',{to:'#techIss'})}>${ring(as?.health,'Site health')}</div><div ${goA('tech',{to:'#techSpeed'})}>${ring(as?.mob,'Mobile speed')}</div><div ${goA('tech',{to:'#techSpeed'})}>${ring(as?.dsk,'Desktop speed')}</div><div ${goA('tech',{to:'#techSpeed'})}>${ring(as?Math.round((lhOf('/','mobile')?.s??0)):null,'SEO basics')}</div></div></div>`:lockCard('tech',true)}
     </div>
   </section>
   ${has('services')&&SV.length?`<section class="card"><div class="chh"><h3>${esc(P().svcLabel||'Services')} at a glance</h3><button class="sm ghost" data-tab="services">Services</button></div>
@@ -142,12 +142,12 @@ function renderOverview(){
   </section>`:''}
   <section class="card"><h3 style="margin-bottom:8px">Where this data comes from</h3>
     <ul class="fresh">
-      <li><b>Keyword rankings</b><span>OpenSEO ranking database, ${p.rkAt?ago(p.rkAt):'not imported yet'}</span></li>
-      <li><b>Technical audit</b><span>${A()?`${num(A().crawled)} pages crawled, ${esc(String(A().done||'').slice(0,10))||ago(A().at)}`:'No audit yet'}</span></li>
-      <li><b>Backlinks</b><span>${B?ago(B.at):'Not checked'}</span></li>
+      <li ${goA('rankings',{band:''})}><b>Keyword rankings</b><span>OpenSEO ranking database, ${p.rkAt?ago(p.rkAt):'not imported yet'}</span></li>
+      <li ${goA('tech',{})}><b>Technical audit</b><span>${A()?`${num(A().crawled)} pages crawled, ${esc(String(A().done||'').slice(0,10))||ago(A().at)}`:'No audit yet'}</span></li>
+      <li ${goA('data',{to:'#blD'})}><b>Backlinks</b><span>${B?ago(B.at):'Not checked'}</span></li>
       
-      <li><b>Search Console</b><span>${p.gscAt&&!p.gscNone?'Synced '+ago(p.gscAt):`Not connected${p.gscUrl?linkOut(p.gscUrl,'Connect'):''}`}</span></li>
-      <li><b>Google Analytics</b><span>See Search &amp; links</span></li>
+      <li ${goA('data',{to:'#gscD'})}><b>Search Console</b><span>${p.gscAt&&!p.gscNone?'Synced '+ago(p.gscAt):`Not connected${p.gscUrl?linkOut(p.gscUrl,'Connect'):''}`}</span></li>
+      <li ${goA('data',{to:'#gaD'})}><b>Google Analytics</b><span>See Search &amp; links</span></li>
     </ul>
   </section>`;
 }
@@ -238,15 +238,15 @@ function renderTech(){
   $('#v-tech').innerHTML=`
   <section><div class="chh"><h2>${as.health}% of crawled pages have no warnings</h2>${btns}</div>
   <p class="note" style="margin:0 0 12px">Audit of ${num(a.crawled)} pages${a.done?` on ${esc(new Date(a.done).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}`:''}${a.stop==='crawl-page-limit'?' (stopped at the free plan’s 50-page limit)':''}.${linkOut(a.link,'Open in OpenSEO')}</p>
-  <div class="kpis"><div class="kpi"><span>Pages crawled</span><b>${num(a.crawled)}</b></div><div class="kpi"><span>Warnings</span><b>${num(as.warn)}</b></div><div class="kpi"><span>Notices</span><b>${num(as.info)}</b></div><div class="kpi"><span>Mobile speed avg.</span><b>${as.mob??'—'}</b></div><div class="kpi"><span>Desktop speed avg.</span><b>${as.dsk??'—'}</b></div><div class="kpi"><span>Homepage response</span><b>${sec(pageOf('/')?.ms)}</b></div></div></section>
-  <section><h3 style="margin-bottom:8px">Issues to fix</h3><div class="iss">${sum.map(s=>{const rows=(a.iss||[]).filter(i=>i.t===s.t);return`<details><summary>${sevTag(s.s)}<b class="grow">${esc(s.ti)}</b><span class="cnt">${s.n} page${s.n===1?'':'s'}</span></summary>
+  <div class="kpis"><button type="button" class="kpi go" ${goA('tech',{to:'#techPages'})}><span>Pages crawled</span><b>${num(a.crawled)}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techIss'})}><span>Warnings</span><b>${num(as.warn)}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techIss'})}><span>Notices</span><b>${num(as.info)}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techSpeed'})}><span>Mobile speed avg.</span><b>${as.mob??'—'}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techSpeed'})}><span>Desktop speed avg.</span><b>${as.dsk??'—'}</b><em class="goa" aria-hidden="true">→</em></button><div class="kpi"><span>Homepage response</span><b>${sec(pageOf('/')?.ms)}</b></div></div></section>
+  <section id="techIss"><h3 style="margin-bottom:8px">Issues to fix</h3><div class="iss">${sum.map(s=>{const rows=(a.iss||[]).filter(i=>i.t===s.t);return`<details><summary>${sevTag(s.s)}<b class="grow">${esc(s.ti)}</b><span class="cnt">${s.n} page${s.n===1?'':'s'}</span></summary>
     <div class="fix"><b>How to fix:</b> ${esc(a.fix?.[s.t]||'')}</div>
     <ul class="urls">${rows.map(i=>`<li>${kwLink(i.u)}${i.d?` <span class="sub">${esc(detTxt(i.d))}</span>`:''}</li>`).join('')}</ul></details>`}).join('')}</div></section>
   ${as.dup.length?`<section class="card warnc"><h3 style="margin-bottom:6px">${as.dup.length} pages share a recycled web address</h3><p class="hint" style="margin:0 0 8px">These pages were made by copying another page, so their address ends in “-2” and doesn’t describe what’s on them.</p><div class="scroll">${tbl([['Address',r=>`<span class="sub">${esc(r.u)}</span>`],['Actual title',r=>esc(r.t||pageOf(r.u)?.t||'')]],as.dup,'')}</div></section>`:''}
-  ${lhp.length?`<section><h3 style="margin-bottom:8px">Speed and Core Web Vitals (Lighthouse)</h3><div class="scroll"><table class="stack"><thead><tr><th>Page</th><th class="n">Mobile</th><th class="n">Desktop</th><th class="n">Accessibility</th><th class="n">Best practice</th><th class="n">SEO</th><th class="n">Mobile LCP</th><th class="n">Server (TTFB)</th></tr></thead><tbody>
+  ${lhp.length?`<section id="techSpeed"><h3 style="margin-bottom:8px">Speed and Core Web Vitals (Lighthouse)</h3><div class="scroll"><table class="stack"><thead><tr><th>Page</th><th class="n">Mobile</th><th class="n">Desktop</th><th class="n">Accessibility</th><th class="n">Best practice</th><th class="n">SEO</th><th class="n">Mobile LCP</th><th class="n">Server (TTFB)</th></tr></thead><tbody>
   ${lhp.map(u=>{const m=lhOf(u,'mobile')||{},d=lhOf(u,'desktop')||{};return`<tr style="cursor:default"><td class="sub">${kwLink(u)}</td><td class="n">${scoreTag(m.p)}</td><td class="n">${scoreTag(d.p)}</td><td class="n">${scoreTag(m.a)}</td><td class="n">${scoreTag(m.bp)}</td><td class="n">${scoreTag(m.s)}</td><td class="n ${m.lcp>4000?'down':''}">${sec(m.lcp)}</td><td class="n ${m.ttfb>1800?'down':''}">${sec(m.ttfb)}</td></tr>`}).join('')}
   </tbody></table></div><p class="note">Scores 90+ are good, 50–89 need work, under 50 are poor. LCP is how long the main content takes to appear; Google’s target is 2.5 s.</p></section>`:''}
-  <section><div class="tools"><h3 class="grow">All crawled pages (${(a.pages||[]).length})</h3><input id="techQ" type="search" placeholder="Filter pages" value="${esc(ui.tq||'')}" aria-label="Filter pages"></div>
+  <section id="techPages"><div class="tools"><h3 class="grow">All crawled pages (${(a.pages||[]).length})</h3><input id="techQ" type="search" placeholder="Filter pages" value="${esc(ui.tq||'')}" aria-label="Filter pages"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Page</th><th class="n">Status</th><th class="n">Title length</th><th class="n">Meta length</th><th class="n">H1</th><th class="n">Words</th><th class="n">No alt</th><th class="n">Response</th></tr></thead><tbody>
   ${pages.map(x=>`<tr style="cursor:default"><td><div class="sub">${kwLink(x.u)}</div><div style="font-size:14px">${esc(x.t)}</div></td><td class="n">${x.st}</td><td class="n ${x.t.length>60?'down':''}">${x.t.length}</td><td class="n ${!x.md||x.md.length>160||x.md.length<70?'down':''}">${x.md.length||'none'}</td><td class="n ${x.h1!==1?'down':''}">${x.h1}</td><td class="n">${num(x.w)}</td><td class="n ${x.alt?'down':''}">${x.alt}</td><td class="n ${x.ms>1500?'down':''}">${sec(x.ms)}</td></tr>`).join('')}
   </tbody></table></div></section>`;

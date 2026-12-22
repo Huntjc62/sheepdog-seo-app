@@ -361,10 +361,10 @@ function renderRankings(){
     <div>
       <div class="slab"><span>Average position</span><b>${avg==null?'—':avg.toFixed(1)}</b><small>${avgD==null?`${rk.length} of ${ks.length} keywords ranking`:avgD>0?`▲ ${avgD.toFixed(1)} better than the previous check`:avgD<0?`▼ ${(-avgD).toFixed(1)} worse than the previous check`:'No change since the previous check'}</small></div>
       <ul class="stats">
-        <li>Top 3 <b>${cnt(p=>p<=3)}</b></li><li>Top 10 <b>${cnt(p=>p<=10)}</b></li>
-        <li>Top 100 <b>${rk.length}</b></li><li>Tracked <b>${ks.length}</b></li>
-        <li>Improved <b class="up">${up}</b></li><li>Declined <b class="down">${dn}</b></li>
-        ${gc?`<li>Search clicks, 3 mo <b>${gc.c.toLocaleString()}</b></li><li>Impressions, 3 mo <b>${gc.i.toLocaleString()}</b></li>`:''}<li style="grid-column:1/-1">Est. monthly clicks <b>${clicks.toLocaleString()}</b></li>
+        <li ${goA('rankings',{band:'t3'})}>Top 3 <b>${cnt(p=>p<=3)}</b></li><li ${goA('rankings',{band:'p10'})}>Top 10 <b>${cnt(p=>p<=10)}</b></li>
+        <li ${goA('rankings',{band:'rk'})}>Top 100 <b>${rk.length}</b></li><li ${goA('rankings',{band:''})}>Tracked <b>${ks.length}</b></li>
+        <li ${goA('rankings',{band:'up',sort:'chg'})}>Improved <b class="up">${up}</b></li><li ${goA('rankings',{band:'dn',sort:'pos'})}>Declined <b class="down">${dn}</b></li>
+        ${gc?`<li ${goA('data',{to:'#gscD'})}>Search clicks, 3 mo <b>${gc.c.toLocaleString()}</b></li><li ${goA('data',{to:'#gscD'})}>Impressions, 3 mo <b>${gc.i.toLocaleString()}</b></li>`:''}<li style="grid-column:1/-1" ${goA('rankings',{band:'rk',sort:'vol'})}>Est. monthly clicks <b>${clicks.toLocaleString()}</b></li>
       </ul>
     </div>
     <div class="card">
@@ -374,7 +374,7 @@ function renderRankings(){
       <p class="note">Clicks are estimated from search volume × a typical click-through rate for each position.</p>
     </div>
   </section>
-  <section class="card"><h3 style="margin-bottom:12px">Position distribution</h3><div class="dist">${bc.map(([l,c])=>`<div><span>${l}</span><i style="width:${c/bmax*100}%"></i><em>${c}</em></div>`).join('')}</div></section>
+  <section class="card"><h3 style="margin-bottom:12px">Position distribution</h3><div class="dist">${bc.map(([l,c],i)=>`<div ${goA('rankings',{band:['t3','p1','p2','p50','p100','nr'][i]})}><span>${l}</span><i style="width:${c/bmax*100}%"></i><em>${c}</em></div>`).join('')}</div></section>
   <section>
     <div class="tools">
       <h2 class="grow">Keywords</h2>

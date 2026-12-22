@@ -514,6 +514,24 @@ table.cmpm td,table.cmpm th{padding:6px 8px}
 .rtm{margin-bottom:14px}.rtmr{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
 .caph{display:inline-block;margin-top:6px;font-size:12.5px;padding:2px 10px;border-radius:99px;background:light-dark(#eceef5,#1a1d36);color:var(--sl)}.caph.full{background:var(--bad);color:#fff}
 .usec{margin:0 0 14px}.useg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 22px;margin-top:10px}
+/* click-through figures */
+.kpis button.kpi.go{all:unset;box-sizing:border-box;display:block;position:relative;cursor:pointer;border:1px solid var(--ln);border-radius:12px;padding:14px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.kpis button.kpi.go:first-child{background:var(--pu);border-color:var(--pu);color:#fff}
+.kpis button.kpi.go:first-child span,.kpis button.kpi.go:first-child small{color:#e6e7f7}
+.kpis button.kpi.go:hover{border-color:var(--pu);box-shadow:0 6px 18px rgba(42,44,122,.14);transform:translateY(-1px)}
+.kpis button.kpi.go:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.kpi .goa{position:absolute;top:12px;right:14px;font-style:normal;font-weight:700;opacity:0;transition:opacity .15s,transform .15s;color:var(--pu)}
+.kpis button.kpi.go:first-child .goa{color:#fff}
+.kpi.go:hover .goa,.kpi.go:focus-visible .goa{opacity:1;transform:translateX(2px)}
+[data-go]:not(button){cursor:pointer;border-radius:8px;transition:background .15s}
+.stats li[data-go]:hover,.fresh li[data-go]:hover,.dist div[data-go]:hover{background:light-dark(#f1f2fb,#1b1d3a)}
+.stats li[data-go]{padding-left:6px;padding-right:6px}
+.dist div[data-go]{padding:2px 6px}
+.rings>[data-go]:hover{background:light-dark(#f1f2fb,#1b1d3a)}
+[data-go]:not(button):focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.flash{animation:sdflash 1.3s ease-out}
+@keyframes sdflash{0%{box-shadow:0 0 0 3px var(--cy)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.kpis button.kpi.go,.kpi .goa{transition:none}.kpis button.kpi.go:hover{transform:none}.flash{animation:none}}
 /* standalone: users and sign-in pieces */
 .sme{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
 .sme .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pu,#2a2c7a);color:#fff;font-weight:700;flex:none}
@@ -762,8 +780,8 @@ function renderRankings(){
   const bc=bands.map(([l,f])=>[l,cnt(f)]).concat([['Not ranking',ks.filter(k=>inf.get(k).cur===null).length]]);
   const bmax=Math.max(1,...bc.map(b=>b[1]));
   const qq=ui.q.toLowerCase();
-  const BND={t3:p=>p!=null&&p<=3,p1:p=>p!=null&&p>3&&p<=10,p2:p=>p!=null&&p>10&&p<=20,far:p=>p!=null&&p>20,nr:p=>p==null};
-  let list=ks.filter(k=>(!qq||(k.kw+' '+(k.tags||'')+' '+(k.url||'')).toLowerCase().includes(qq))&&(!ui.band||BND[ui.band](inf.get(k).cur))&&(!ui.br||(ui.br==='_none'?!brOf(k.url):brOf(k.url)===ui.br)));
+  const BND={t3:p=>p!=null&&p<=3,p1:p=>p!=null&&p>3&&p<=10,p2:p=>p!=null&&p>10&&p<=20,far:p=>p!=null&&p>20,nr:p=>p==null,p10:p=>p!=null&&p<=10,rk:p=>p!=null,p50:p=>p!=null&&p>20&&p<=50,p100:p=>p!=null&&p>50,up:(p,c)=>c==='new'||c>0,dn:(p,c)=>c==='lost'||c<0};
+  let list=ks.filter(k=>(!qq||(k.kw+' '+(k.tags||'')+' '+(k.url||'')).toLowerCase().includes(qq))&&(!ui.band||(BND[ui.band]||(()=>true))(inf.get(k).cur,inf.get(k).chg))&&(!ui.br||(ui.br==='_none'?!brOf(k.url):brOf(k.url)===ui.br)));
   const pv=k=>{const c=inf.get(k).cur;return c==null?999:c};
   const cv=k=>{const c=inf.get(k).chg;return c==='new'?200:c==='lost'?-200:c??0};
   list.sort({pos:(a,b)=>pv(a)-pv(b),chg:(a,b)=>cv(b)-cv(a),kw:(a,b)=>a.kw.localeCompare(b.kw),vol:(a,b)=>(b.vol||0)-(a.vol||0)}[ui.sort]);
@@ -772,10 +790,10 @@ function renderRankings(){
     <div>
       <div class="slab"><span>Average position</span><b>${avg==null?'—':avg.toFixed(1)}</b><small>${avgD==null?`${rk.length} of ${ks.length} keywords ranking`:avgD>0?`▲ ${avgD.toFixed(1)} better than the previous check`:avgD<0?`▼ ${(-avgD).toFixed(1)} worse than the previous check`:'No change since the previous check'}</small></div>
       <ul class="stats">
-        <li>Top 3 <b>${cnt(p=>p<=3)}</b></li><li>Top 10 <b>${cnt(p=>p<=10)}</b></li>
-        <li>Top 100 <b>${rk.length}</b></li><li>Tracked <b>${ks.length}</b></li>
-        <li>Improved <b class="up">${up}</b></li><li>Declined <b class="down">${dn}</b></li>
-        ${gc?`<li>Search clicks, 3 mo <b>${gc.c.toLocaleString()}</b></li><li>Impressions, 3 mo <b>${gc.i.toLocaleString()}</b></li>`:''}<li style="grid-column:1/-1">Est. monthly clicks <b>${clicks.toLocaleString()}</b></li>
+        <li ${goA('rankings',{band:'t3'})}>Top 3 <b>${cnt(p=>p<=3)}</b></li><li ${goA('rankings',{band:'p10'})}>Top 10 <b>${cnt(p=>p<=10)}</b></li>
+        <li ${goA('rankings',{band:'rk'})}>Top 100 <b>${rk.length}</b></li><li ${goA('rankings',{band:''})}>Tracked <b>${ks.length}</b></li>
+        <li ${goA('rankings',{band:'up',sort:'chg'})}>Improved <b class="up">${up}</b></li><li ${goA('rankings',{band:'dn',sort:'pos'})}>Declined <b class="down">${dn}</b></li>
+        ${gc?`<li ${goA('data',{to:'#gscD'})}>Search clicks, 3 mo <b>${gc.c.toLocaleString()}</b></li><li ${goA('data',{to:'#gscD'})}>Impressions, 3 mo <b>${gc.i.toLocaleString()}</b></li>`:''}<li style="grid-column:1/-1" ${goA('rankings',{band:'rk',sort:'vol'})}>Est. monthly clicks <b>${clicks.toLocaleString()}</b></li>
       </ul>
     </div>
     <div class="card">
@@ -785,7 +803,7 @@ function renderRankings(){
       <p class="note">Clicks are estimated from search volume × a typical click-through rate for each position.</p>
     </div>
   </section>
-  <section class="card"><h3 style="margin-bottom:12px">Position distribution</h3><div class="dist">${bc.map(([l,c])=>`<div><span>${l}</span><i style="width:${c/bmax*100}%"></i><em>${c}</em></div>`).join('')}</div></section>
+  <section class="card"><h3 style="margin-bottom:12px">Position distribution</h3><div class="dist">${bc.map(([l,c],i)=>`<div ${goA('rankings',{band:['t3','p1','p2','p50','p100','nr'][i]})}><span>${l}</span><i style="width:${c/bmax*100}%"></i><em>${c}</em></div>`).join('')}</div></section>
   <section>
     <div class="tools">
       <h2 class="grow">Keywords</h2>
@@ -794,7 +812,7 @@ function renderRankings(){
     </div>
     <div class="fchips"><div class="chips">${[['','All',ks.length],['t3','Top 3',cnt(p=>p<=3)],['p1','4–10',cnt(p=>p>3&&p<=10)],['p2','11–20',cnt(p=>p>10&&p<=20)],['far','21–100',cnt(p=>p>20)]].map(([v,l,c])=>`<button class="chip" data-band="${v}" aria-pressed="${ui.band===v}">${l} <small>${c}</small></button>`).join('')}</div>
     ${has('locations')&&BR.length?`<select id="brSel" aria-label="${esc(LOC)}" style="width:auto"><option value="">All pages</option><option value="_none"${ui.br==='_none'?' selected':''}>Not a ${esc(LOC.toLowerCase())} page</option>${BR.map(([s,n])=>`<option value="${s}"${ui.br===s?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
-    ${ui.band||ui.br||ui.q?`<span class="hint">${list.length} shown</span>`:''}</div>
+    ${XBAND[ui.band]?`<button class="chip" data-band="" aria-pressed="true" title="Clear this filter">${XBAND[ui.band]} <small>${list.length}</small> <span aria-hidden="true">✕</span></button>`:''}${ui.band||ui.br||ui.q?`<span class="hint">${list.length} shown</span>`:''}</div>
     <div class="gsc" id="gscBar">${gscBar()}</div>
     <div class="tools">
       <button class="pri" data-act="addKw">Add keyword</button>
@@ -1659,7 +1677,7 @@ function renderOverview(){
   const ring=(v,lbl)=>{const R=34,Lc=2*Math.PI*R;return`<div class="ringw"><svg viewBox="0 0 84 84" class="ring2" aria-hidden="true"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--ln)" stroke-width="9"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${v>=90?'var(--good)':v>=50?'var(--cy)':'var(--pk2)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(v||0)/100*Lc} ${Lc}" transform="rotate(-90 42 42)"/></svg><b>${v??'—'}</b><span>${esc(lbl)}</span></div>`};
   const open=acts.filter(a=>a.s!=='done'),done=acts.length-open.length;
   const bmax=Math.max(1,...br.map(b=>b.cl));
-  const k=(l,v,s='')=>`<div class="kpi"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  const k=(l,v,s='',g)=>g?`<button type="button" class="kpi go" ${goA(...g)}><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}<em class="goa" aria-hidden="true">→</em></button>`:`<div class="kpi"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
   $('#v-overview').innerHTML=`
   <section class="hero"><div class="hero-t">
     <span class="eyebrow">Search visibility · ${esc(p.domain)}</span>
@@ -1668,14 +1686,14 @@ function renderOverview(){
     <div class="row"><button class="pri inv" data-tab="opps">See the opportunities</button><button class="ghost inv2" data-tab="tech">Technical health</button></div>
   </div><div class="hero-s" aria-hidden="true"></div></section>
   <section class="kpis k8">
-    ${k('Keywords ranking in Google',num(total||S.rk.length),total?`top ${S.ks.length} tracked here`:'')}
-    ${k('In the top 3',num(S.t3),`${S.ks.length?Math.round(S.t3/S.ks.length*100):0}% of tracked`)}
-    ${k('On page 1',num(S.t10),`${num(S.s20)} more on page 2`)}
-    ${k('Est. visits / month',num(S.cl),'from tracked keywords')}
-    ${!has('links')?k('Websites linking to you',lockTag('links')):k('Websites linking to you',num(B?.sum?.referringDomains),B?`${num(B.sum.backlinks)} links · rank ${num(B.sum.rank)}`:'')}
-    ${has('locations')&&BR.length?k(`${LOCS} on page 1`,`${br.filter(b=>b.t10).length}<small style="display:inline;font-size:16px"> / ${BR.length}</small>`,'with a top-10 keyword'):k('Keywords tracked',num(S.ks.length),`of ${num(kwCap())} on your plan`)}
-    ${!has('tech')?k('Site health',lockTag('tech'))+k('Mobile speed',lockTag('tech')):k('Site health',as?.health!=null?as.health+'%':'—',as?`${as.warnPages} of ${as.n} pages need a fix`:'')
-    +k('Mobile speed',as?.mob!=null?as.mob+'/100':'—',as?`desktop ${as.dsk}/100`:'')}
+    ${k('Keywords ranking in Google',num(total||S.rk.length),total?`top ${S.ks.length} tracked here`:'',['rankings',{band:'rk'}])}
+    ${k('In the top 3',num(S.t3),`${S.ks.length?Math.round(S.t3/S.ks.length*100):0}% of tracked`,['rankings',{band:'t3'}])}
+    ${k('On page 1',num(S.t10),`${num(S.s20)} more on page 2`,['rankings',{band:'p10'}])}
+    ${k('Est. visits / month',num(S.cl),'from tracked keywords',['opps',{to:'#oppTable'}])}
+    ${!has('links')?k('Websites linking to you',lockTag('links')):k('Websites linking to you',num(B?.sum?.referringDomains),B?`${num(B.sum.backlinks)} links · rank ${num(B.sum.rank)}`:'',['data',{to:'#blD'}])}
+    ${has('locations')&&BR.length?k(`${LOCS} on page 1`,`${br.filter(b=>b.t10).length}<small style="display:inline;font-size:16px"> / ${BR.length}</small>`,'with a top-10 keyword',['branches',{}]):k('Keywords tracked',num(S.ks.length),`of ${num(kwCap())} on your plan`,['rankings',{band:''}])}
+    ${!has('tech')?k('Site health',lockTag('tech'))+k('Mobile speed',lockTag('tech')):k('Site health',as?.health!=null?as.health+'%':'—',as?`${as.warnPages} of ${as.n} pages need a fix`:'',['tech',{to:'#techIss'}])
+    +k('Mobile speed',as?.mob!=null?as.mob+'/100':'—',as?`desktop ${as.dsk}/100`:'',['tech',{to:'#techSpeed'}])}
   </section>
   <section class="ov2">
     ${!has('opps')?lockCard('opps'):`<div class="card"><div class="chh"><h2>Top actions</h2><span class="hint">${done} of ${acts.length} done</span></div>
@@ -1686,7 +1704,7 @@ function renderOverview(){
       ${has('locations')&&BR.length?`<div class="card"><div class="chh"><h3>${esc(LOC)} leaderboard</h3><button class="sm ghost" data-tab="branches">All ${BR.length}</button></div>
         <div class="lb">${br.slice(0,10).map((b,i)=>`<button class="lbr" data-br="${esc(b.s)}"><span class="lbn">${i+1}</span><span class="grow"><b>${esc(b.n)}</b><i style="width:${b.cl/bmax*100}%"></i></span><span class="n">${num(b.cl)}<small>visits/mo</small></span></button>`).join('')}</div>
         <p class="note">Estimated monthly visits from the tracked keywords each ${esc(LOC.toLowerCase())} page ranks for.</p></div>`:''}
-      ${has('tech')?`<div class="card"><h3 style="margin-bottom:10px">Scores</h3><div class="rings">${ring(as?.health,'Site health')}${ring(as?.mob,'Mobile speed')}${ring(as?.dsk,'Desktop speed')}${ring(as?Math.round((lhOf('/','mobile')?.s??0)):null,'SEO basics')}</div></div>`:lockCard('tech',true)}
+      ${has('tech')?`<div class="card"><div class="chh"><h3>Scores</h3><button class="sm ghost" data-tab="tech">Technical SEO</button></div><div class="rings"><div ${goA('tech',{to:'#techIss'})}>${ring(as?.health,'Site health')}</div><div ${goA('tech',{to:'#techSpeed'})}>${ring(as?.mob,'Mobile speed')}</div><div ${goA('tech',{to:'#techSpeed'})}>${ring(as?.dsk,'Desktop speed')}</div><div ${goA('tech',{to:'#techSpeed'})}>${ring(as?Math.round((lhOf('/','mobile')?.s??0)):null,'SEO basics')}</div></div></div>`:lockCard('tech',true)}
     </div>
   </section>
   ${has('services')&&SV.length?`<section class="card"><div class="chh"><h3>${esc(P().svcLabel||'Services')} at a glance</h3><button class="sm ghost" data-tab="services">Services</button></div>
@@ -1694,12 +1712,12 @@ function renderOverview(){
   </section>`:''}
   <section class="card"><h3 style="margin-bottom:8px">Where this data comes from</h3>
     <ul class="fresh">
-      <li><b>Keyword rankings</b><span>OpenSEO ranking database, ${p.rkAt?ago(p.rkAt):'not imported yet'}</span></li>
-      <li><b>Technical audit</b><span>${A()?`${num(A().crawled)} pages crawled, ${esc(String(A().done||'').slice(0,10))||ago(A().at)}`:'No audit yet'}</span></li>
-      <li><b>Backlinks</b><span>${B?ago(B.at):'Not checked'}</span></li>
+      <li ${goA('rankings',{band:''})}><b>Keyword rankings</b><span>OpenSEO ranking database, ${p.rkAt?ago(p.rkAt):'not imported yet'}</span></li>
+      <li ${goA('tech',{})}><b>Technical audit</b><span>${A()?`${num(A().crawled)} pages crawled, ${esc(String(A().done||'').slice(0,10))||ago(A().at)}`:'No audit yet'}</span></li>
+      <li ${goA('data',{to:'#blD'})}><b>Backlinks</b><span>${B?ago(B.at):'Not checked'}</span></li>
       
-      <li><b>Search Console</b><span>${p.gscAt&&!p.gscNone?'Synced '+ago(p.gscAt):`Not connected${p.gscUrl?linkOut(p.gscUrl,'Connect'):''}`}</span></li>
-      <li><b>Google Analytics</b><span>See Search &amp; links</span></li>
+      <li ${goA('data',{to:'#gscD'})}><b>Search Console</b><span>${p.gscAt&&!p.gscNone?'Synced '+ago(p.gscAt):`Not connected${p.gscUrl?linkOut(p.gscUrl,'Connect'):''}`}</span></li>
+      <li ${goA('data',{to:'#gaD'})}><b>Google Analytics</b><span>See Search &amp; links</span></li>
     </ul>
   </section>`;
 }
@@ -1790,15 +1808,15 @@ function renderTech(){
   $('#v-tech').innerHTML=`
   <section><div class="chh"><h2>${as.health}% of crawled pages have no warnings</h2>${btns}</div>
   <p class="note" style="margin:0 0 12px">Audit of ${num(a.crawled)} pages${a.done?` on ${esc(new Date(a.done).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}`:''}${a.stop==='crawl-page-limit'?' (stopped at the free plan’s 50-page limit)':''}.${linkOut(a.link,'Open in OpenSEO')}</p>
-  <div class="kpis"><div class="kpi"><span>Pages crawled</span><b>${num(a.crawled)}</b></div><div class="kpi"><span>Warnings</span><b>${num(as.warn)}</b></div><div class="kpi"><span>Notices</span><b>${num(as.info)}</b></div><div class="kpi"><span>Mobile speed avg.</span><b>${as.mob??'—'}</b></div><div class="kpi"><span>Desktop speed avg.</span><b>${as.dsk??'—'}</b></div><div class="kpi"><span>Homepage response</span><b>${sec(pageOf('/')?.ms)}</b></div></div></section>
-  <section><h3 style="margin-bottom:8px">Issues to fix</h3><div class="iss">${sum.map(s=>{const rows=(a.iss||[]).filter(i=>i.t===s.t);return`<details><summary>${sevTag(s.s)}<b class="grow">${esc(s.ti)}</b><span class="cnt">${s.n} page${s.n===1?'':'s'}</span></summary>
+  <div class="kpis"><button type="button" class="kpi go" ${goA('tech',{to:'#techPages'})}><span>Pages crawled</span><b>${num(a.crawled)}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techIss'})}><span>Warnings</span><b>${num(as.warn)}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techIss'})}><span>Notices</span><b>${num(as.info)}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techSpeed'})}><span>Mobile speed avg.</span><b>${as.mob??'—'}</b><em class="goa" aria-hidden="true">→</em></button><button type="button" class="kpi go" ${goA('tech',{to:'#techSpeed'})}><span>Desktop speed avg.</span><b>${as.dsk??'—'}</b><em class="goa" aria-hidden="true">→</em></button><div class="kpi"><span>Homepage response</span><b>${sec(pageOf('/')?.ms)}</b></div></div></section>
+  <section id="techIss"><h3 style="margin-bottom:8px">Issues to fix</h3><div class="iss">${sum.map(s=>{const rows=(a.iss||[]).filter(i=>i.t===s.t);return`<details><summary>${sevTag(s.s)}<b class="grow">${esc(s.ti)}</b><span class="cnt">${s.n} page${s.n===1?'':'s'}</span></summary>
     <div class="fix"><b>How to fix:</b> ${esc(a.fix?.[s.t]||'')}</div>
     <ul class="urls">${rows.map(i=>`<li>${kwLink(i.u)}${i.d?` <span class="sub">${esc(detTxt(i.d))}</span>`:''}</li>`).join('')}</ul></details>`}).join('')}</div></section>
   ${as.dup.length?`<section class="card warnc"><h3 style="margin-bottom:6px">${as.dup.length} pages share a recycled web address</h3><p class="hint" style="margin:0 0 8px">These pages were made by copying another page, so their address ends in “-2” and doesn’t describe what’s on them.</p><div class="scroll">${tbl([['Address',r=>`<span class="sub">${esc(r.u)}</span>`],['Actual title',r=>esc(r.t||pageOf(r.u)?.t||'')]],as.dup,'')}</div></section>`:''}
-  ${lhp.length?`<section><h3 style="margin-bottom:8px">Speed and Core Web Vitals (Lighthouse)</h3><div class="scroll"><table class="stack"><thead><tr><th>Page</th><th class="n">Mobile</th><th class="n">Desktop</th><th class="n">Accessibility</th><th class="n">Best practice</th><th class="n">SEO</th><th class="n">Mobile LCP</th><th class="n">Server (TTFB)</th></tr></thead><tbody>
+  ${lhp.length?`<section id="techSpeed"><h3 style="margin-bottom:8px">Speed and Core Web Vitals (Lighthouse)</h3><div class="scroll"><table class="stack"><thead><tr><th>Page</th><th class="n">Mobile</th><th class="n">Desktop</th><th class="n">Accessibility</th><th class="n">Best practice</th><th class="n">SEO</th><th class="n">Mobile LCP</th><th class="n">Server (TTFB)</th></tr></thead><tbody>
   ${lhp.map(u=>{const m=lhOf(u,'mobile')||{},d=lhOf(u,'desktop')||{};return`<tr style="cursor:default"><td class="sub">${kwLink(u)}</td><td class="n">${scoreTag(m.p)}</td><td class="n">${scoreTag(d.p)}</td><td class="n">${scoreTag(m.a)}</td><td class="n">${scoreTag(m.bp)}</td><td class="n">${scoreTag(m.s)}</td><td class="n ${m.lcp>4000?'down':''}">${sec(m.lcp)}</td><td class="n ${m.ttfb>1800?'down':''}">${sec(m.ttfb)}</td></tr>`}).join('')}
   </tbody></table></div><p class="note">Scores 90+ are good, 50–89 need work, under 50 are poor. LCP is how long the main content takes to appear; Google’s target is 2.5 s.</p></section>`:''}
-  <section><div class="tools"><h3 class="grow">All crawled pages (${(a.pages||[]).length})</h3><input id="techQ" type="search" placeholder="Filter pages" value="${esc(ui.tq||'')}" aria-label="Filter pages"></div>
+  <section id="techPages"><div class="tools"><h3 class="grow">All crawled pages (${(a.pages||[]).length})</h3><input id="techQ" type="search" placeholder="Filter pages" value="${esc(ui.tq||'')}" aria-label="Filter pages"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Page</th><th class="n">Status</th><th class="n">Title length</th><th class="n">Meta length</th><th class="n">H1</th><th class="n">Words</th><th class="n">No alt</th><th class="n">Response</th></tr></thead><tbody>
   ${pages.map(x=>`<tr style="cursor:default"><td><div class="sub">${kwLink(x.u)}</div><div style="font-size:14px">${esc(x.t)}</div></td><td class="n">${x.st}</td><td class="n ${x.t.length>60?'down':''}">${x.t.length}</td><td class="n ${!x.md||x.md.length>160||x.md.length<70?'down':''}">${x.md.length||'none'}</td><td class="n ${x.h1!==1?'down':''}">${x.h1}</td><td class="n">${num(x.w)}</td><td class="n ${x.alt?'down':''}">${x.alt}</td><td class="n ${x.ms>1500?'down':''}">${sec(x.ms)}</td></tr>`).join('')}
   </tbody></table></div></section>`;
@@ -2774,6 +2792,32 @@ function rtMeterCard(){
    <div class="rtmr"><span>Scheduled checks <b>${num(U.sched)}</b> a month</span><span>Manual checks this month <b>${num(U.man)}</b></span><span>${left>=0?`Left: <b>${num(left)}</b>, about ${num(rtKw(left,'daily'))} keywords daily or ${num(rtKw(left,'weekly'))} weekly`:`<b class="lose">Over by ${num(-left)}</b>. Switch a tracker to weekly or manual.`}</span></div>
    ${U.list.length>1||U.list.some(x=>x.p.id!==ui.pid)?`<details><summary style="cursor:pointer;min-height:32px;font-weight:600">By tracker</summary><ul class="mv">${U.list.map(x=>`<li><span>${esc(x.p.name)} · ${esc(rtLabel(x.t))}</span><b>${num(x.m)} / mo</b></li>`).join('')}</ul></details>`:''}</div>`;
 }
+
+/* ---------- click-through: figures and boxes open the section behind them ---------- */
+// Filters the Keywords page can be opened with that have no chip of their own
+const XBAND={p10:'Top 10',rk:'Ranking in Google',p50:'21–50',p100:'51–100',nr:'Not ranking',up:'Improved',dn:'Declined'};
+const GO_N={rankings:'Keywords',opps:'Opportunities',tech:'Technical SEO',data:'Search & links',branches:TABN?.branches||'Branches'};
+// Attributes that make an element open a section: goA('rankings',{band:'t3',sort:'chg',to:'#id'})
+function goA(tab,o={}){
+  return `data-go="${esc(tab)}"${o.band!=null?` data-gband="${esc(o.band)}"`:''}${o.sort?` data-gsort="${esc(o.sort)}"`:''}${o.to?` data-gto="${esc(o.to)}"`:''} title="Open ${esc(o.band&&XBAND[o.band]?XBAND[o.band]+' keywords':GO_N[tab]||tab)}"`;
+}
+function go(tab,o={}){
+  if(dlg.open)dlg.close();
+  if(o.band!=null){ui.band=o.band;ui.q='';ui.br=''}
+  if(o.sort)ui.sort=o.sort;
+  ui.tab=TABS.includes(tab)?tab:'overview';
+  if(location.hash!=='#'+ui.tab)history.pushState(null,'','#'+ui.tab);
+  saveUi?.();render();navOpen?.(false);
+  const to=o.to||(tab==='rankings'&&o.band!=null?'.fchips':null);
+  requestAnimationFrame(()=>{const el=to&&document.querySelector('#v-'+ui.tab+' '+to);
+    if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}
+    else scrollTo({top:0})});
+}
+function goFrom(t){const d=t.dataset;go(d.go,{band:d.gband,sort:d.gsort,to:d.gto})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t||e.target.closest('a,input,select,textarea'))return;e.preventDefault();goFrom(t)});
+// Non-button items (list rows, chart bars) work from the keyboard too
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest?.('[data-go]');if(!t||t.tagName==='BUTTON')return;e.preventDefault();goFrom(t)});
+new MutationObserver(()=>{for(const el of document.querySelectorAll('[data-go]:not(button):not([tabindex])')){el.tabIndex=0;el.setAttribute('role','link')}}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{

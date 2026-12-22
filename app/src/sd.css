@@ -204,3 +204,21 @@ table.cmpm td,table.cmpm th{padding:6px 8px}
 .rtm{margin-bottom:14px}.rtmr{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
 .caph{display:inline-block;margin-top:6px;font-size:12.5px;padding:2px 10px;border-radius:99px;background:light-dark(#eceef5,#1a1d36);color:var(--sl)}.caph.full{background:var(--bad);color:#fff}
 .usec{margin:0 0 14px}.useg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 22px;margin-top:10px}
+/* click-through figures */
+.kpis button.kpi.go{all:unset;box-sizing:border-box;display:block;position:relative;cursor:pointer;border:1px solid var(--ln);border-radius:12px;padding:14px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.kpis button.kpi.go:first-child{background:var(--pu);border-color:var(--pu);color:#fff}
+.kpis button.kpi.go:first-child span,.kpis button.kpi.go:first-child small{color:#e6e7f7}
+.kpis button.kpi.go:hover{border-color:var(--pu);box-shadow:0 6px 18px rgba(42,44,122,.14);transform:translateY(-1px)}
+.kpis button.kpi.go:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.kpi .goa{position:absolute;top:12px;right:14px;font-style:normal;font-weight:700;opacity:0;transition:opacity .15s,transform .15s;color:var(--pu)}
+.kpis button.kpi.go:first-child .goa{color:#fff}
+.kpi.go:hover .goa,.kpi.go:focus-visible .goa{opacity:1;transform:translateX(2px)}
+[data-go]:not(button){cursor:pointer;border-radius:8px;transition:background .15s}
+.stats li[data-go]:hover,.fresh li[data-go]:hover,.dist div[data-go]:hover{background:light-dark(#f1f2fb,#1b1d3a)}
+.stats li[data-go]{padding-left:6px;padding-right:6px}
+.dist div[data-go]{padding:2px 6px}
+.rings>[data-go]:hover{background:light-dark(#f1f2fb,#1b1d3a)}
+[data-go]:not(button):focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.flash{animation:sdflash 1.3s ease-out}
+@keyframes sdflash{0%{box-shadow:0 0 0 3px var(--cy)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.kpis button.kpi.go,.kpi .goa{transition:none}.kpis button.kpi.go:hover{transform:none}.flash{animation:none}}

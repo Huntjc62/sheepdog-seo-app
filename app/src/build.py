@@ -40,11 +40,11 @@ rep("const SHARED=","const TABS="+TABS+";\nconst TABN={overview:'overview',opps:
 rep("ui.tab=['rankings','profile','insights','data'].includes(h)?h:'rankings'","ui.tab=TABS.includes(h)?h:'overview'")
 # rankings filters
 rep("let list=ks.filter(k=>!qq||(k.kw+' '+(k.tags||'')+' '+(k.url||'')).toLowerCase().includes(qq));",
-    "const BND={t3:p=>p!=null&&p<=3,p1:p=>p!=null&&p>3&&p<=10,p2:p=>p!=null&&p>10&&p<=20,far:p=>p!=null&&p>20,nr:p=>p==null};\n  let list=ks.filter(k=>(!qq||(k.kw+' '+(k.tags||'')+' '+(k.url||'')).toLowerCase().includes(qq))&&(!ui.band||BND[ui.band](inf.get(k).cur))&&(!ui.br||(ui.br==='_none'?!brOf(k.url):brOf(k.url)===ui.br)));")
+    "const BND={t3:p=>p!=null&&p<=3,p1:p=>p!=null&&p>3&&p<=10,p2:p=>p!=null&&p>10&&p<=20,far:p=>p!=null&&p>20,nr:p=>p==null,p10:p=>p!=null&&p<=10,rk:p=>p!=null,p50:p=>p!=null&&p>20&&p<=50,p100:p=>p!=null&&p>50,up:(p,c)=>c==='new'||c>0,dn:(p,c)=>c==='lost'||c<0};\n  let list=ks.filter(k=>(!qq||(k.kw+' '+(k.tags||'')+' '+(k.url||'')).toLowerCase().includes(qq))&&(!ui.band||(BND[ui.band]||(()=>true))(inf.get(k).cur,inf.get(k).chg))&&(!ui.br||(ui.br==='_none'?!brOf(k.url):brOf(k.url)===ui.br)));")
 rep('<div class="gsc" id="gscBar">${gscBar()}</div>',
     '''<div class="fchips"><div class="chips">${[['','All',ks.length],['t3','Top 3',cnt(p=>p<=3)],['p1','4–10',cnt(p=>p>3&&p<=10)],['p2','11–20',cnt(p=>p>10&&p<=20)],['far','21–100',cnt(p=>p>20)]].map(([v,l,c])=>`<button class="chip" data-band="${v}" aria-pressed="${ui.band===v}">${l} <small>${c}</small></button>`).join('')}</div>
     ${has('locations')&&BR.length?`<select id="brSel" aria-label="${esc(LOC)}" style="width:auto"><option value="">All pages</option><option value="_none"${ui.br==='_none'?' selected':''}>Not a ${esc(LOC.toLowerCase())} page</option>${BR.map(([s,n])=>`<option value="${s}"${ui.br===s?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
-    ${ui.band||ui.br||ui.q?`<span class="hint">${list.length} shown</span>`:''}</div>
+    ${XBAND[ui.band]?`<button class="chip" data-band="" aria-pressed="true" title="Clear this filter">${XBAND[ui.band]} <small>${list.length}</small> <span aria-hidden="true">✕</span></button>`:''}${ui.band||ui.br||ui.q?`<span class="hint">${list.length} shown</span>`:''}</div>
     <div class="gsc" id="gscBar">${gscBar()}</div>''')
 # total count on import
 rep("p.rkAt=Date.now();save(p.id);syncing=false;render();","if(typeof pl.totalCount==='number')p.rkTotal=pl.totalCount;p.rkAt=Date.now();save(p.id);syncing=false;render();")
@@ -71,7 +71,7 @@ async function liveLookup(name){{
 '''
 src=src[:i]+new+src[j:]
 # insert heritage js before events
-gbp=open('src/reports.js').read()+'\n'+open('src/grow.js').read()+'\n'+open('src/serp.js').read()+'\n'+open('src/wins.js').read()+'\n'+open('src/oseo2.js').read()
+gbp=open('src/reports.js').read()+'\n'+open('src/grow.js').read()+'\n'+open('src/serp.js').read()+'\n'+open('src/wins.js').read()+'\n'+open('src/oseo2.js').read()+'\n'+open('src/nav.js').read()
 rep("/* ---------- events ---------- */",cmp+"\n"+js+"\n"+gbp+"\n/* ---------- events ---------- */")
 # click handler
 rep("const t=e.target.closest('[data-act],[data-tab],tr[data-k]');if(!t)return;\n  if(t.dataset.tab){location.hash=t.dataset.tab;return}",

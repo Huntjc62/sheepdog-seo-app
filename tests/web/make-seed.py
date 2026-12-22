@@ -2,8 +2,13 @@
 import json,os
 here=os.path.dirname(os.path.abspath(__file__));d=os.path.join(here,'..','..','seed','demo')
 Z='00000000-0000-0000-0000-000000000000'
-docs=[{'col':'trk','id':f[:-5],'okey':Z,'data':json.load(open(os.path.join(d,f)))} for f in sorted(os.listdir(d))]
 A,E,V='u-admin','u-ed','u-view'
+# Heritage Healthcare is a normal client website (no shared demo any more)
+def heritage(f):
+    data=json.load(open(os.path.join(d,f)));i=f[:-5]
+    if i=='a_audit': i='a_heritage';data['id']=i
+    return {'col':'ws','id':i,'site':'p_heritage','okey':Z,'owner':A,'data':data}
+docs=[heritage(f) for f in sorted(os.listdir(d))]
 docs+=[{'col':'ws','id':'p_hub','site':'p_hub','owner':A,'okey':Z,'data':{'id':'p_hub','name':'Sheepdog Marketing Hub','domain':'sheepdog-marketing-hub.vercel.app','created':'2026-12-01'}},
  {'col':'ws','id':'p_cli','site':'p_cli','owner':A,'okey':Z,'data':{'id':'p_cli','name':'Client Bakery','domain':'clientbakery.co.uk','created':'2026-12-01'}},
  {'col':'ws','id':'k_c1','site':'p_cli','owner':A,'okey':Z,'data':{'id':'k_c1','pid':'p_cli','kw':'bakery darlington','hist':[]}},
