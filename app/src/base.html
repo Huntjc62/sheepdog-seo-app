@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en" data-store="shared">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heritage Healthcare SEO tracker</title>
+<meta name="claude:search" content="A simple SEO rank tracker with keyword tracking and a Google Business Profile (GMB) editor and tracker. You add keywords, log their search positions over time, and see average position, top-10 counts, trend charts and estimated clicks, and can sync real average positions from Google Search Console through the OpenSEO connector, plus Search Console detail, Google Analytics, backlinks and live Google Business Profile data. A second tab edits business profile details with a completeness score and live listing preview, and a third logs monthly profile insights and plans posts. Clean white dashboard with a yellow key-figure panel, similar to rank-tracking and local SEO tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e8ecf0);--sl:light-dark(#5a6573,#9ba7b4);--ln:light-dark(#e2e6ea,#27313b);--pn:light-dark(#f4f6f8,#161d24);--y:#ffd84a;--good:light-dark(#0f7046,#4cc38a);--bad:light-dark(#b3261e,#ff8a80);--fill:light-dark(rgba(16,20,24,.07),rgba(255,216,74,.12));--line:light-dark(#101418,#ffd84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(22px,3vw,28px);font-weight:800}
+h2{font-size:clamp(20px,2.6vw,26px);font-weight:700}
+h3{font-size:18px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,28px)}
+header{border-bottom:1px solid var(--ln)}
+.hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:18px}
+.proj{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sync{font-size:13px;color:var(--sl)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-weight:600;color:var(--sl)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--sl)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{border-color:transparent;background:none}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.icon{min-width:44px;padding:0 10px}
+button.del{color:var(--bad)}
+:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);width:100%}
+textarea{min-height:110px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--ink)}
+label{display:block}
+label>span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.hint{font-size:13px;color:var(--sl)}
+main.wrap{padding-top:24px;padding-bottom:60px}
+section{margin-bottom:28px}
+.view[hidden]{display:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.slab{background:var(--y);color:#101418;border-radius:12px;padding:20px 22px}
+.slab span{font-size:14px;font-weight:700}
+.slab b{display:block;font-size:clamp(52px,8vw,72px);line-height:1;font-weight:800;margin:6px 0}
+.slab small{font-size:14px;font-weight:600}
+.stats{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.stats li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.stats li b{font-size:18px}
+.card{border:1px solid var(--ln);border-radius:12px;padding:18px}
+.chh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chh select{width:auto}
+svg.chart{width:100%;display:block}
+svg .ax{fill:var(--sl);font-size:12px}
+svg .gr{stroke:var(--ln)}
+svg .ln{stroke:var(--line);stroke-width:2.5;fill:none}
+svg .ar{fill:var(--fill)}
+svg .dt{fill:var(--bg);stroke:var(--line);stroke-width:2}
+svg .bar{fill:var(--line)}
+.dist{display:grid;gap:8px}
+.dist div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.dist i{display:block;height:14px;border-radius:3px;background:var(--ink)}
+.dist div:first-child i{background:var(--y)}
+.dist em{font-style:normal;text-align:end;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input{max-width:260px}
+.tools select{width:auto}
+.grow{flex:1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--sl);text-align:start;font-weight:600;padding:8px;border-bottom:1px solid var(--ln)}
+td{padding:10px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--pn)}
+.kw{font-weight:700}
+.sub{font-size:13px;color:var(--sl);overflow-wrap:anywhere}
+.pos{font-size:18px;font-weight:800}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}.flat{color:var(--sl)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--pn);border:1px solid var(--ln);margin:2px 4px 0 0}
+.empty{padding:40px 0;max-width:640px}
+.empty h2{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin-bottom:14px}
+.empty ul{padding-inline-start:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.end{justify-content:flex-end}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.pf{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+@media(max-width:900px){.pf{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:18px}
+@media(min-width:901px){.side{position:sticky;top:16px}}
+fieldset{border:1px solid var(--ln);border-radius:12px;padding:16px 18px 18px;margin:0 0 18px;display:grid;gap:12px}
+legend{font-weight:700;padding:0 6px}
+.hrs{display:grid;grid-template-columns:7em auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.hrs label{display:flex;gap:6px;align-items:center;font-size:14px}
+@media(max-width:480px){.hrs{grid-template-columns:5.5em auto minmax(0,1fr) minmax(0,1fr)}.hrs input[type=time]{padding:8px 4px}}
+.attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.attrs label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:36px}
+.score{display:flex;align-items:center;gap:16px}
+.ring{width:88px;height:88px;flex:none}
+.score b{font-size:40px;font-weight:800;line-height:1}
+.checks{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.checks .ok{color:var(--good);font-weight:800}.checks .no{color:var(--sl);font-weight:800}
+.checks small{display:block;color:var(--sl)}
+.lst{border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.lst .ban{height:84px;background:linear-gradient(135deg,var(--ink),#3b4652);display:flex;align-items:flex-end;padding:10px 16px;color:#fff;font-size:12px}
+.lst .bd{overflow-wrap:anywhere;padding:14px 16px;display:grid;gap:6px;font-size:14px}
+.lst .nm{font-size:20px;font-weight:800;line-height:1.2}
+.stars{color:#e0a800;letter-spacing:1px}
+.acts{display:flex;gap:8px;margin:6px 0}
+.acts span{flex:1;text-align:center;border:1px solid var(--ln);border-radius:99px;padding:6px;font-weight:600;font-size:13px}
+.open{color:var(--good);font-weight:700}.closed{color:var(--bad);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{border:1px solid var(--ln);border-radius:12px;padding:14px}
+.kpi span{font-size:13px;color:var(--sl);font-weight:600}
+.kpi b{display:block;font-size:28px;font-weight:800;line-height:1.15}
+.kpi:first-child{background:var(--y);color:#101418;border-color:var(--y)}
+.kpi:first-child span{color:#101418}
+.kpi:first-child .up,.kpi:first-child .down{color:#101418}
+.posts{list-style:none;padding:0;margin:0}
+.posts li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.posts li .grow{min-width:180px}
+.st{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--ln)}
+.st.pub{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,14,18,.5)}
+dialog form{padding:22px;display:grid;gap:14px}
+.bulk{display:grid;gap:8px;max-height:50vh;overflow:auto}
+.bulk label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center}
+.bulk label>span{margin:0;font-weight:500;font-size:15px}
+.hist{max-height:220px;overflow:auto;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--sl);margin:8px 0 0}
+.gsc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.gsc b{font-weight:700}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sl)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header>
+  <div class="wrap hd">
+    <div>
+      <h1>Heritage Healthcare SEO tracker</h1>
+      <div class="sync" id="sync">Connecting…</div>
+    </div>
+    <div class="proj" id="proj"></div>
+  </div>
+  <div class="wrap"><nav id="tabs" role="tablist">
+    <button role="tab" data-tab="rankings" aria-selected="true">Keyword rankings</button>
+    <button role="tab" data-tab="profile" aria-selected="false">Business profile editor</button>
+    <button role="tab" data-tab="insights" aria-selected="false">Profile insights & posts</button>
+    <button role="tab" data-tab="data" aria-selected="false">Site data</button>
+  </nav></div>
+</header>
+<main class="wrap">
+  <div id="v-empty" class="view" hidden></div>
+  <div id="v-rankings" class="view"></div>
+  <div id="v-profile" class="view" hidden></div>
+  <div id="v-insights" class="view" hidden></div>
+  <div id="v-data" class="view" hidden></div>
+</main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const thisMonth=()=>today().slice(0,7);
+const rid=()=>Math.random().toString(36).slice(2,10);
+const fmtD=s=>s?new Date(s+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'—';
+const fmtM=s=>new Date(s+'-01T00:00').toLocaleDateString(undefined,{month:'short',year:'2-digit'});
+const num=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString();
+const SHARED=document.documentElement.dataset.store==='shared';
+const LS=SHARED?'seo-tracker-shared-v1':'seo-tracker-v1';
+let RO=false;
+const CTR=[0,.28,.15,.10,.07,.05,.04,.03,.025,.02,.018];
+const ctr=p=>{if(p==null)return 0;p=Math.max(1,Math.round(p));return p<=10?CTR[p]:p<=20?.01:0};
+
+/* ---------- storage: private db docs, mirrored in this browser ---------- */
+let docs={},dirty=new Set(),C=null;
+try{const j=JSON.parse(localStorage.getItem(LS)||'{}');docs=j.docs||{};dirty=new Set(j.dirty||[])}catch(e){}
+const writeLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({docs,dirty:[...dirty]}))}catch(e){}};
+let ui={pid:null,tab:'rankings',q:'',sort:'pos',metric:'views',chart:'avg'};
+try{Object.assign(ui,JSON.parse(localStorage.getItem(LS+'-ui')||'{}'))}catch(e){}
+const saveUi=()=>{try{localStorage.setItem(LS+'-ui',JSON.stringify({pid:ui.pid,sort:ui.sort,metric:ui.metric,chart:ui.chart}))}catch(e){}};
+const SY={wait:'Connecting…',ok:'Saved to your account',saving:'Saving…',local:'Saved in this browser only',slow:'Can’t reach your saved data yet. Changes are kept in this browser.'};
+let syncState='wait';
+const setSync=(s,t)=>{syncState=s;$('#sync').textContent=t||SY[s]};
+const q={};
+function save(id){
+  if(RO){toast('View only: changes aren’t saved');return}
+  if(docs[id])docs[id].u=Date.now();
+  dirty.add(id);writeLocal();
+  if(!C)return;
+  const s=q[id]??={};clearTimeout(s.t);s.t=setTimeout(()=>flush(id),500);
+}
+async function flush(id){
+  const s=q[id]??={};
+  if(s.run){s.again=true;return}
+  s.run=true;setSync('saving');
+  try{
+    const d=docs[id];
+    if(d)await C.doc(id).set(JSON.parse(JSON.stringify(d)));else await C.doc(id).delete();
+    if(!s.again)dirty.delete(id);
+    writeLocal();setSync('ok');
+  }catch(e){
+    setSync('err',e?.code==='quota_exceeded'?'Storage is full: delete old keywords or projects to keep saving.':'Couldn’t save to your account just now. Changes are kept in this browser.');
+  }
+  s.run=false;
+  if(s.again){s.again=false;flush(id)}
+}
+const del=id=>{delete docs[id];save(id)};
+
+/* ---------- data helpers ---------- */
+const P=()=>docs[ui.pid];
+const projects=()=>Object.values(docs).filter(d=>d.id?.startsWith('p_')).sort((a,b)=>a.created-b.created);
+const KW=()=>Object.values(docs).filter(d=>d.id?.startsWith('k_')&&d.pid===ui.pid);
+function kinfo(k){
+  const h=[...(k.hist||[])].sort((a,b)=>a.d<b.d?-1:1);
+  const last=h.at(-1),prev=h.at(-2);
+  const cur=last?last.p:undefined;
+  const pv=prev?prev.p:undefined;
+  let chg=null;
+  if(last&&prev){if(cur!=null&&pv!=null)chg=pv-cur;else if(cur!=null)chg='new';else if(pv!=null)chg='lost'}
+  else if(last&&cur!=null)chg='new';
+  const rk=h.filter(x=>x.p!=null).map(x=>x.p);
+  return{h,cur,pv,last:last?.d,best:rk.length?Math.min(...rk):null,chg};
+}
+function series(ks){
+  const dates=[...new Set(ks.flatMap(k=>(k.hist||[]).map(x=>x.d)))].sort().slice(-60);
+  const hs=ks.map(k=>({v:k.vol||0,h:[...(k.hist||[])].sort((a,b)=>a.d<b.d?-1:1)}));
+  return dates.map(d=>{
+    let sum=0,n=0,t10=0,cl=0;
+    hs.forEach(({v,h})=>{let p;for(const x of h){if(x.d<=d)p=x;else break}
+      if(p&&p.p!=null){sum+=p.p;n++;if(p.p<=10)t10++;cl+=v*ctr(p.p)}});
+    return{d,avg:n?sum/n:null,t10,cl:Math.round(cl)};
+  });
+}
+const f1=v=>Number.isInteger(v)?v:Math.round(v*10)/10;
+const chgHtml=c=>c==null?'<span class="flat">–</span>':c==='new'?'<span class="up">New</span>':c==='lost'?'<span class="down">Lost</span>':c>0?`<span class="up">▲ ${f1(c)}</span>`:c<0?`<span class="down">▼ ${f1(-c)}</span>`:'<span class="flat">0</span>';
+const posTxt=p=>p===undefined?'—':p===null?'>100':f1(p);
+function parsePos(v){v=String(v).trim().toLowerCase();if(v==='')return undefined;if(v==='-'||v==='x'||v==='0'||v==='>100'||v==='nr')return null;const n=parseInt(v,10);return n>=1&&n<=100?n:null}
+function setPos(k,d,p){k.hist=(k.hist||[]).filter(x=>x.d!==d);k.hist.push({d,p});k.hist.sort((a,b)=>a.d<b.d?-1:1);if(k.hist.length>400)k.hist=k.hist.slice(-400)}
+
+/* ---------- charts ---------- */
+const charts=new Map();
+const ro=new ResizeObserver(es=>es.forEach(e=>charts.get(e.target)?.()));
+function chart(svg,fn){if(!svg)return;for(const s of charts.keys())if(!s.isConnected){ro.unobserve(s);charts.delete(s)}charts.set(svg,fn);ro.observe(svg);fn()}
+function line(svg,pts,{invert=false,fmt=v=>Math.round(v).toLocaleString(),bars=false}={}){
+  const W=svg.clientWidth||600,H=+svg.getAttribute('height')||220,m={l:44,r:14,t:14,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const vs=pts.map(p=>p.y).filter(v=>v!=null);
+  if(!vs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">No data logged yet</text>`;return}
+  let lo=Math.min(...vs),hi=Math.max(...vs);
+  if(invert){lo=Math.max(1,Math.floor(lo-1));hi=Math.ceil(hi+1)}else{lo=0;hi=hi*1.1||1}
+  if(hi===lo)hi=lo+1;
+  const n=pts.length,bw=Math.max(4,Math.min(36,iw/n*.6));
+  const X=i=>bars?m.l+(i+.5)*iw/n:n===1?m.l+iw/2:m.l+i*iw/(n-1);
+  const Y=v=>invert?m.t+(v-lo)/(hi-lo)*ih:m.t+ih-(v-lo)/(hi-lo)*ih;
+  let g='';
+  for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text class="ax" x="${m.l-8}" y="${y+4}" text-anchor="end">${esc(fmt(v))}</text>`}
+  const step=Math.max(1,Math.ceil(n/Math.max(2,iw/70)));
+  pts.forEach((p,i)=>{if(i%step===0||i===n-1&&n>1&&(n-1)%step>step/2)g+=`<text class="ax" x="${X(i)}" y="${H-8}" text-anchor="${n>1&&i===n-1&&!bars?'end':i===0&&n>1&&!bars?'start':'middle'}">${esc(p.x)}</text>`});
+  if(bars){pts.forEach((p,i)=>{if(p.y==null)return;const y=Y(p.y);g+=`<rect class="bar" x="${X(i)-bw/2}" y="${y}" width="${bw}" height="${m.t+ih-y}" rx="2"><title>${esc(p.x)}: ${esc(fmt(p.y))}</title></rect>`})}
+  else{
+    let d='',a='',seg=[];
+    const flushSeg=()=>{if(seg.length){d+='M'+seg.join('L');if(!invert&&seg.length>1)a+=`M${seg[0].split(',')[0]},${m.t+ih}L${seg.join('L')}L${seg.at(-1).split(',')[0]},${m.t+ih}Z`}seg=[]};
+    pts.forEach((p,i)=>{if(p.y==null)flushSeg();else seg.push(`${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`)});flushSeg();
+    g+=`<path class="ar" d="${a}"/><path class="ln" d="${d}"/>`;
+    pts.forEach((p,i)=>{if(p.y!=null&&(n<=30||i===n-1))g+=`<circle class="dt" cx="${X(i)}" cy="${Y(p.y)}" r="${i===n-1?5:3.5}"><title>${esc(p.x)}: ${esc(fmt(p.y))}</title></circle>`});
+  }
+  svg.innerHTML=g;
+}
+function spark(h){
+  const pts=h.slice(-12);if(pts.length<2)return'<span class="flat">–</span>';
+  const vs=pts.map(x=>x.p??101),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1;
+  const d=vs.map((v,i)=>`${(i*88/(vs.length-1)+1).toFixed(1)},${(2+(v-lo)/r*22).toFixed(1)}`).join('L');
+  return`<svg width="90" height="26" viewBox="0 0 90 26" aria-hidden="true"><path d="M${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+}
+
+/* ---------- UI shell ---------- */
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const dlg=$('#dlg');let dlgCb=null;
+function openDlg(title,body,cb,label='Save'){
+  dlg.innerHTML=`<form id="dlgf"><h3>${esc(title)}</h3>${body}<div class="row end"><button type="button" class="ghost" data-act="close">${cb?'Cancel':'Close'}</button>${cb?`<button class="pri">${esc(label)}</button>`:''}</div></form>`;
+  dlgCb=cb;dlgGen++;if(!dlg.open)dlg.showModal();
+}
+let dlgGen=0;
+dlg.addEventListener('submit',e=>{e.preventDefault();const g=dlgGen;if(dlgCb&&dlgCb(new FormData(e.target),e.target)!==false&&dlgGen===g)dlg.close()});
+async function copy(text,what){try{await navigator.clipboard.writeText(text);toast(what+' copied')}catch(e){openDlg('Copy '+what.toLowerCase(),`<textarea readonly rows="10">${esc(text)}</textarea><p class="hint">Select all and copy.</p>`,null)}}
+
+function renderProj(){
+  const ps=projects();
+  $('#proj').innerHTML=ps.length?`<label style="min-width:200px"><span class="hint" style="font-weight:500">Project</span><select id="pSel">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===ui.pid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label><div class="row" style="align-self:end"><button data-act="newProj">New project</button><button data-act="oseo">Connect OpenSEO</button><button class="ghost" data-act="projSettings">Rename or delete</button></div>`:'';
+}
+function render(){
+  const ps=projects();
+  if(ps.length&&!docs[ui.pid])ui.pid=ps[0].id;
+  renderProj();
+  const has=!!ps.length;
+  $('#tabs').hidden=!has;
+  for(const t of['rankings','profile','insights','data'])$('#v-'+t).hidden=!has||ui.tab!==t;
+  $('#v-empty').hidden=has;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
+  if(!has)return renderEmpty();
+  ({rankings:renderRankings,profile:renderProfile,insights:renderInsights,data:renderData})[ui.tab]();
+}
+
+function renderEmpty(){
+  $('#v-empty').innerHTML=`<div class="empty">
+  <h2>Track where you rank, and keep your business profile in shape</h2>
+  <ul><li>Log keyword positions over time and see average position, top-10 counts and estimated clicks.</li>
+  <li>Edit your Google Business Profile details with a completeness score and a live listing preview.</li>
+  <li>Record monthly profile insights (views, calls, directions, reviews) and plan your posts.</li></ul>
+  <form id="firstProj" class="grid2" style="margin:20px 0 12px">
+   <label><span>Business or site name</span><input id="fpName" required placeholder="e.g. Riverside Bakery"></label>
+   <label><span>Website domain</span><input id="fpDom" placeholder="riversidebakery.com"></label>
+   <div class="row"><button class="pri">Create project</button><button type="button" data-act="oseo">Connect OpenSEO</button><button type="button" data-act="sample">Load a sample project</button></div>
+  </form></div>`;
+}
+
+/* ---------- rankings ---------- */
+function renderRankings(){
+  const ks=KW(),inf=new Map(ks.map(k=>[k,kinfo(k)]));
+  const rk=ks.filter(k=>inf.get(k).cur!=null);
+  const avg=rk.length?rk.reduce((s,k)=>s+inf.get(k).cur,0)/rk.length:null;
+  const cnt=f=>rk.filter(k=>f(inf.get(k).cur)).length;
+  const up=ks.filter(k=>{const c=inf.get(k).chg;return c==='new'||c>0}).length,dn=ks.filter(k=>{const c=inf.get(k).chg;return c==='lost'||c<0}).length;
+  const clicks=Math.round(rk.reduce((s,k)=>s+(k.vol||0)*ctr(inf.get(k).cur),0));
+  const ser=series(ks),la=ser.at(-1),pa=ser.at(-2);
+  const gks=ks.filter(k=>k.gsc),gc=gks.length?{c:gks.reduce((s,k)=>s+(+k.gsc.clicks||0),0),i:gks.reduce((s,k)=>s+(+k.gsc.impr||0),0)}:null;
+  const avgD=la&&pa&&la.avg!=null&&pa.avg!=null?pa.avg-la.avg:null;
+  let finding='Add keywords and log their positions to see your trend';
+  if(ks.length&&ser.length){
+    finding=up||dn?`${up} keyword${up===1?'':'s'} improved and ${dn} declined since the last check`:'Rankings held steady since the last check';
+  }
+  const bands=[['1–3',p=>p<=3],['4–10',p=>p>3&&p<=10],['11–20',p=>p>10&&p<=20],['21–50',p=>p>20&&p<=50],['51–100',p=>p>50]];
+  const bc=bands.map(([l,f])=>[l,cnt(f)]).concat([['Not ranking',ks.filter(k=>inf.get(k).cur===null).length]]);
+  const bmax=Math.max(1,...bc.map(b=>b[1]));
+  const qq=ui.q.toLowerCase();
+  let list=ks.filter(k=>!qq||(k.kw+' '+(k.tags||'')+' '+(k.url||'')).toLowerCase().includes(qq));
+  const pv=k=>{const c=inf.get(k).cur;return c==null?999:c};
+  const cv=k=>{const c=inf.get(k).chg;return c==='new'?200:c==='lost'?-200:c??0};
+  list.sort({pos:(a,b)=>pv(a)-pv(b),chg:(a,b)=>cv(b)-cv(a),kw:(a,b)=>a.kw.localeCompare(b.kw),vol:(a,b)=>(b.vol||0)-(a.vol||0)}[ui.sort]);
+  $('#v-rankings').innerHTML=`
+  <section class="top">
+    <div>
+      <div class="slab"><span>Average position</span><b>${avg==null?'—':avg.toFixed(1)}</b><small>${avgD==null?`${rk.length} of ${ks.length} keywords ranking`:avgD>0?`▲ ${avgD.toFixed(1)} better than the previous check`:avgD<0?`▼ ${(-avgD).toFixed(1)} worse than the previous check`:'No change since the previous check'}</small></div>
+      <ul class="stats">
+        <li>Top 3 <b>${cnt(p=>p<=3)}</b></li><li>Top 10 <b>${cnt(p=>p<=10)}</b></li>
+        <li>Top 100 <b>${rk.length}</b></li><li>Tracked <b>${ks.length}</b></li>
+        <li>Improved <b class="up">${up}</b></li><li>Declined <b class="down">${dn}</b></li>
+        ${gc?`<li>Search clicks, 3 mo <b>${gc.c.toLocaleString()}</b></li><li>Impressions, 3 mo <b>${gc.i.toLocaleString()}</b></li>`:''}<li style="grid-column:1/-1">Est. monthly clicks <b>${clicks.toLocaleString()}</b></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="chh"><h2>${esc(finding)}</h2>
+      <select id="chartSel" aria-label="Chart metric">${[['avg','Average position'],['t10','Keywords in top 10'],['cl','Est. monthly clicks']].map(([v,l])=>`<option value="${v}"${ui.chart===v?' selected':''}>${l}</option>`).join('')}</select></div>
+      <svg class="chart" id="mainChart" height="240"></svg>
+      <p class="note">Clicks are estimated from search volume × a typical click-through rate for each position.</p>
+    </div>
+  </section>
+  <section class="card"><h3 style="margin-bottom:12px">Position distribution</h3><div class="dist">${bc.map(([l,c])=>`<div><span>${l}</span><i style="width:${c/bmax*100}%"></i><em>${c}</em></div>`).join('')}</div></section>
+  <section>
+    <div class="tools">
+      <h2 class="grow">Keywords</h2>
+      <input id="kwQ" type="search" placeholder="Search keywords or tags" value="${esc(ui.q)}" aria-label="Search keywords">
+      <select id="kwSort" aria-label="Sort">${[['pos','Sort: position'],['chg','Sort: biggest gain'],['vol','Sort: volume'],['kw','Sort: A–Z']].map(([v,l])=>`<option value="${v}"${ui.sort===v?' selected':''}>${l}</option>`).join('')}</select>
+    </div>
+    <div class="gsc" id="gscBar">${gscBar()}</div>
+    <div class="tools">
+      <button class="pri" data-act="addKw">Add keyword</button>
+      <button data-act="bulk"${ks.length?'':' disabled'}>Log today’s ranks</button>
+      <button data-act="import">Import CSV</button>
+      <button class="ghost" data-act="export"${ks.length?'':' disabled'}>Copy as CSV</button>
+    </div>
+    ${ks.length?`<table class="stack" id="kwTable"><thead><tr><th>Keyword</th><th class="n">Position</th><th class="n">Change</th><th class="n">Best</th><th>Trend</th><th class="n">Volume</th><th>Checked</th></tr></thead><tbody>
+    ${list.map(k=>{const i=inf.get(k);return`<tr data-k="${esc(k.id)}" tabindex="0"><td><div class="kw">${esc(k.kw)}</div><div class="sub">${esc([k.loc,k.url,k.gsc?`Search Console: ${num(k.gsc.impr)} impressions, ${num(k.gsc.clicks)} clicks (3 months)`:''].filter(Boolean).join(' · '))}</div>${(k.tags||'').split(',').map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</td>
+    <td class="n pos">${posTxt(i.cur)}</td><td class="n">${chgHtml(i.chg)}</td><td class="n">${i.best==null?'—':f1(i.best)}</td><td>${spark(i.h)}</td><td class="n">${num(k.vol)}</td><td>${fmtD(i.last)}</td></tr>`}).join('')}
+    </tbody></table>${list.length?'':'<p class="hint">No keywords match that search.</p>'}`:`<p class="hint">No keywords yet. Add one, or import a CSV from any rank checker.</p>`}
+    <p class="note">Search Console positions are Google’s average position on days your site appeared; days with no impressions have no data. You can also log positions by hand (enter “-” for not in the top 100).</p>
+  </section>`;
+  const key={avg:'avg',t10:'t10',cl:'cl'}[ui.chart];
+  chart($('#mainChart'),()=>line($('#mainChart'),ser.map(s=>({x:fmtD(s.d),y:s[key]})),{invert:key==='avg',fmt:key==='avg'?v=>v.toFixed(1):undefined}));
+}
+function kwForm(k={}){
+  return`<label><span>Keyword</span><input name="kw" required value="${esc(k.kw)}" placeholder="e.g. best pizza brooklyn"></label>
+  <div class="grid2"><label><span>Target URL</span><input name="url" value="${esc(k.url)}" placeholder="/menu"></label>
+  <label><span>Location</span><input name="loc" value="${esc(k.loc)}" placeholder="Brooklyn, NY"></label>
+  <label><span>Monthly search volume</span><input name="vol" type="number" min="0" inputmode="numeric" value="${esc(k.vol??'')}"></label>
+  <label><span>Tags (comma separated)</span><input name="tags" value="${esc(k.tags)}" placeholder="local, service"></label></div>`;
+}
+const kwFrom=(fd,k)=>{k.kw=fd.get('kw').trim();k.url=fd.get('url').trim();k.loc=fd.get('loc').trim();const v=fd.get('vol');k.vol=v===''?null:+v;k.tags=fd.get('tags').trim();return k};
+function addKw(){
+  openDlg('Add keyword',kwForm({loc:P()?.gmb?.city||''})+`<div class="grid2"><label><span>Current position (optional)</span><input name="pos" placeholder="1–100, or - for not ranking"></label><label><span>Checked on</span><input name="d" type="date" value="${today()}"></label></div>`,fd=>{
+    const id='k_'+rid(),k=kwFrom(fd,{id,pid:ui.pid,created:Date.now(),hist:[]});
+    const p=parsePos(fd.get('pos'));if(p!==undefined)setPos(k,fd.get('d')||today(),p);
+    docs[id]=k;save(id);render();toast('Keyword added');
+  },'Add keyword');
+}
+function kwDetail(id){
+  const k=docs[id];if(!k)return;const i=kinfo(k);
+  openDlg(k.kw,`<svg class="chart" id="kChart" height="180"></svg>
+  <div class="row"><label style="flex:1"><span>Date</span><input name="d" type="date" value="${today()}"></label><label style="flex:1"><span>Position</span><input name="pos" placeholder="1–100 or -"></label><button class="pri" name="go" value="log">Log</button></div>
+  <div class="hist"><table><thead><tr><th>Date</th><th class="n">Position</th><th></th></tr></thead><tbody>${[...i.h].reverse().map(x=>`<tr><td>${fmtD(x.d)} ${x.d.slice(0,4)}</td><td class="n">${posTxt(x.p)}</td><td class="n"><button type="button" class="sm ghost del" data-act="delPt" data-k="${esc(id)}" data-d="${esc(x.d)}" aria-label="Delete entry">Delete</button></td></tr>`).join('')||'<tr><td colspan="3" class="hint">No checks logged yet</td></tr>'}</tbody></table></div>
+  <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Edit keyword details</summary><div style="display:grid;gap:12px;margin-top:10px">${kwForm(k)}<div class="row"><button type="button" data-act="saveKw" data-k="${esc(id)}">Save details</button><button type="button" class="del" data-act="delKw" data-k="${esc(id)}">Delete keyword</button></div></div></details>`,
+  fd=>{const p=parsePos(fd.get('pos'));if(p===undefined){toast('Enter a position');return false}setPos(k,fd.get('d')||today(),p);save(id);render();kwDetail(id);toast('Position logged');return false},'');
+  dlg.querySelector('.row.end .pri')?.remove();
+  chart($('#kChart'),()=>line($('#kChart'),i.h.map(x=>({x:fmtD(x.d),y:x.p})),{invert:true}));
+}
+function bulk(){
+  const ks=KW().sort((a,b)=>a.kw.localeCompare(b.kw));
+  openDlg('Log ranks',`<label><span>Checked on</span><input name="d" type="date" value="${today()}"></label>
+  <p class="hint" style="margin:0">Type each position (1–100), “-” if not ranking, or leave blank to skip.</p>
+  <div class="bulk">${ks.map(k=>{const c=kinfo(k).cur;return`<label><span>${esc(k.kw)}</span><input name="${esc(k.id)}" inputmode="numeric" placeholder="${c===undefined?'':'was '+posTxt(c)}" aria-label="Position for ${esc(k.kw)}"></label>`}).join('')}</div>`,fd=>{
+    const d=fd.get('d')||today();let n=0;
+    ks.forEach(k=>{const p=parsePos(fd.get(k.id)||'');if(p!==undefined){setPos(k,d,p);save(k.id);n++}});
+    render();toast(`${n} position${n===1?'':'s'} logged`);
+  },'Save positions');
+}
+function imp(){
+  openDlg('Import keywords & positions',`<p class="hint" style="margin:0">One per line: <b>keyword, position, date, volume</b>. Date (YYYY-MM-DD) and volume are optional; date defaults to today. Works with CSV or tab-separated exports.</p>
+  <textarea name="t" rows="8" placeholder="dentist near me, 7, ${today()}, 8100&#10;teeth whitening cost, 14"></textarea>`,fd=>{
+    const ks=KW(),by=new Map(ks.map(k=>[k.kw.toLowerCase(),k]));let n=0,nk=0;
+    fd.get('t').split(/\r?\n/).forEach(l=>{
+      const c=l.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(s=>s.trim().replace(/^"|"$/g,''));
+      if(!c[0])return;const p=parsePos(c[1]??'');
+      if(c[1]&&p===null&&!/^(-|x|0|>100|nr)$/i.test(c[1]))return; // header row
+      let k=by.get(c[0].toLowerCase());
+      if(!k){const id='k_'+rid();k={id,pid:ui.pid,kw:c[0],url:'',loc:'',vol:null,tags:'',created:Date.now(),hist:[]};docs[id]=k;by.set(c[0].toLowerCase(),k);nk++}
+      if(c[3]&&!isNaN(+c[3]))k.vol=+c[3];
+      if(p!==undefined){setPos(k,/^\d{4}-\d{2}-\d{2}$/.test(c[2]||'')?c[2]:today(),p);n++}
+      save(k.id);
+    });
+    render();toast(`${nk} new keywords, ${n} positions imported`);
+  },'Import');
+}
+function exportCsv(){
+  const q=s=>/[",\n]/.test(s)?`"${String(s).replace(/"/g,'""')}"`:s;
+  const rows=[['Keyword','Target URL','Location','Volume','Position','Previous','Change','Best','Last checked']];
+  KW().forEach(k=>{const i=kinfo(k);rows.push([k.kw,k.url||'',k.loc||'',k.vol??'',posTxt(i.cur),posTxt(i.pv),typeof i.chg==='number'?i.chg:i.chg||'',i.best??'',i.last||''])});
+  copy(rows.map(r=>r.map(c=>q(String(c))).join(',')).join('\n'),'CSV');
+}
+
+/* ---------- business profile editor ---------- */
+const DAYS=[['mon','Monday'],['tue','Tuesday'],['wed','Wednesday'],['thu','Thursday'],['fri','Friday'],['sat','Saturday'],['sun','Sunday']];
+const ATTRS=['Wheelchair-accessible entrance','Wheelchair-accessible parking','Free Wi-Fi','Online appointments','Onsite services','Free parking','Accepts credit cards','Accepts NFC mobile payments','Restroom','Language assistance','Identifies as women-owned','Identifies as veteran-owned','LGBTQ+ friendly','Appointment required'];
+const G=()=>{const p=P();p.gmb??={};p.gmb.hours??={};p.gmb.attrs??=[];return p.gmb};
+function checks(g,p){
+  const hrs=Object.values(g.hours||{}).some(h=>h.closed||(h.o&&h.c));
+  const lastPost=(p.posts||[]).filter(x=>x.status==='Published').map(x=>x.date).sort().at(-1);
+  const days=lastPost?(new Date(today()+'T00:00')-new Date(lastPost+'T00:00'))/864e5:null;
+  const m=[...(p.metrics||[])].sort((a,b)=>a.m<b.m?-1:1).at(-1)||(p.live?{reviews:p.live.votes,rating:p.live.rating}:null);
+  return[
+    [!!g.name,'Business name','Use your real-world name, with no extra keywords.'],
+    [!!g.cat,'Primary category','The single most important ranking field. Pick the most specific match.'],
+    [!!(g.cats||'').trim(),'Additional categories','Add up to 9 that describe other core services.'],
+    [(g.desc||'').length>=250,'Description of 250+ characters',`${(g.desc||'').length}/750 used. Say what you do, where, and what sets you apart.`],
+    [!!g.phone,'Phone number','A local number helps with trust and calls.'],
+    [/^https:\/\//i.test(g.web||''),'Website (https)','Link to the most relevant landing page.'],
+    [!!(g.street&&g.city)||!!(g.area||'').trim(),'Address or service area','Storefront address, or service areas if you visit customers.'],
+    [hrs,'Opening hours','Set hours for every day, and mark closed days.'],
+    [(g.attrs||[]).length>=3,'At least 3 attributes','Attributes show as badges and filters in local results.'],
+    [(+g.photos||0)>=10,'10+ photos','Add exterior, interior, team and work photos.'],
+    [!!(g.services||'').trim(),'Products or services listed','List what you sell, with short descriptions.'],
+    [days!=null&&days<=7,'Posted in the last 7 days',lastPost?`Last post ${fmtD(lastPost)}.`:'No published posts logged yet. Plan one in Insights.'],
+    [!!m&&(+m.reviews||0)>=10&&(+m.rating||0)>=4,'10+ reviews, 4.0+ rating',m?`Latest: ${num(m.reviews)} reviews, ${m.rating||'—'} average.`:'Log reviews in Insights.'],
+  ];
+}
+function renderProfile(){
+  const g=G();
+  const f=(k,l,ph='',t='text',x='')=>`<label><span>${l}</span><input data-f="${k}" id="g-${k}" type="${t}" value="${esc(g[k]??'')}" placeholder="${esc(ph)}" ${x}></label>`;
+  $('#v-profile').innerHTML=`<div class="pf"><div>
+  <div class="chh"><h2>Edit business profile</h2><button data-act="copyProfile">Copy profile as text</button></div>
+  <p class="note" style="margin:0 0 16px">Changes save automatically. Copy them into your Business Profile manager when you’re ready.</p>
+  <fieldset><legend>Basics</legend>
+    ${f('name','Business name','Riverside Bakery')}
+    <div class="grid2">${f('cat','Primary category','Bakery')}${f('cats','Additional categories','Cake shop, Coffee shop')}</div>
+    <label><span>Description</span><textarea data-f="desc" id="g-desc" maxlength="750" placeholder="What you do, who you serve, and where.">${esc(g.desc)}</textarea><span class="hint" id="descN"></span></label>
+    <div class="grid2">${f('opened','Opening date','','date')}${f('photos','Photos uploaded','0','number','min="0" inputmode="numeric"')}</div>
+  </fieldset>
+  <fieldset><legend>Contact & location</legend>
+    <div class="grid2">${f('phone','Phone','(555) 010-0000','tel')}${f('web','Website','https://','url')}</div>
+    ${f('street','Street address','123 Main St')}
+    <div class="grid3">${f('city','City')}${f('region','State / region')}${f('postal','Postal code')}</div>
+    ${f('area','Service areas (if you visit customers)','Downtown, Eastside')}
+  </fieldset>
+  <fieldset><legend>Opening hours</legend>
+    <div class="hrs">${DAYS.map(([d,l])=>{const h=g.hours[d]||{};return`<b style="font-size:14px">${l}</b><label><input type="checkbox" data-h="${d}-closed" id="h-${d}-closed"${h.closed?' checked':''}> Closed</label><input type="time" data-h="${d}-o" id="h-${d}-o" value="${esc(h.o||'')}" aria-label="${l} opens"${h.closed?' disabled':''}><input type="time" data-h="${d}-c" id="h-${d}-c" value="${esc(h.c||'')}" aria-label="${l} closes"${h.closed?' disabled':''}>`}).join('')}</div>
+    <div class="row"><button type="button" class="sm" data-act="copyMon">Copy Monday to weekdays</button></div>
+    <label><span>Holiday or special hours</span><input data-f="special" id="g-special" value="${esc(g.special)}" placeholder="Closed Dec 25 and Jan 1"></label>
+  </fieldset>
+  <fieldset><legend>Attributes</legend><div class="attrs">${ATTRS.map((a,i)=>`<label><input type="checkbox" data-attr="${esc(a)}" id="at-${i}"${g.attrs.includes(a)?' checked':''}> ${esc(a)}</label>`).join('')}</div></fieldset>
+  <fieldset><legend>Products & services</legend><label><span>One per line or comma separated</span><textarea data-f="services" id="g-services" placeholder="Custom cakes, Sourdough, Catering">${esc(g.services)}</textarea></label></fieldset>
+  </div>
+  <div class="side"><div class="card" id="liveBox"></div><div class="card" id="scoreBox"></div><div id="preview"></div></div></div>`;
+  renderLive();
+  updProfile();
+}
+function stars(r){r=+r||0;return'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r))}
+function updProfile(){
+  const p=P(),g=G(),cs=checks(g,p),ok=cs.filter(c=>c[0]).length,pct=Math.round(ok/cs.length*100);
+  const n=$('#descN');if(n)n.textContent=`${(g.desc||'').length} / 750 characters`;
+  const R=36,L=2*Math.PI*R;
+  $('#scoreBox').innerHTML=`<div class="score"><svg class="ring" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${R}" fill="none" stroke="var(--ln)" stroke-width="10"/><circle cx="44" cy="44" r="${R}" fill="none" stroke="var(--y)" stroke-width="10" stroke-dasharray="${L*pct/100} ${L}" transform="rotate(-90 44 44)" stroke-linecap="round"/></svg><div><b>${pct}%</b><div class="hint">Profile completeness · ${ok} of ${cs.length} done</div></div></div>
+  <ul class="checks">${cs.sort((a,b)=>a[0]-b[0]).map(([o,t,tip])=>`<li><span class="${o?'ok':'no'}">${o?'✓':'○'}</span><div>${esc(t)}<small>${esc(tip)}</small></div></li>`).join('')}</ul>`;
+  const m=[...(p.metrics||[])].sort((a,b)=>a.m<b.m?-1:1).at(-1);
+  const di=['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()],h=g.hours[di]||{};
+  const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  const open=!h.closed&&h.o&&h.c&&hm>=h.o&&hm<h.c;
+  const hoursTxt=h.closed?'<span class="closed">Closed today</span>':h.o&&h.c?(open?`<span class="open">Open</span> · Closes ${esc(h.c)}`:`<span class="closed">Closed</span> · Today ${esc(h.o)}–${esc(h.c)}`):'<span class="hint">Hours not set</span>';
+  const addr=[g.street,g.city,[g.region,g.postal].filter(Boolean).join(' ')].filter(Boolean).join(', ')||g.area||'';
+  let host='';try{host=g.web?new URL(g.web).host:''}catch(e){host=g.web}
+  $('#preview').innerHTML=`<p class="hint" style="margin:0 0 6px">Listing preview (approximate)</p><div class="lst"><div class="ban">${num(g.photos||0)} photos</div><div class="bd">
+  <div class="nm">${esc(g.name||'Business name')}</div>
+  <div>${m&&m.rating?`<b>${esc(m.rating)}</b> <span class="stars">${stars(m.rating)}</span> <span class="hint">(${num(m.reviews)})</span> · `:''}${esc(g.cat||'Category')}</div>
+  <div class="acts"><span>Call</span><span>Directions</span><span>Website</span></div>
+  ${addr?`<div>${esc(addr)}</div>`:''}<div>${hoursTxt}</div>
+  ${g.phone?`<div>${esc(g.phone)}</div>`:''}${host?`<div>${esc(host)}</div>`:''}
+  ${g.desc?`<div class="hint">${esc(g.desc.slice(0,160))}${g.desc.length>160?'…':''}</div>`:''}
+  ${g.attrs.length?`<div>${g.attrs.slice(0,4).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</div>`:''}</div></div>`;
+}
+function profileText(){
+  const g=G();
+  const hrs=DAYS.map(([d,l])=>{const h=g.hours[d]||{};return`${l}: ${h.closed?'Closed':h.o&&h.c?h.o+'–'+h.c:'not set'}`}).join('\n');
+  return[`Business name: ${g.name||''}`,`Primary category: ${g.cat||''}`,`Additional categories: ${g.cats||''}`,`Phone: ${g.phone||''}`,`Website: ${g.web||''}`,`Address: ${[g.street,g.city,g.region,g.postal].filter(Boolean).join(', ')}`,`Service areas: ${g.area||''}`,`Opening date: ${g.opened||''}`,'',`Description:\n${g.desc||''}`,'',`Hours:\n${hrs}`,g.special?`Special hours: ${g.special}`:'','',`Attributes: ${g.attrs.join(', ')}`,'',`Products & services:\n${g.services||''}`].join('\n');
+}
+
+/* ---------- insights & posts ---------- */
+const MET=[['views','Profile views'],['searches','Search appearances'],['calls','Calls'],['dirs','Direction requests'],['clicks','Website clicks'],['reviews','Total reviews'],['rating','Average rating']];
+function renderInsights(){
+  const p=P(),ms=[...(p.metrics||[])].sort((a,b)=>a.m<b.m?-1:1),la=ms.at(-1),pr=ms.at(-2);
+  const delta=k=>{if(!la||!pr||la[k]==null||pr[k]==null||la[k]===''||pr[k]==='')return'';const a=+la[k],b=+pr[k];if(k==='rating'){const d=a-b;return d?`<span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1)}</span>`:''}if(!b)return'';const d=Math.round((a-b)/b*100);return d?`<span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d)}%</span>`:'<span class="flat">0%</span>'};
+  const posts=[...(p.posts||[])].sort((a,b)=>a.date<b.date?1:-1);
+  const lastPub=posts.find(x=>x.status==='Published');
+  const ed=ms.find(x=>x.m===thisMonth())||{};
+  $('#v-insights').innerHTML=`
+  <section>
+    <div class="chh"><h2>${la?`${fmtM(la.m)}: ${num(la.views)} profile views, ${num((+la.calls||0)+(+la.dirs||0)+(+la.clicks||0))} customer actions`:'Log your first month of profile insights'}</h2></div>
+    ${la?`<div class="kpis">${MET.map(([k,l])=>`<div class="kpi"><span>${l}</span><b>${k==='rating'?(la[k]||'—'):num(la[k])}</b>${delta(k)}</div>`).join('')}</div>`:''}
+    <div class="card"><div class="chh"><h3>Monthly trend</h3><select id="metSel" aria-label="Metric">${MET.map(([k,l])=>`<option value="${k}"${ui.metric===k?' selected':''}>${l}</option>`).join('')}</select></div><svg class="chart" id="metChart" height="220"></svg></div>
+  </section>
+  <section class="card">
+    <h3 style="margin-bottom:12px">Log monthly insights</h3>
+    <form id="metForm" style="display:grid;gap:12px">
+      <div class="grid3"><label><span>Month</span><input type="month" name="m" id="mf-m" value="${thisMonth()}" required></label>
+      ${MET.map(([k,l])=>`<label><span>${l}</span><input name="${k}" id="mf-${k}" type="number" min="0" ${k==='rating'?'step="0.1" max="5"':''} inputmode="decimal" value="${esc(ed[k]??'')}"></label>`).join('')}</div>
+      <div class="row"><button class="pri">Save month</button><span class="hint">Copy these from the Performance section of your Business Profile. Saving a month that exists updates it.</span></div>
+    </form>
+    ${ms.length?`<div class="scroll" style="margin-top:16px"><table><thead><tr><th>Month</th>${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th></th></tr></thead><tbody>${[...ms].reverse().map(x=>`<tr style="cursor:default"><td>${fmtM(x.m)}</td>${MET.map(([k])=>`<td class="n">${k==='rating'?esc(x[k]??'—'):num(x[k])}</td>`).join('')}<td class="n"><button class="sm ghost del" data-act="delMonth" data-m="${esc(x.m)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  </section>
+  <section class="card">
+    <div class="chh"><h3>Post planner</h3><span class="hint">${lastPub?`Last published ${fmtD(lastPub.date)}`:'No published posts yet'} · Weekly posts keep a profile active.</span></div>
+    <form id="postForm" class="grid3" style="margin-bottom:12px">
+      <label style="grid-column:1/-1"><span>Post title or idea</span><input name="title" id="pf-title" required placeholder="Holiday hours and a seasonal offer"></label>
+      <label><span>Type</span><select name="type" id="pf-type"><option>Update</option><option>Offer</option><option>Event</option></select></label>
+      <label><span>Date</span><input type="date" name="date" id="pf-date" value="${today()}"></label>
+      <label><span>Status</span><select name="status" id="pf-status"><option>Planned</option><option>Published</option></select></label>
+      <div class="row"><button class="pri">Add post</button></div>
+    </form>
+    <ul class="posts">${posts.map(x=>`<li><span class="grow"><b>${esc(x.title)}</b><br><span class="sub">${esc(x.type)} · ${fmtD(x.date)}</span></span><span class="st${x.status==='Published'?' pub':''}">${esc(x.status)}</span><button class="sm" data-act="togPost" data-id="${esc(x.id)}">${x.status==='Published'?'Mark planned':'Mark published'}</button><button class="sm ghost del" data-act="delPost" data-id="${esc(x.id)}">Delete</button></li>`).join('')||'<li class="hint">No posts planned yet.</li>'}</ul>
+  </section>`;
+  chart($('#metChart'),()=>line($('#metChart'),ms.map(x=>({x:fmtM(x.m),y:x[ui.metric]===''||x[ui.metric]==null?null:+x[ui.metric]})),{bars:ui.metric!=='rating',fmt:ui.metric==='rating'?v=>v.toFixed(1):undefined}));
+}
+
+/* ---------- projects ---------- */
+function newProject(name,dom){const id='p_'+rid();docs[id]={id,name,domain:dom||'',created:Date.now(),gmb:{name,web:dom?'https://'+dom.replace(/^https?:\/\//,''):'',hours:{},attrs:[]},metrics:[],posts:[]};save(id);ui.pid=id;saveUi();render();return id}
+function loadSample(){
+  const name='Harbor Street Dental (sample)';
+  const pid=newProject(name,'harborstreetdental.example');
+  const p=docs[pid],dates=[];
+  for(let i=11;i>=0;i--){const d=new Date();d.setDate(d.getDate()-7*i);dates.push(ymd(d))}
+  const K=[['dentist near me',8100,'/','local,core',[24,22,19,18,16,15,13,12,11,9,8,7]],
+    ['emergency dentist portland',1300,'/emergency','local,service',[9,9,8,7,7,6,5,5,4,4,3,3]],
+    ['teeth whitening portland',880,'/whitening','service',[null,null,61,48,40,33,29,25,22,19,17,14]],
+    ['dental implants cost',2400,'/implants','service',[45,44,46,41,38,39,36,34,35,31,30,28]],
+    ['invisalign pearl district',320,'/invisalign','local,service',[6,5,5,4,4,3,3,2,2,2,1,1]],
+    ['family dentist portland',1000,'/family','local,core',[14,13,13,12,12,11,11,12,10,10,9,11]],
+    ['pediatric dentist near me',2900,'/kids','local',[null,null,null,null,88,74,70,66,59,57,52,49]],
+    ['harbor street dental',210,'/','brand',[1,1,1,1,1,1,1,1,1,1,1,1]]];
+  K.forEach(([kw,vol,url,tags,ps])=>{const id='k_'+rid();docs[id]={id,pid,kw,vol,url,loc:'Portland, OR',tags,created:Date.now(),hist:ps.map((x,i)=>({d:dates[i],p:x}))};save(id)});
+  const wk={o:'08:00',c:'17:00'};
+  p.gmb={name:'Harbor Street Dental',cat:'Dentist',cats:'Cosmetic dentist, Emergency dental service',desc:'Harbor Street Dental is a family and cosmetic dental practice in Portland’s Pearl District. We offer cleanings, same-day emergency visits, whitening, implants and Invisalign, with evening appointments twice a week.',phone:'(503) 555-0142',web:'https://harborstreetdental.example',street:'1418 Harbor St',city:'Portland',region:'OR',postal:'97209',area:'',opened:'2015-03-02',photos:7,hours:{mon:{...wk},tue:{...wk},wed:{...wk},thu:{...wk},fri:{...wk},sat:{o:'09:00',c:'13:00'},sun:{closed:true}},attrs:['Wheelchair-accessible entrance','Online appointments','Accepts credit cards'],services:'',special:''};
+  const mm=[];for(let i=6;i>=1;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);mm.push(ymd(d).slice(0,7))}
+  const v=[[2140,3900,61,88,140,52,4.6],[2310,4120,66,95,151,55,4.6],[2290,4060,58,91,149,57,4.6],[2580,4510,74,102,170,61,4.7],[2760,4890,81,110,188,66,4.7],[2950,5230,89,118,204,71,4.7]];
+  p.metrics=mm.map((m,i)=>({m,views:v[i][0],searches:v[i][1],calls:v[i][2],dirs:v[i][3],clicks:v[i][4],reviews:v[i][5],rating:v[i][6]}));
+  const pd=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+  p.posts=[{id:rid(),title:'Holiday hours: closed Dec 24–25',type:'Update',date:pd(-12),status:'Published'},{id:rid(),title:'New-patient whitening offer',type:'Offer',date:pd(2),status:'Planned'},{id:rid(),title:'Kids’ dental health night',type:'Event',date:pd(16),status:'Planned'}];
+  save(pid);render();toast('Sample project loaded');
+}
+function projSettings(){
+  const p=P();
+  openDlg('Project settings',`<label><span>Project name</span><input name="name" required value="${esc(p.name)}"></label><label><span>Website domain</span><input name="dom" value="${esc(p.domain)}"></label>
+  <div class="card"><b>Delete this project</b><p class="hint">Removes the project, its ${KW().length} keywords, profile and insights.</p><button type="button" class="del" data-act="delProj">Delete project</button></div>`,fd=>{p.name=fd.get('name').trim();p.domain=fd.get('dom').trim();save(p.id);render()});
+}
+
+
+/* ---------- OpenSEO / Search Console sync ---------- */
+let mcp=null,mcpReady=false,dbDone=false,syncing=false,gscMsg='';
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+function errText(e){
+  const c=e?.code;
+  if(c==='server_not_connected'||c==='server_not_found')return'OpenSEO isn’t connected to your Claude account. Connect it in claude.ai settings, then try again.';
+  if(c==='needs_reauth')return'OpenSEO needs you to sign in again in claude.ai settings.';
+  if(c==='consent_required'||c==='approval_required'||c==='not_granted')return'Allow this page to use OpenSEO when asked, then try again.';
+  if(c==='rate_limited')return'OpenSEO is busy. Try again in a minute.';
+  return e?.message?String(e.message).slice(0,200):'Couldn’t reach OpenSEO.';
+}
+function gscBar(){
+  const p=P();
+  if(!mcpReady)return'<span class="hint">Checking for OpenSEO…</span>';
+  if(!mcp)return'<span class="hint">OpenSEO sync works when you open this page in Claude while signed in.</span>';
+  if(!p?.oseo)return'<span class="grow">Pull your real Google positions from Search Console through OpenSEO, free and automatic.</span><button class="sm pri" data-act="oseo">Connect OpenSEO</button>';
+  const imp=`<button class="sm" data-act="rkImport"${syncing?' disabled':''}>Import OpenSEO rankings</button>`;
+  if(p.gscNone)return`<span class="grow"><b>OpenSEO</b> · ${esc(p.oseo.domain||'')} · ${syncing?'Working…':gscMsg?esc(gscMsg):'Search Console isn’t connected for this site, so free daily sync is off.'}${p.gscUrl?` <a href="${esc(p.gscUrl)}" target="_blank" rel="noopener">Connect it in OpenSEO</a>`:''}${p.rkAt?' · Rankings imported '+ago(p.rkAt):''}</span>${imp}<button class="sm ghost" data-act="gscSync"${syncing?' disabled':''}>Retry Search Console</button><button class="sm ghost" data-act="oseo">Change</button>`;
+  return`<span class="grow"><b>Search Console via OpenSEO</b> · ${esc(p.oseo.domain||'')} · ${syncing?'Syncing…':gscMsg?esc(gscMsg):p.gscAt?'Synced '+ago(p.gscAt):'Not synced yet'}</span><button class="sm" data-act="gscSync"${syncing?' disabled':''}>Sync now</button>${imp}<button class="sm ghost" data-act="oseo">Change</button>`;
+}
+const updBar=()=>{const b=$('#gscBar');if(b)b.innerHTML=gscBar()};
+async function oseoDlg(){
+  if(!mcp){toast('Open this page in Claude to connect OpenSEO');return}
+  openDlg('Connect OpenSEO','<p class="hint" id="oseoLoad">Loading your OpenSEO projects…</p>',null);
+  let ps=[];
+  try{ps=(await mcp.callTool('OpenSEO','list_projects',{})).payload?.projects||[]}
+  catch(e){const l=$('#oseoLoad');if(l)l.textContent=errText(e);return}
+  if(!dlg.open)return;
+  if(!ps.length){$('#oseoLoad').textContent='Your OpenSEO account has no projects yet. Create one at app.openseo.so, then try again.';return}
+  const cur=P()?.oseo?.id,linked=new Set(projects().map(x=>x.oseo?.id).filter(Boolean));
+  const firstFree=ps.find(x=>!linked.has(x.id));
+  const pre=firstFree?.id||cur||ps[0].id,same=pre===cur&&!!cur;
+  openDlg('Connect OpenSEO',`<label><span>OpenSEO project</span><select name="op">${ps.map(x=>`<option value="${esc(x.id)}"${x.id===pre?' selected':''}>${esc(x.domain||x.name)}${x.name&&x.name!==x.domain?' · '+esc(x.name):''}</option>`).join('')}</select></label>
+  <label><span>Use it in</span><select name="tp"><option value="new"${same?'':' selected'}>A new tracker project</option>${projects().map(x=>`<option value="${esc(x.id)}"${x.id===ui.pid&&same?' selected':''}>This tracker’s project: ${esc(x.name)}</option>`).join('')}</select></label>
+  <p class="hint" style="margin:0">Every search your site appeared for in Google Search Console is added as a keyword (top 50 by impressions), with its daily average position for the last 3 months. Syncing uses no OpenSEO credits and repeats each time you open the page (at most every 6 hours). Sites without Search Console can import OpenSEO’s ranking data instead, which uses credits.</p>
+  ${cur?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="unlink"> Disconnect OpenSEO from this project</label>':''}`,fd=>{
+    if(fd.get('unlink')){const p=P();delete p.oseo;save(p.id);render();return}
+    const x=ps.find(x=>x.id===fd.get('op'));if(!x)return false;
+    if(fd.get('tp')==='new'||!docs[fd.get('tp')])newProject(x.name&&!/^https?:/.test(x.name)?x.name:(x.domain||x.name),x.domain||'');else{ui.pid=fd.get('tp');saveUi()}
+    const p=P();p.gscNone=false;p.oseo={id:x.id,domain:x.domain||x.name};p.gscAt=0;save(p.id);render();syncGsc(true);
+  },'Connect');
+}
+
+function rkImport(){
+  const p=P();if(!p?.oseo||!mcp)return;
+  openDlg('Import rankings from OpenSEO',`<p style="margin:0">Pulls the searches <b>${esc(p.oseo.domain)}</b> ranks for in Google’s top 100, with position, landing page and search volume, from OpenSEO’s ranking database. Biggest-traffic keywords come first.</p>
+  <label><span>How many keywords</span><select name="lim"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
+  <p class="hint" style="margin:0">OpenSEO charges per keyword returned: a small site with a handful of rankings costs about 15 credits, but a site with hundreds of rankings costs roughly 1–2 credits per keyword (about 150 for 100). Each import is saved as today’s snapshot, so importing again in a few weeks adds new points to each trend.</p>`,fd=>{runRk(+fd.get('lim')||25);},'Import (uses credits)');
+}
+async function runRk(lim=25){
+  const p=P();syncing=true;gscMsg='';updBar();
+  try{
+    const pl=(await mcp.callTool('OpenSEO','get_ranked_keywords',{projectId:p.oseo.id,target:p.oseo.domain,limit:lim,resultTypes:['organic'],sortBy:'traffic_estimate'},{cache:false})).payload;
+    const list=pl?.keywords;if(!Array.isArray(list))throw{message:pl?.error||pl?.message||'OpenSEO returned no ranking data.'};
+    const by=new Map(KW().map(k=>[k.kw.toLowerCase(),k]));let added=0,n=0;
+    list.forEach(r=>{
+      const q=String(r?.keyword_data?.keyword||'').trim();if(!q)return;
+      const si=r?.ranked_serp_element?.serp_item||{},pos=+si.rank_group;
+      let k=by.get(q.toLowerCase());
+      if(!k){const id='k_'+rid();k={id,pid:p.id,kw:q,url:'',loc:'',vol:null,tags:'openseo',created:Date.now(),hist:[]};docs[id]=k;by.set(q.toLowerCase(),k);added++}
+      const v=r?.keyword_data?.keyword_info?.search_volume;if(typeof v==='number')k.vol=v;
+      if(!k.url&&typeof si.relative_url==='string')k.url=si.relative_url;
+      if(pos>=1&&pos<=100){setPos(k,today(),pos);n++}
+      save(k.id);
+    });
+    p.rkAt=Date.now();save(p.id);syncing=false;render();
+    toast(`Imported ${n} ranking${n===1?'':'s'}${added?`, ${added} new keyword${added===1?'':'s'}`:''}`);
+  }catch(e){syncing=false;gscMsg=errText(e);updBar()}
+}
+async function syncGsc(force){
+  const p=P();
+  if(!mcp||!p?.oseo||syncing||!dbDone)return;
+  if(!force&&p.gscAt&&Date.now()-p.gscAt<6*36e5)return;
+  syncing=true;gscMsg='';updBar();
+  try{
+    const base={projectId:p.oseo.id,dateRange:'last_3_months'};
+    const call=async a=>{const pl=(await mcp.callTool('OpenSEO','get_search_console_performance',{...base,...a},{cache:false})).payload;if(pl&&pl.ok===false&&(pl.reason==='not_connected'||pl.connectionRequired))throw{none:true,url:pl.connectUrl};if(!pl||pl.ok===false)throw{message:pl?.error||pl?.message||'Search Console returned no data.'};return pl};
+    let agg;
+    try{agg=(await call({dimensions:['query'],rowLimit:1000})).rows||[]}
+    catch(e){if(!e.none)throw e;p.gscNone=true;p.gscUrl=/^https:\/\//.test(e.url||'')?e.url:'';p.gscAt=Date.now();save(p.id);syncing=false;gscMsg='';updBar();if(force)toast('Search Console isn’t connected for this site yet');return}
+    p.gscNone=false;
+    let rows=[],start=0;
+    for(let i=0;i<10;i++){const pl=await call({dimensions:['query','date'],rowLimit:1000,startRow:start});rows.push(...(pl.rows||[]));if(!pl.hasMore)break;start=pl.nextStartRow??start+1000}
+    const by=new Map(KW().map(k=>[k.kw.toLowerCase(),k]));
+    const before=new Map([...by.values()].map(k=>[k.id,JSON.stringify(k)]));
+    const top=new Set([...agg].sort((a,b)=>(b.impressions||0)-(a.impressions||0)).slice(0,50).map(r=>String(r.keys?.[0]||'').toLowerCase()));
+    let added=0;
+    const get=q=>{q=String(q||'').trim();const l=q.toLowerCase();if(!q)return null;let k=by.get(l);if(!k&&top.has(l)){const id='k_'+rid();k={id,pid:p.id,kw:q,url:'',loc:'',vol:null,tags:'search console',created:Date.now(),hist:[]};docs[id]=k;by.set(l,k);added++}return k};
+    agg.forEach(r=>{const k=get(r.keys?.[0]);if(k)k.gsc={clicks:r.clicks||0,impr:r.impressions||0,ctr:r.ctr||0,pos:r.position??null}});
+    rows.forEach(r=>{const[q,d]=r.keys||[];const k=get(q);if(k&&/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&r.position!=null)setPos(k,d,Math.round(r.position*10)/10)});
+    for(const k of by.values())if(before.get(k.id)!==JSON.stringify(k))save(k.id);
+    p.gscAt=Date.now();save(p.id);syncing=false;render();
+    toast(added?`Synced: ${added} new keyword${added===1?'':'s'} from Search Console`:'Synced from Search Console');
+  }catch(e){syncing=false;gscMsg=errText(e);updBar()}
+}
+(async()=>{try{mcp=await window.claude?.use?.('mcp')||null}catch(e){mcp=null}mcpReady=true;updBar();if(ui.tab==='data'||ui.tab==='profile')render();syncGsc(false)})();
+
+
+/* ---------- live Google Business Profile (OpenSEO) ---------- */
+const HRS={monday:'mon',tuesday:'tue',wednesday:'wed',thursday:'thu',friday:'fri',saturday:'sat',sunday:'sun'};
+function renderLive(){
+  const b=$('#liveBox');if(!b)return;const p=P(),L=p.live,g=G();
+  const head=`<h3 style="margin-bottom:8px">Live Google profile</h3>`;
+  if(!mcp||!p.oseo){b.innerHTML=head+`<p class="hint" style="margin:0">Connect OpenSEO to compare this with the business’s real Google listing: rating, reviews, photos, hours and nearby competitors.</p>${mcp?'<button class="sm" data-act="oseo" style="margin-top:8px">Connect OpenSEO</button>':''}`;return}
+  const form=`<form id="liveForm" class="row" style="margin-top:8px"><label style="flex:1;min-width:160px"><span>Business name on Google</span><input name="bn" id="liveName" value="${esc(L?.title||g.name||'')}" required></label><button class="sm">${L?'Refresh':'Look up'}</button></form><p class="hint" style="margin:4px 0 0">Uses a few OpenSEO credits per lookup.</p>`;
+  if(!L){b.innerHTML=head+form;return}
+  const dist=L.dist||{},tot=Math.max(1,...Object.values(dist).map(Number));
+  b.innerHTML=head+`<div class="nm" style="font-weight:800">${esc(L.title)}</div>
+  <div style="margin:4px 0"><b style="font-size:24px">${L.rating??'—'}</b> <span class="stars">${stars(L.rating)}</span> <span class="hint">${num(L.votes)} reviews · ${num(L.photos)} photos · ${L.claimed?'claimed':'<span class="closed">not claimed</span>'}</span></div>
+  <div class="dist" style="margin:8px 0">${[5,4,3,2,1].map(n=>`<div><span>${n} star</span><i style="width:${(+dist[n]||0)/tot*100}%"></i><em>${num(+dist[n]||0)}</em></div>`).join('')}</div>
+  <div class="hint">${esc(L.category||'')}${L.address?' · '+esc(L.address):''}</div>
+  ${L.others?.length?`<h3 style="font-size:15px;margin:14px 0 4px">People also search for</h3><table><tbody>${L.others.map(o=>`<tr style="cursor:default"><td>${esc(o.title)}</td><td class="n">${o.rating??'—'} ★</td><td class="n">${num(o.votes)} reviews</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="row" style="margin-top:10px"><button class="sm" data-act="liveFill">Copy into editor</button>${/^https:\/\//.test(L.check||'')?`<a href="${esc(L.check)}" target="_blank" rel="noopener" class="hint">Open on Google Maps</a>`:''}</div>
+  <p class="hint" style="margin:6px 0 0">Checked ${ago(L.at)}.</p>${form}`;
+}
+async function liveLookup(name){
+  const p=P();const b=$('#liveBox');if(b)b.insertAdjacentHTML('beforeend','<p class="hint" id="liveWait">Looking up…</p>');
+  try{
+    const pl=(await mcp.callTool('OpenSEO','get_business_profile',{projectId:p.oseo.id,businessName:name},{cache:false})).payload;
+    const f=pl?.profile;if(!f)throw{message:pl?.error?.message||pl?.message||'No Google profile found for that name. Try the exact name shown on Google Maps.'};
+    p.live={at:Date.now(),title:f.title||name,category:f.category||'',cats:(f.additional_categories||[]).join(', '),desc:f.description||'',address:f.address||'',street:f.address_info?.address||'',city:f.address_info?.city||'',postal:f.address_info?.zip||'',phone:f.phone||'',url:f.url||'',photos:f.total_photos??null,claimed:!!f.is_claimed,rating:f.rating?.value??null,votes:f.rating?.votes_count??null,dist:f.rating_distribution||{},check:f.check_url||'',hours:f.work_time?.work_hours?.timetable||null,others:(f.people_also_search||[]).slice(0,6).map(o=>({title:o.title||'',rating:o.rating?.value??null,votes:o.rating?.votes_count??null}))};
+    save(p.id);renderProfile();toast('Live profile updated');
+  }catch(e){$('#liveWait')?.remove();toast(errText(e))}
+}
+function liveFill(){
+  const p=P(),L=p.live,g=G();if(!L)return;
+  Object.assign(g,{name:L.title,cat:L.category,phone:L.phone,web:L.url,street:L.street,city:L.city,postal:L.postal});
+  if(L.cats)g.cats=L.cats;if(L.desc)g.desc=L.desc.slice(0,750);if(L.photos!=null)g.photos=L.photos;
+  if(L.hours){for(const[k,d]of Object.entries(HRS)){const t=L.hours[k];if(t===null)g.hours[d]={closed:true};else if(Array.isArray(t)&&t[0]){const o=t[0].open||{},c=t[0].close||{};g.hours[d]={o:pad(o.hour||0)+':'+pad(o.minute||0),c:pad(c.hour||0)+':'+pad(c.minute||0)}}}}
+  save(p.id);renderProfile();toast('Copied into the editor');
+}
+
+/* ---------- site data tab ---------- */
+const host=u=>{try{return new URL(u).pathname}catch(e){return u}};
+function tbl(cols,rows,cls='stack'){return`<table class="${cls}"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr style="cursor:default">${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+const linkOut=(u,t)=>/^https:\/\//.test(u||'')?` <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:'';
+function renderData(){
+  const p=P(),ks=KW();
+  const pages=new Map();
+  ks.forEach(k=>{const u=k.url||'(no page set)';const i=kinfo(k);const e=pages.get(u)||{u,n:0,t10:0,best:null,cl:0,vol:0};e.n++;if(i.cur!=null){if(i.cur<=10)e.t10++;e.best=e.best==null?i.cur:Math.min(e.best,i.cur);e.cl+=(k.vol||0)*ctr(i.cur)}e.vol+=k.vol||0;pages.set(u,e)});
+  const pr=[...pages.values()].sort((a,b)=>b.cl-a.cl||b.n-a.n).slice(0,40);
+  const conn=!!(mcp&&p.oseo);
+  $('#v-data').innerHTML=`
+  <section><div class="chh"><h2>${pr.length?`${pr.length} pages bring in your tracked rankings`:'Pages that rank'}</h2></div>
+  ${pr.length?`<div class="scroll">${tbl([['Page',r=>`<span style="overflow-wrap:anywhere">${esc(r.u)}</span>`],['Keywords',r=>r.n,1],['In top 10',r=>r.t10,1],['Best',r=>r.best==null?'—':f1(r.best),1],['Search volume',r=>num(r.vol),1],['Est. clicks / mo',r=>num(Math.round(r.cl)),1]],pr)}</div>`:'<p class="hint">Add or import keywords with a target page to see which pages earn your rankings.</p>'}</section>
+  <section class="card" id="gscD"><h3>Search Console detail</h3><p class="hint">${conn?'Loading…':'Connect OpenSEO to see clicks, impressions and positions by page, device and country.'}</p></section>
+  <section class="card" id="gaD"><h3>Google Analytics</h3><p class="hint">${conn?'Loading…':'Connect OpenSEO to see organic visitors and landing pages.'}</p></section>
+  <section class="card" id="blD"></section>`;
+  renderBl();
+  if(conn){loadGscD();loadGa()}
+}
+async function loadGscD(){
+  const p=P(),box=$('#gscD');if(!box)return;
+  const c=async a=>(await mcp.callTool('OpenSEO','get_search_console_performance',{projectId:p.oseo.id,...a},{cache:{staleTime:36e5}})).payload;
+  try{
+    const d=await c({dateRange:'last_28_days',dimensions:['date'],rowLimit:100});
+    if(d?.ok===false){box.innerHTML=`<h3>Search Console detail</h3><p class="hint">Search Console isn’t connected for ${esc(p.oseo.domain)}.${linkOut(d.connectUrl,'Connect it in OpenSEO')}</p>`;return}
+    const [pg,dv,co,op]=await Promise.all([c({dateRange:'last_28_days',dimensions:['page'],rowLimit:20}),c({dateRange:'last_28_days',dimensions:['device'],rowLimit:5}),c({dateRange:'last_28_days',dimensions:['country'],rowLimit:8}),c({dateRange:'last_3_months',dimensions:['query'],minPosition:4,maxPosition:20,minImpressions:5,rowLimit:25})]);
+    if(!$('#gscD'))return;
+    const rows=(d.rows||[]).sort((a,b)=>a.keys[0]<b.keys[0]?-1:1);
+    const cl=rows.reduce((s,r)=>s+(r.clicks||0),0),im=rows.reduce((s,r)=>s+(r.impressions||0),0),wp=rows.reduce((s,r)=>s+(r.position||0)*(r.impressions||0),0);
+    const k=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+    const pct=v=>(v*100).toFixed(1)+'%';
+    const lst=(r,lbl)=>tbl([[lbl,x=>esc(lbl==='Page'?host(x.keys[0]):x.keys[0])],['Clicks',x=>num(x.clicks),1],['Impr.',x=>num(x.impressions),1],['CTR',x=>pct(x.ctr||0),1],['Pos.',x=>x.position==null?'—':f1(Math.round(x.position*10)/10),1]],r||[]);
+    box.innerHTML=`<div class="chh"><h3>Search Console, last 28 days</h3><span class="hint">Free · from Google</span></div>
+    <div class="kpis">${k('Clicks',num(cl))}${k('Impressions',num(im))}${k('CTR',im?pct(cl/im):'—')}${k('Avg. position',im?(wp/im).toFixed(1):'—')}</div>
+    <svg class="chart" id="gscChart" height="200"></svg>
+    <h3 style="margin:18px 0 6px">Almost on page 1 <span class="hint" style="font-weight:500">positions 4–20, last 3 months: the quickest wins</span></h3>
+    ${op?.rows?.length?`<div class="scroll">${lst(op.rows,'Search')}</div>`:'<p class="hint">None yet.</p>'}
+    <h3 style="margin:18px 0 6px">Top pages</h3>${pg?.rows?.length?`<div class="scroll">${lst(pg.rows,'Page')}</div>`:'<p class="hint">No page data yet.</p>'}
+    <div class="grid2" style="margin-top:18px"><div><h3 style="margin-bottom:6px">Devices</h3>${lst(dv?.rows,'Device')}</div><div><h3 style="margin-bottom:6px">Countries</h3>${lst(co?.rows,'Country')}</div></div>`;
+    chart($('#gscChart'),()=>line($('#gscChart'),rows.map(r=>({x:fmtD(r.keys[0]),y:r.impressions||0})),{bars:true}));
+  }catch(e){const b=$('#gscD');if(b)b.innerHTML=`<h3>Search Console detail</h3><p class="hint">${esc(errText(e))}</p>`}
+}
+function anyView(v){
+  if(!v||typeof v!=='object')return`<p>${esc(String(v??''))}</p>`;
+  const tiles=[],tables=[];
+  const walk=(o,pre,depth)=>{for(const[k,x]of Object.entries(o)){if(/^(meta|ok|status)$/.test(k))continue;const lab=(pre?pre+' ':'')+k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
+    if(Array.isArray(x)){if(x.length&&typeof x[0]==='object'&&tables.length<3)tables.push([lab,x])}
+    else if(x&&typeof x==='object'){if(depth<2)walk(x,lab,depth+1)}
+    else if((typeof x==='number'||typeof x==='string')&&tiles.length<12&&String(x).length<40)tiles.push([lab,x])}};
+  walk(v,'',0);
+  const cell=x=>x==null?'—':typeof x==='object'?esc(JSON.stringify(x).slice(0,80)):typeof x==='number'?num(Math.round(x*100)/100):esc(String(x));
+  return`${tiles.length?`<div class="kpis">${tiles.map(([l,x])=>`<div class="kpi"><span>${esc(l)}</span><b style="font-size:20px">${cell(x)}</b></div>`).join('')}</div>`:''}
+  ${tables.map(([l,a])=>{const cols=Object.keys(a[0]).slice(0,7);return`<h3 style="margin:14px 0 6px;text-transform:none">${esc(l)}</h3><div class="scroll">${tbl(cols.map(c=>[c.replace(/_/g,' '),r=>cell(r[c]),typeof a[0][c]==='number']),a.slice(0,25),'')}</div>`}).join('')}`;
+}
+async function loadGa(){
+  const p=P(),box=$('#gaD');if(!box)return;
+  try{
+    const [ov,lp]=await Promise.all(['get_analytics_organic_overview','get_analytics_organic_landing_pages'].map((t,i)=>mcp.callTool('OpenSEO',t,i?{projectId:p.oseo.id,limit:25}:{projectId:p.oseo.id,trend:'weekly'},{cache:{staleTime:36e5}}).then(r=>r.payload)));
+    if(!$('#gaD'))return;
+    const err=ov?.status==='error'?ov.error:null;
+    if(err){box.innerHTML=`<h3>Google Analytics</h3><p class="hint">${esc(err.code==='analytics_not_connected'?`Google Analytics isn’t connected for ${p.oseo.domain} yet.`:err.message||'Analytics isn’t available.')}${linkOut(err.actionUrl,'Connect it in OpenSEO')}</p>`;return}
+    box.innerHTML=`<div class="chh"><h3>Google Analytics: organic search</h3><span class="hint">Free · from your analytics</span></div>${anyView(ov)}<h3 style="margin:18px 0 6px">Organic landing pages</h3>${lp?.status==='error'?`<p class="hint">${esc(lp.error?.message||'')}</p>`:anyView(lp)}`;
+  }catch(e){const b=$('#gaD');if(b)b.innerHTML=`<h3>Google Analytics</h3><p class="hint">${esc(errText(e))}</p>`}
+}
+function renderBl(){
+  const box=$('#blD');if(!box)return;const p=P(),B=p.bl,conn=!!(mcp&&p.oseo);
+  const btn=conn?`<button class="sm" data-act="blRun">${B?'Refresh':'Check backlinks'} (about 50 credits)</button>`:'';
+  if(!B){box.innerHTML=`<div class="chh"><h3>Backlinks</h3>${btn}</div><p class="hint" style="margin:0">${conn?'See how many sites link to you, how that’s trending, and which sites they are.':'Connect OpenSEO to check backlinks.'}</p>`;return}
+  const s=B.sum||{},nl=B.nl||{};
+  box.innerHTML=`<div class="chh"><h3>${num(s.referringDomains)} websites link to ${esc(B.target||'')}</h3>${btn}</div>
+  <div class="kpis"><div class="kpi"><span>Referring domains</span><b>${num(s.referringDomains)}</b></div><div class="kpi"><span>Backlinks</span><b>${num(s.backlinks)}</b></div><div class="kpi"><span>Domain rank</span><b>${num(s.rank)}</b></div><div class="kpi"><span>New / lost domains last month</span><b><span class="up">+${num(nl.newReferringDomains)}</span> <span class="down">−${num(nl.lostReferringDomains)}</span></b></div><div class="kpi"><span>Spam score</span><b>${num(s.targetSpamScore)}</b></div></div>
+  <svg class="chart" id="blChart" height="200"></svg>
+  <h3 style="margin:18px 0 6px">Top linking websites</h3>
+  <div class="scroll">${tbl([['Website',r=>esc(r.domain)],['Links',r=>num(r.backlinks),1],['Rank',r=>num(r.rank),1],['Spam',r=>(+r.spamScore||0)>=30?`<span class="down">${num(r.spamScore)}</span>`:num(r.spamScore),1],['First seen',r=>esc(String(r.firstSeen||'').slice(0,10))]],B.rows||[])}</div>
+  <p class="hint">Checked ${ago(B.at)}. Spam scores of 30+ are flagged.</p>`;
+  chart($('#blChart'),()=>line($('#blChart'),(B.trends||[]).map(t=>({x:fmtM(String(t.date).slice(0,7)),y:t.referringDomains})),{}));
+}
+function blRun(){
+  const p=P();
+  openDlg('Check backlinks',`<p style="margin:0">Fetches the backlink summary for <b>${esc(p.oseo.domain)}</b>: totals, a 12-month trend and the top linking websites.</p><p class="hint" style="margin:0">Uses about 50 OpenSEO credits.</p>`,()=>{(async()=>{
+    toast('Checking backlinks…');
+    try{
+      const pl=(await mcp.callTool('OpenSEO','get_backlinks_overview',{projectId:p.oseo.id,target:p.oseo.domain},{cache:false})).payload;
+      const o=pl?.overview?.overview;if(!o)throw{message:pl?.error?.message||pl?.message||'OpenSEO returned no backlink data.'};
+      p.bl={at:Date.now(),target:p.oseo.domain,sum:o.summary||{},trends:(o.trends||[]).map(t=>({date:t.date,referringDomains:t.referringDomains,backlinks:t.backlinks})),nl:(o.newLostTrends||[]).at(-1)||{},rows:(pl.referringDomains?.rows||[]).slice(0,30).map(r=>({domain:r.domain,backlinks:r.backlinks,rank:r.rank,spamScore:r.spamScore,firstSeen:r.firstSeen}))};
+      save(p.id);if(ui.tab==='data')renderBl();toast('Backlinks updated');
+    }catch(e){toast(errText(e))}
+  })()},'Check (uses credits)');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-tab],tr[data-k]');if(!t)return;
+  if(t.dataset.tab){location.hash=t.dataset.tab;return}
+  if(t.matches('tr[data-k]'))return kwDetail(t.dataset.k);
+  const a=t.dataset.act,p=P();
+  if(a==='close')dlg.close();
+  else if(a==='sample')loadSample();
+  else if(a==='oseo')oseoDlg();
+  else if(a==='gscSync')syncGsc(true);
+  else if(a==='rkImport')rkImport();
+  else if(a==='blRun')blRun();
+  else if(a==='liveFill')liveFill();
+  else if(a==='newProj')openDlg('New project',`<label><span>Business or site name</span><input name="name" required></label><label><span>Website domain</span><input name="dom" placeholder="example.com"></label>`,fd=>{newProject(fd.get('name').trim(),fd.get('dom').trim());toast('Project created')},'Create');
+  else if(a==='projSettings')projSettings();
+  else if(a==='delProj')openDlg('Delete “'+p.name+'”?','<p>This can’t be undone.</p>',()=>{KW().forEach(k=>del(k.id));del(p.id);ui.pid=null;render();toast('Project deleted')},'Delete');
+  else if(a==='addKw')addKw();
+  else if(a==='bulk')bulk();
+  else if(a==='import')imp();
+  else if(a==='export')exportCsv();
+  else if(a==='delPt'){const k=docs[t.dataset.k];k.hist=k.hist.filter(x=>x.d!==t.dataset.d);save(k.id);render();kwDetail(k.id)}
+  else if(a==='saveKw'){const k=docs[t.dataset.k],f=t.closest('form'),fd=new FormData(f);if(!fd.get('kw').trim())return;kwFrom(fd,k);save(k.id);render();kwDetail(k.id);toast('Saved')}
+  else if(a==='delKw'){const k=docs[t.dataset.k];openDlg('Delete “'+k.kw+'”?','<p>Its ranking history is deleted too.</p>',()=>{del(k.id);render();toast('Keyword deleted')},'Delete')}
+  else if(a==='copyProfile')copy(profileText(),'Profile');
+  else if(a==='copyMon'){const g=G(),m=g.hours.mon||{};['tue','wed','thu','fri'].forEach(d=>g.hours[d]={...m});save(p.id);renderProfile()}
+  else if(a==='delMonth'){p.metrics=p.metrics.filter(x=>x.m!==t.dataset.m);save(p.id);render()}
+  else if(a==='togPost'){const x=p.posts.find(x=>x.id===t.dataset.id);x.status=x.status==='Published'?'Planned':'Published';save(p.id);render()}
+  else if(a==='delPost'){p.posts=p.posts.filter(x=>x.id!==t.dataset.id);save(p.id);render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-k]'))kwDetail(e.target.dataset.k)});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='pSel'){ui.pid=t.value;saveUi();gscMsg='';render();syncGsc(false)}
+  else if(t.id==='kwSort'){ui.sort=t.value;saveUi();renderRankings()}
+  else if(t.id==='chartSel'){ui.chart=t.value;saveUi();renderRankings()}
+  else if(t.id==='metSel'){ui.metric=t.value;saveUi();renderInsights()}
+  else if(t.id==='mf-m'){const x=(P().metrics||[]).find(x=>x.m===t.value)||{};MET.forEach(([k])=>$('#mf-'+k).value=x[k]??'')}
+});
+let qT;
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='kwQ'){ui.q=t.value;clearTimeout(qT);qT=setTimeout(()=>{renderRankings();const i=$('#kwQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250);return}
+  if(!t.closest('#v-profile'))return;
+  const p=P(),g=G();
+  if(t.dataset.f)g[t.dataset.f]=t.value;
+  else if(t.dataset.h){const[d,k]=t.dataset.h.split('-');const h=g.hours[d]??={};if(k==='closed'){h.closed=t.checked;$('#h-'+d+'-o').disabled=$('#h-'+d+'-c').disabled=t.checked}else h[k]=t.value}
+  else if(t.dataset.attr){g.attrs=g.attrs.filter(a=>a!==t.dataset.attr);if(t.checked)g.attrs.push(t.dataset.attr)}
+  else return;
+  save(p.id);updProfile();
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;if(f.id==='dlgf')return;e.preventDefault();
+  const fd=new FormData(f);
+  if(f.id==='firstProj'){newProject($('#fpName').value.trim(),$('#fpDom').value.trim());toast('Project created')}
+  else if(f.id==='metForm'){const p=P(),m=fd.get('m');const row={m};MET.forEach(([k])=>{const v=fd.get(k);row[k]=v===''?null:+v});p.metrics=(p.metrics||[]).filter(x=>x.m!==m).concat(row);save(p.id);render();toast(fmtM(m)+' saved')}
+  else if(f.id==='liveForm'){if(!mcp||!P()?.oseo)return;liveLookup(fd.get('bn').trim())}
+  else if(f.id==='postForm'){const p=P();(p.posts??=[]).push({id:rid(),title:fd.get('title').trim(),type:fd.get('type'),date:fd.get('date')||today(),status:fd.get('status')});save(p.id);render();toast('Post added')}
+});
+const fromHash=()=>{const h=location.hash.slice(1);ui.tab=['rankings','profile','insights','data'].includes(h)?h:'rankings'};
+addEventListener('hashchange',()=>{fromHash();render()});
+addEventListener('claude:export',e=>{const rows=KW().map(k=>{const i=kinfo(k);return{Keyword:k.kw,'Target URL':k.url||'',Location:k.loc||'',Volume:String(k.vol??''),Position:String(posTxt(i.cur)),Change:String(i.chg??''),Best:String(i.best??''),'Last checked':i.last||''}});e.detail.setRows('#kwTable',rows)});
+fromHash();render();
+
+/* ---------- connect to private account storage ---------- */
+(async()=>{
+  const cl=window.claude;if(!cl?.use){setSync('local');dbDone=true;return}
+  try{
+    const [d,u]=await Promise.all([cl.use('db'),cl.use('user')]);
+    const id=SHARED?(d?'shared':null):(d&&u?await u.id():null);
+    if(!id){setSync('local');dbDone=true;syncGsc(false);return}
+    if(SHARED){let ce=null;try{ce=await u?.can?.('data.write')}catch(e){}if(ce===false){RO=true;dirty.clear()}}
+    const col=d.collection(SHARED?'trk':'data/users/'+id);
+    const t=setTimeout(()=>setSync('slow'),10000);
+    let snap;try{snap=await col.get()}finally{clearTimeout(t)}
+    const remote={};snap.docs.forEach(s=>{if(s.exists)remote[s.id]=JSON.parse(JSON.stringify(s.data()))});
+    const pend=[...dirty];
+    pend.forEach(k=>{if(docs[k])remote[k]=docs[k];else delete remote[k]});
+    docs=remote;C=col;writeLocal();
+    if(dlg.open)dlg.close();
+    render();setSync('ok',RO?'View only':SHARED?'Saved for everyone with access':undefined);
+    pend.forEach(k=>flush(k));
+    dbDone=true;syncGsc(false);
+  }catch(e){setSync('local');dbDone=true;syncGsc(false)}
+})();
+}
+</script>
+</body>
+</html>

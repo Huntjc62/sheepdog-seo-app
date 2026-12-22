@@ -1,0 +1,23 @@
+/* standalone: users and sign-in pieces */
+.sme{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
+.sme .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pu,#2a2c7a);color:#fff;font-weight:700;flex:none}
+.sme .grow{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.sme .grow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.sme .sub{font-size:12.5px}
+.rolep{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:600;background:light-dark(#eceefa,#23264a)}
+.rolep.r-admin{background:light-dark(#fbf2d6,#3a3216);color:light-dark(#6b5310,#f0d78a)}
+.rolep.r-viewer{background:light-dark(#eef2ee,#1f2a22)}
+#dlgf fieldset{border:1px solid var(--ln);border-radius:12px;padding:10px 12px 12px;margin:12px 0 0}
+#dlgf legend{font-weight:700;padding:0 6px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.rolec,.chk.pm{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:10px;cursor:pointer}
+.rolec:has(input:checked){background:light-dark(#f3f0e2,#2a2716)}
+.rolec span,.chk.pm span{display:flex;flex-direction:column}
+.rolec .sub,.chk.pm .sub{font-size:13px}
+.pms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px}
+.kpick{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;margin-top:6px}
+.chk{display:flex;gap:8px;align-items:center}
+.udanger{margin-top:16px;padding-top:12px;border-top:1px solid var(--ln);flex-wrap:wrap}
+tr[data-act=uEdit]{cursor:pointer}
+.chk input,.rolec input{flex:none;width:18px;height:18px;margin:2px 0 0}
+@media (max-width:640px){#v-users .kpis{grid-template-columns:1fr 1fr!important}#v-users .kpi small{display:none}}

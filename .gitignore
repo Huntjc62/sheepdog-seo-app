@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+*.log
+# the Claude-page build (python3 src/build.py without "web")
+app/index.html
+tests/web/seed.js
+tests/web/out/
