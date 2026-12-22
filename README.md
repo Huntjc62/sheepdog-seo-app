@@ -98,7 +98,7 @@ Then set the function secrets in **Edge Functions → Secrets** in the dashboard
 
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
 
-> **OpenSEO:** the gateway speaks the standard MCP protocol (HTTP + JSON-RPC). That's how this app talked to OpenSEO as a Claude page. **This has not been tested against OpenSEO's live server.** Ask OpenSEO for the server URL and token to use from your own server. Until those two secrets are set, sign-in, users, saved data and the demo all work. Only live data refreshes, such as rank checks and research, will show "OpenSEO isn't connected yet".
+> **OpenSEO:** the gateway uses OpenSEO's hosted MCP server, `https://app.openseo.so/mcp`, with a personal API key from OpenSEO's Settings → API keys (starts with `oseo_`). Tested live on 22 Dec 2026.
 
 ### 4. Sign-in settings
 
