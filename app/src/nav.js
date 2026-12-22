@@ -1,7 +1,7 @@
 /* ---------- click-through: figures and boxes open the section behind them ---------- */
 // Filters the Keywords page can be opened with that have no chip of their own
 const XBAND={p10:'Top 10',rk:'Ranking in Google',p50:'21–50',p100:'51–100',nr:'Not ranking',up:'Improved',dn:'Declined'};
-const GO_N={rankings:'Keywords',gsc:'Search Console',opps:'Opportunities',tech:'Technical SEO',data:'Search & links',branches:TABN?.branches||'Branches'};
+const GO_N={rankings:'Keywords',gsc:'Search Console',ga:'Google Analytics',opps:'Opportunities',tech:'Technical SEO',data:'Search & links',branches:TABN?.branches||'Branches'};
 // Attributes that make an element open a section: goA('rankings',{band:'t3',sort:'chg',to:'#id'})
 function goA(tab,o={}){
   return `data-go="${esc(tab)}"${o.band!=null?` data-gband="${esc(o.band)}"`:''}${o.sort?` data-gsort="${esc(o.sort)}"`:''}${o.to?` data-gto="${esc(o.to)}"`:''}${o.q!=null?` data-gq="${esc(o.q)}"`:''}${o.tq!=null?` data-gtq="${esc(o.tq)}"`:''} title="Open ${esc(o.band&&XBAND[o.band]?XBAND[o.band]+' keywords':GO_N[tab]||tab)}"`;

@@ -802,7 +802,7 @@ async function loadGa(){
     if(!$('#gaD'))return;
     const err=ov?.status==='error'?ov.error:null;
     if(err){box.innerHTML=`<h3>Google Analytics</h3><p class="hint">${esc(err.code==='analytics_not_connected'?`Google Analytics isn’t connected for ${p.oseo.domain} yet.`:err.message||'Analytics isn’t available.')}${linkOut(err.actionUrl,'Connect it in OpenSEO')}</p>`;return}
-    box.innerHTML=`<div class="chh"><h3>Google Analytics: organic search</h3><span class="hint">Free · from your analytics</span></div>${anyView(ov)}<h3 style="margin:18px 0 6px">Organic landing pages</h3>${lp?.status==='error'?`<p class="hint">${esc(lp.error?.message||'')}</p>`:anyView(lp)}`;
+    box.innerHTML=`<div class="chh"><h3>Google Analytics: organic search</h3><button type="button" class="sm" ${goA('ga',{})}>Open the full Analytics dashboard</button></div>${anyView(ov)}<h3 style="margin:18px 0 6px">Organic landing pages</h3>${lp?.status==='error'?`<p class="hint">${esc(lp.error?.message||'')}</p>`:anyView(lp)}`;
   }catch(e){const b=$('#gaD');if(b)b.innerHTML=`<h3>Google Analytics</h3><p class="hint">${esc(errText(e))}</p>`}
 }
 function renderBl(){

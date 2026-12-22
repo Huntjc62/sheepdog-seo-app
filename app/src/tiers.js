@@ -55,7 +55,7 @@ const kwCap=()=>TIERS[tier()].kw;
 const siteCap=()=>myPlan()==='agency'?Infinity:TIERS[myPlan()].sites+extras();
 const mainId=()=>{const m=docs.s_plan?.main;return m&&docs[m]&&m!==DEMO_PID?m:null};
 const myProjects=()=>{const m=mainId();return projects().filter(p=>p.id!==DEMO_PID).sort((a,b)=>(b.id===m)-(a.id===m))};
-const TABF={opps:'opps',comps:'comps',serp:'serp',groups:'groups',research:'research',content:'content',branches:'locations',services:'services',tech:'tech'};
+const TABF={ga:'links',opps:'opps',comps:'comps',serp:'serp',groups:'groups',research:'research',content:'content',branches:'locations',services:'services',tech:'tech'};
 const LOCKI='<svg class="lki" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></svg>';
 const lockTag=f=>`<span class="lkt">${LOCKI}${esc(TIERS[need(f)].n)}</span>`;
 function lockCard(f,small){
@@ -164,7 +164,7 @@ function renderProj(){
 }
 function updNav(){
   const p=P(),S=p?stats():null,as=p&&has('tech')?auditStats():null;
-  const L={users:'Users',alerts:'Alerts',comps:'Competitors',serp:'SERP analyser',rt:'Rank tracker',groups:'Keyword groups',research:'Keyword research',content:'Content brief',pages:'Pages',digest:'Weekly digest',overview:'Overview',opps:'Opportunities',rankings:'Keywords',gsc:'Search Console',branches:LOCS,services:p?.svcLabel||'Services',tech:'Technical SEO',data:'Search & links',reports:'Reports',plan:'Plans'};
+  const L={users:'Users',alerts:'Alerts',comps:'Competitors',serp:'SERP analyser',rt:'Rank tracker',groups:'Keyword groups',research:'Keyword research',content:'Content brief',pages:'Pages',digest:'Weekly digest',overview:'Overview',opps:'Opportunities',rankings:'Keywords',gsc:'Search Console',ga:'Analytics',branches:LOCS,services:p?.svcLabel||'Services',tech:'Technical SEO',data:'Search & links',reports:'Reports',plan:'Plans'};
   const N={rankings:[S?.ks.length,'keywords tracked'],opps:[S?S.ks.filter(k=>{const c=S.inf.get(k).cur;return c>3&&c<=20}).length:0,'keywords at positions 4–20'],tech:[as?.warnPages,'pages need a fix'],branches:[has('locations')?LOC_N():0,'locations'],alerts:[p?unread():0,'new alerts'],comps:[p?.comp&&has('comps')?cmpPinned().length:0,'competitors followed']};
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>{
     const t=b.dataset.tab,lk=TABF[t]&&!has(TABF[t]),[n,w]=N[t]||[],e=b.querySelector('.nb');

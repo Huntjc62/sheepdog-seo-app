@@ -282,8 +282,8 @@ ul.mv li[data-act]{cursor:pointer;border-radius:6px}ul.mv li[data-act]:hover{bac
 .kpis.gsks .kpi.gsk.on{border-top-color:var(--gc);background:color-mix(in srgb,var(--gc) 9%,var(--bg))}
 .kpis.gsks .kpi.gsk .up,.kpis.gsks .kpi.gsk .down{color:revert-layer}
 .kpis.gsks .kpi.gsk small.up{color:var(--good)}.kpis.gsks .kpi.gsk small.down{color:var(--bad)}
-#v-gsc,#v-gsc section,#gsBody{min-width:0;max-width:100%}
-#v-gsc .scroll{max-width:100%;overflow-x:auto;position:relative}
+#v-gsc,#v-gsc section,#gsBody,#v-ga,#v-ga section,#gaBody{min-width:0;max-width:100%}
+#v-gsc .scroll,#v-ga .scroll{max-width:100%;overflow-x:auto;position:relative}
 .gsks .gsk:not(.on) b{opacity:.55}
 .gsks .gsk small{display:block}
 .gsz{color:var(--sl)}
@@ -303,3 +303,4 @@ a.gsb{white-space:nowrap}
 .gsp3{font-weight:700;color:var(--good)}.gsp10{font-weight:600}
 .sk{display:block;min-height:1.2em;background:var(--fill);border-radius:6px}
 .kpis.gsks .kpi.gsk small.gsz{color:var(--sl)}
+.kpis.gak{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}

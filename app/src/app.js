@@ -147,7 +147,7 @@ function renderOverview(){
       <li ${goA('data',{to:'#blD'})}><b>Backlinks</b><span>${B?ago(B.at):'Not checked'}</span></li>
       
       <li ${goA('gsc',{})}><b>Search Console</b><span>${p.gscAt&&!p.gscNone?'Synced '+ago(p.gscAt):`Not connected${p.gscUrl?linkOut(p.gscUrl,'Connect'):''}`}</span></li>
-      <li ${goA('data',{to:'#gaD'})}><b>Google Analytics</b><span>See Search &amp; links</span></li>
+      <li ${goA(has('links')?'ga':'plan',{})}><b>Google Analytics</b><span>${has('links')?'Open the dashboard':'Growth and Enterprise'}</span></li>
     </ul>
   </section>`;
 }

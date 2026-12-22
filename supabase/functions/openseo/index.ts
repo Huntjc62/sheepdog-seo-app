@@ -13,6 +13,8 @@ const FREE = new Set([
   "list_projects", "get_search_console_performance", "get_rank_tracker", "get_rank_history", "estimate_rank_tracker_cost",
   "search_serp_locations", "get_suggested_keywords", "get_audit_status", "get_audit_issues", "get_audit_pages",
   "get_audit_lighthouse", "get_analytics_organic_overview", "get_analytics_organic_landing_pages",
+  "get_analytics_traffic_acquisition", "get_google_analytics_audience_breakdown", "get_google_analytics_page_performance",
+  "get_analytics_conversions",
 ]);
 // Tools that spend credits or set up future spending: need the spend_credits permission
 const PAID = new Set([
