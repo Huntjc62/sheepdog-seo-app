@@ -532,6 +532,43 @@ table.cmpm td,table.cmpm th{padding:6px 8px}
 .flash{animation:sdflash 1.3s ease-out}
 @keyframes sdflash{0%{box-shadow:0 0 0 3px var(--cy)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.kpis button.kpi.go,.kpi .goa{transition:none}.kpis button.kpi.go:hover{transform:none}.flash{animation:none}}
+/* report branding editor */
+.bk{margin-bottom:18px}
+.bkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;margin:14px 0}
+.bkl{display:flex;flex-direction:column;gap:12px}
+.bklg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bkpv{position:relative;width:210px;height:84px;border:1px solid var(--ln);border-radius:10px;display:grid;place-items:center;background:#fff;padding:18px 14px 8px;box-sizing:border-box}
+.bkpv.dark{background:var(--bkd);border-color:var(--bkd)}
+.bkpv>span{position:absolute;top:5px;left:8px;font-size:11px;font-weight:600;color:#6b6f85}
+.bkpv.dark>span{color:rgba(255,255,255,.75)}
+.bkpv img{max-width:100%;max-height:52px;object-fit:contain}
+.bkpv img.chip{background:#fff;padding:4px 6px;border-radius:4px}
+.bkpv em{font-style:normal;font-size:13px;color:#8a8ea3}
+.bkpv.dark em{color:rgba(255,255,255,.7)}
+.filel{position:relative;display:inline-flex}
+.filel input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filel span{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;font-weight:600;font-size:14px;background:var(--bg)}
+.filel:focus-within span{outline:3px solid var(--cy);outline-offset:2px}
+.filel:hover span{border-color:var(--sl)}
+.bkc{display:flex;flex-direction:column;gap:12px}
+.bkcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bkcol{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;cursor:pointer}
+.bkcol input[type=color]{flex:none;width:44px;height:44px;padding:0;border:1px solid var(--ln);border-radius:8px;background:none;cursor:pointer}
+.bkcol span{display:flex;flex-direction:column;line-height:1.3}
+.bkcol small{font-size:12.5px;color:var(--sl)}
+.bkw{margin:0;padding:8px 12px;border-radius:8px;background:light-dark(#fff4dc,#3a3216);color:light-dark(#6b5310,#f0d78a);font-size:14px}
+.pvf{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3% 7%;font-size:9px;color:#6b6f85;border-top:1px solid #eef0f4}
+.pvf span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvsd{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
+.pvsd img{height:12px;width:auto}
+@media (max-width:900px){.bkg{grid-template-columns:minmax(0,1fr)}.bkcols{grid-template-columns:minmax(0,1fr)}}
+.bkrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bkrow .grow{display:flex;flex-direction:column;gap:2px;min-width:200px}
+.bkrow .grow b{font-size:17px}
+.bkth{width:120px;height:48px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:8px;background:#fff;padding:4px 8px;box-sizing:border-box}
+.bkth img{max-width:100%;max-height:38px;object-fit:contain}
+.bksw{display:flex;gap:4px}.bksw i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.08)}
+.bkrow .grow>.newt{align-self:flex-start}
 /* standalone: users and sign-in pieces */
 .sme{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
 .sme .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pu,#2a2c7a);color:#fff;font-weight:700;flex:none}
@@ -1313,7 +1350,7 @@ const FEAT={
   cobrand:['Your logo on reports','Put your business logo on the report cover.'],
   locations:['Multi-location tracking','Branches, stores or service areas, each with its own rankings, page health and leaderboard.'],
   rpt_branch:['Location reports','A one-location PDF to send to a branch manager or franchisee.'],
-  whitelabel:['Reports in your own brand','Your colours and logo throughout, with no Sheepdog SEO marks.'],
+  whitelabel:['Reports in your own brand','Your logo, colours and footer throughout, with a small Sheepdog SEO mark in the corner.'],
 };
 const BASEF=[['Overview dashboard','Visibility headline, key figures and data freshness.'],['Keyword tracking','Positions over time, filters, charts, CSV import and export.'],['Search Console sync','Free daily positions, clicks and impressions through OpenSEO.'],['Keyword rankings report','A branded PDF of every tracked keyword.'],['Daily rank tracking','Exact Google positions on desktop and mobile, checked on a schedule (uses OpenSEO credits).'],['Pages & cannibalisation','Every ranking page with its keywords, and where your own pages compete for the same search.'],['Timeline notes & CSV downloads','Mark site changes on every chart and download any table.'],['Ranking alerts','Drops, wins and lost keywords flagged after every check.'],['Weekly digest','A one-page summary of the week, ready to email.']];
 const EXTRA='£45';
@@ -1506,12 +1543,7 @@ function acctDlg(isNew){
    <div class="grid2"><label><span>Call them</span><select name="ll">${['Location','Branch','Store','Clinic','Office','Area','Franchise'].map(x=>`<option${(p.locLabel||'Location')===x?' selected':''}>${x}</option>`).join('')}</select></label>
    <label><span>Location pages live under</span><input name="lb" value="${esc(p.locBase||'/locations/')}"></label></div>
    <label><span>One per line: name | page address (optional)</span><textarea name="locs" rows="5" placeholder="Bristol&#10;Bath | /areas/bath/">${esc(locTxt)}</textarea></label>`:'<p class="hint">Track branches, stores or service areas on the Enterprise plan.</p>'}</fieldset>
-  <fieldset class="acf"><legend>Report branding ${cb?'':lockTag('cobrand')}</legend>${cb?`
-   <div class="lgrow"><div class="lgp" id="lgPrev">${b.logo&&/^data:image\/png;base64,/.test(b.logo)?`<img src="${esc(b.logo)}" alt="Current logo">`:b.logoC&&/^brand\//.test(b.logoC)?`<img src="${esc(b.logoC)}" alt="Current logo">`:'<span class="hint">No logo</span>'}</div>
-   <label class="grow"><span>Logo (PNG or JPG, ideally on a transparent background)</span><input type="file" name="logo" id="lgFile" accept="image/png,image/jpeg,image/webp"></label>${b.logo?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="nologo"> Remove</label>':''}</div>
-   ${wl?`<div class="cols4">${['Main','Dark','Accent','Highlight'].map((l,i)=>`<label><span>${l}</span><input type="color" name="c${i}" value="${HEX.test(c[i])?c[i]:'#000000'}"></label>`).join('')}</div>
-   <label><span>Footer line</span><input name="foot" value="${esc(b.foot||'')}" placeholder="${esc(p.name||'Business name')} · tagline"></label>
-   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="wl"${b.wl!==false?' checked':''}> White-label: use these colours and no Sheepdog SEO marks</label>`:`<p class="hint" style="margin:0">Reports use Sheepdog SEO colours with this logo on the cover. ${lockTag('whitelabel')} adds your own colours and removes Sheepdog marks.</p>`}`:'<p class="hint">Reports carry Sheepdog SEO branding on Starter. Add a logo on Growth; full white-label on Enterprise.</p>'}</fieldset>
+  <fieldset class="acf"><legend>Report branding ${cb?'':lockTag('cobrand')}</legend><p class="hint" style="margin:0 0 8px">${cb?(wl?'Your logo, colours and footer for reports':'Your logo for reports')+' are set on the Reports page, with a live preview.':'Reports carry Sheepdog SEO branding on Starter. Add your logo on Growth, or your full branding on Enterprise.'}</p>${cb&&!isNew?'<button type="button" class="sm" data-tab="reports">Open report branding</button>':''}</fieldset>
   ${isNew?'':`<div class="card"><b>Delete this website</b><p class="hint">Removes ${esc(p.name)}, its ${KW().length} keywords and saved audit from your account.</p><button type="button" class="del" data-act="delProj">Delete</button></div>`}`,(fd,f)=>{
     const name=fd.get('name').trim(),dom=fd.get('dom').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!name||!dom)return false;
     let q=p;
@@ -1541,19 +1573,19 @@ async function shrinkLogo(file){
 /* ---------- report branding ---------- */
 const SDB={name:'Sheepdog SEO',hex:['#2a2c7a','#0c0d14','#c9a845','#4a86d4'],logoW:'brand/sd-white.png',logoC:'brand/sd.png'};
 const okImg=u=>typeof u==='string'&&(/^brand\/[a-z0-9-]+\.png$/.test(u)||/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u));
-function rb(){
-  const p=P()||{},b=p.brand||{},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function rb(bo){
+  const p=P()||{},b=bo||p.brand||{},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const lw=okImg(b.logoW)?b.logoW:null,lc=okImg(b.logo)?b.logo:okImg(b.logoC)?b.logoC:null;
   let o;
-  if(has('whitelabel')&&b.wl!==false&&(lw||lc)&&Array.isArray(b.c)&&b.c.every(x=>HEX.test(x)))
-    o={hex:b.c,logoW:lw||lc,logoC:lc||lw,chip:!lw,foot:b.foot||p.name,name:p.name,mode:`White-label: ${p.name} colours and logo, no Sheepdog SEO marks`,desc:`The PDF uses ${p.name}’s logo and colours and Inter type`};
+  if(has('whitelabel')&&b.wl!==false&&Array.isArray(b.c)&&b.c.length===4&&b.c.every(x=>HEX.test(x)))
+    o={hex:b.c,logoW:lw||lc,logoC:lc||lw,chip:!lw&&!!lc,foot:b.foot||p.name,name:p.name,sd:true,mode:`${p.name} branding, with a small Sheepdog SEO mark`,desc:`The PDF uses ${p.name}’s ${lc||lw?'logo, ':''}colours and footer, with “Powered by Sheepdog SEO” in the corner`};
   else if(has('cobrand')&&(lw||lc))
-    o={hex:SDB.hex,logoW:lw||lc,logoC:lc||lw,chip:!lw,foot:`${p.name} · SEO report by Sheepdog SEO`,name:p.name,mode:'Co-branded: your logo with Sheepdog SEO colours',desc:`The PDF has ${p.name}’s logo on Sheepdog SEO’s design`};
+    o={hex:SDB.hex,logoW:lw||lc,logoC:lc||lw,chip:!lw,foot:`${p.name} · SEO report by Sheepdog SEO`,name:p.name,sd:true,mode:'Co-branded: your logo with Sheepdog SEO colours',desc:`The PDF has ${p.name}’s logo on Sheepdog SEO’s design`};
   else o={hex:SDB.hex,logoW:SDB.logoW,logoC:SDB.logoC,chip:false,foot:'Sheepdog SEO · by Sheepdog Marketing',name:'Sheepdog SEO',mode:has('cobrand')?'Sheepdog SEO branding. Add a logo in Settings to put it on the cover':'Sheepdog SEO branding',desc:'The PDF uses Sheepdog SEO’s design and Inter type'};
   o.c=o.hex.map(rgb);o.prevLogo=o.logoW;return o;
 }
 async function rbLoad(lib){
-  const B=rb(),want=[B.logoW,B.logoC,...SV.filter(v=>v[4]).map(v=>`brand/i-${v[4]}.png`)].filter(Boolean);
+  const B=rb(),want=[B.logoW,B.logoC,...(B.sd?[SDB.logoC,SDB.logoW]:[]),...SV.filter(v=>v[4]).map(v=>`brand/i-${v[4]}.png`)].filter(Boolean);
   await Promise.all(want.map(async u=>{if(lib.img[u])return;try{const d=u.startsWith('data:')?u:'data:image/png;base64,'+await lib.b64(u);const im=new Image();im.src=d;await im.decode();lib.img[u]={d,w:im.naturalWidth,h:im.naturalHeight}}catch(e){}}));
 }
 const fitBox=(im,mw,mh)=>{const s=Math.min(mw/im.w,mh/im.h);return[im.w*s,im.h*s]};
@@ -1872,6 +1904,7 @@ function rSecs(){const r=RS(),t=rType();return(r.sec&&r.sec.t===r.type?r.sec.on:
 function renderReports(){
   const r=RS(),t=rType(),on=rSecs(),B=rb();
   $('#v-reports').innerHTML=`
+  ${bkCard()}
   <section class="rpw">
    <form id="rpForm" class="card rpf">
     <h2>Create a branded report</h2>
@@ -1889,13 +1922,14 @@ function renderReports(){
   </section>`;
 }
 function rpPreview(){
-  const r=RS(),t=rType(),on=rSecs(),S=stats(),as=auditStats(),B=rb();
+  const r=RS(),t=rType(),on=rSecs(),S=stats(),as=auditStats(),B=rb(ui.bk&&ui.bk._pid===P()?.id?ui.bk:undefined);
   const title=t[0]==='branch'?`${P().name} ${BRN[r.br]}`:t[1];
   return`    <div class="pv" style="--b1:${B.hex[0]};--b2:${B.hex[1]};--b3:${B.hex[2]};--b4:${B.hex[3]}">
       <div class="pvc">${B.prevLogo?`<img src="${esc(B.prevLogo)}" alt="" class="${B.chip?'chip':''}">`:''}<div class="pvs" aria-hidden="true"></div>
         <span class="pve">${esc(r.period||periodDef())}</span><b>${esc(title)}</b><small>${esc(P()?.domain||'')}${r.for?` · for ${esc(r.for)}`:''}</small></div>
       <div class="pvk">${(r.type==='branch'?brKpis(r.br):repKpis(S,as)).slice(0,4).map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
       <ol class="pvl">${on.map(k=>`<li>${esc(secName(k))}</li>`).join('')}</ol>
+      <div class="pvf"><span>${esc(B.foot)}</span>${B.sd?`<span class="pvsd">Powered by <img src="${esc(SDB.logoC)}" alt="Sheepdog SEO"></span>`:''}</div>
     </div>
     <p class="note">Preview of the cover and contents. The PDF is A4 with a header, footer and page numbers on every page. <b>${esc(B.mode)}</b>.</p>
 `;
@@ -1964,6 +1998,10 @@ function buildPdf(r,lib){
   stripes(150,0,60,118,9);
   fill(BC.nv);poly([[0,0],[150,0],[150-118*0,118],[0,118]],BC.nv);
   if(LW){const[w,h]=fitBox(LW,58,17);if(RB.chip){fill(BC.wh);doc.roundedRect(M-3,13,w+6,h+6,2,2,'F')}doc.addImage(LW.d,'PNG',M,16,w,h)}
+  else{font('bold',15);col(BC.wh);doc.text(p.name,M,27)}
+  const SDM=RB.sd?lib.img[SDB.logoC]:null;
+  const sdMark=(yb)=>{if(!SDM)return;const[w,h]=fitBox(SDM,24,6.5);doc.addImage(SDM.d,'PNG',W-M-w,yb-h,w,h);font('normal',6.8);col(BC.sl);doc.text('Powered by',W-M-w-2,yb-h/2+1.1,{align:'right'})};
+  sdMark(H-9);
   font('bold',8);col(BC.cy);doc.text((r.period||periodDef()).toUpperCase()+'  ·  SEO REPORT',M,58,{charSpace:.5});
   font('light',27);col(BC.wh);doc.splitTextToSize(rTitle,124).forEach((l,i)=>doc.text(l,M,72+i*11));
   font('normal',10);col(mix(BC.nv,BC.wh,.85));doc.text(isB?`${p.domain}${brPath(r.br)}`:p.domain,M,104);
@@ -2026,7 +2064,9 @@ function buildPdf(r,lib){
   const n=doc.getNumberOfPages();
   for(let i=2;i<=n;i++){doc.setPage(i);if(LC){const[w,h]=fitBox(LC,40,10.5);doc.addImage(LC.d,'PNG',M,9+(10.5-h)/2,w,h)}font('normal',8);col(BC.sl);doc.text(`${rTitle} · ${r.period||periodDef()}`,W-M,15.5,{align:'right'});
     [BC.cy,BC.nv,BC.pk,BC.pu].forEach((c,j)=>{fill(c);doc.rect(j*W/4,23,W/4,1.1,'F')});
-    font('normal',7.4);col(BC.sl);doc.text(RB.foot,M,H-9);doc.text(`Page ${i} of ${n}`,W-M,H-9,{align:'right'});if(r.by){doc.text(`Prepared by ${r.by}`,W/2,H-9,{align:'center'})}}
+    font('normal',7.4);col(BC.sl);doc.text(doc.splitTextToSize(RB.foot,SDM?70:110)[0],M,H-9);
+    if(SDM){doc.text(`Page ${i} of ${n}${r.by?` · Prepared by ${r.by}`:''}`,W/2,H-9,{align:'center'});sdMark(H-7.4)}
+    else{doc.text(`Page ${i} of ${n}`,W-M,H-9,{align:'right'});if(r.by){doc.text(`Prepared by ${r.by}`,W/2,H-9,{align:'center'})}}}
   doc.setProperties({title:`${rTitle} · ${r.period||periodDef()}`,subject:'SEO report',author:r.by||RB.name,creator:'Sheepdog SEO'});
   return doc;
 }
@@ -2818,6 +2858,86 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!
 // Non-button items (list rows, chart bars) work from the keyboard too
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest?.('[data-go]');if(!t||t.tagName==='BUTTON')return;e.preventDefault();goFrom(t)});
 new MutationObserver(()=>{for(const el of document.querySelectorAll('[data-go]:not(button):not([tabindex])')){el.tabIndex=0;el.setAttribute('role','link')}}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- report branding editor (Reports page) ----------
+   Growth: the customer's logo on Sheepdog SEO's design.
+   Enterprise: the customer's logo, colours and footer throughout, with a small
+   "Powered by Sheepdog SEO" mark in the corner of every page. */
+const BK_LBL=[['Main colour','Headings, highlights and the first figure'],['Cover background','The cover band; white text sits on it'],['Accent','Small labels and underlines'],['Highlight','Charts and the stripe pattern']];
+const bkCan=()=>!RO&&can('edit_settings');
+function bkDraft(){const p=P();if(!p)return{};if(!ui.bk||ui.bk._pid!==p.id){const b=JSON.parse(JSON.stringify(p.brand||{}));if(!Array.isArray(b.c)||b.c.length!==4)b.c=[...SDB.hex];b._pid=p.id;ui.bk=b}return ui.bk}
+const bkDirty=()=>{const p=P(),d=ui.bk;if(!p||!d||d._pid!==p.id)return false;const{_pid,...x}=d;return JSON.stringify(x)!==JSON.stringify({...(p.brand||{}),c:Array.isArray(p.brand?.c)&&p.brand.c.length===4?p.brand.c:SDB.hex})};
+const lum=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+function bkCard(){
+  if(!has('cobrand'))return`<section class="card bk"><div class="chh"><div><h2>Report branding ${lockTag('cobrand')}</h2><p class="hint" style="margin:4px 0 0">Reports carry Sheepdog SEO branding on ${esc(TIERS[myPlan()].n)}. Put your logo on them on Growth, or your full branding on Enterprise.</p></div></div></section>`;
+  const b=bkDraft(),wl=has('whitelabel'),ed=bkCan(),on=b.wl!==false,lc=okImg(b.logo)?b.logo:okImg(b.logoC)?b.logoC:null,lw=okImg(b.logoW)?b.logoW:null;
+  const R=rb(),st=R.sd?`<span class="newt">${wl&&R.hex!==SDB.hex?'Your branding is on':'Your logo is on'}</span>`:'<span class="newt fol">Sheepdog SEO branding</span>';
+  const dis=ed?'':' disabled';
+  // Once saved, the panel folds down to one line so the report builder stays near the top
+  if(R.sd&&!ui.bkOpen&&!bkDirty())return`<section class="card bk bkmin"><div class="bkrow">${lc?`<span class="bkth"><img src="${esc(lc)}" alt="${esc(P().name)} logo"></span>`:''}<span class="grow"><b>Report branding</b> ${st}<small class="sub">${wl&&R.hex!==SDB.hex?'Your logo, colours and footer, with a small “Powered by Sheepdog SEO” mark.':'Your logo on Sheepdog SEO’s design.'}</small></span>${wl&&R.hex!==SDB.hex?`<span class="bksw" aria-hidden="true">${R.hex.map(h=>`<i style="background:${esc(h)}"></i>`).join('')}</span>`:''}${ed?'<button type="button" class="sm" data-act="bkOpen">Edit branding</button>':''}</div></section>`;
+  return`<section class="card bk"><form id="bkForm" onsubmit="return false">
+  <div class="chh"><div><h2>Report branding</h2><p class="hint" style="margin:4px 0 0">${wl?'Your logo, colours and footer on every report, with a small “Powered by Sheepdog SEO” mark in the corner.':'Your logo on the report cover and page headers, on Sheepdog SEO’s design. Your own colours come with Enterprise '+lockTag('whitelabel')+'.'}</p></div>${st}</div>
+  <div class="bkg">
+   <div class="bkl">
+    <div class="bklg"><div class="bkpv"><span>Logo</span>${lc?`<img src="${esc(lc)}" alt="Your logo">`:'<em>No logo</em>'}</div>
+     ${ed?`<label class="filel"><input type="file" id="bkLogo" accept="image/png,image/jpeg,image/webp"><span class="sm">${lc?'Replace':'Upload'} logo</span></label>${b.logo?'<button type="button" class="sm ghost" data-act="bkDel" data-k="logo">Remove</button>':''}`:''}</div>
+    <div class="bklg"><div class="bkpv dark" style="--bkd:${esc(HEX.test(b.c?.[1])?b.c[1]:'#0c0d14')}"><span>On the cover</span>${lw?`<img src="${esc(lw)}" alt="Your logo for dark backgrounds">`:lc?`<img src="${esc(lc)}" alt="" class="chip">`:'<em>No logo</em>'}</div>
+     ${ed?`<label class="filel"><input type="file" id="bkLogoW" accept="image/png,image/jpeg,image/webp"><span class="sm">${lw?'Replace':'Add'} light version</span></label>${b.logoW&&/^data:/.test(b.logoW)?'<button type="button" class="sm ghost" data-act="bkDel" data-k="logoW">Remove</button>':''}`:''}</div>
+    <p class="hint" style="margin:0">PNG with a transparent background works best. Without a light version, your logo sits on a white tab on the dark cover.</p>
+   </div>
+   ${wl?`<div class="bkc">
+    <div class="bkcols">${BK_LBL.map(([l,d],i)=>`<label class="bkcol"><input type="color" name="c${i}" value="${HEX.test(b.c?.[i])?b.c[i]:SDB.hex[i]}"${dis}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</div>
+    ${HEX.test(b.c?.[1])&&lum(b.c[1])>.35?'<p class="bkw" role="status">The cover background is quite light, so the white title on it will be hard to read. Pick a darker colour.</p>':''}
+    <div class="row">${ed&&lc?'<button type="button" class="sm" data-act="bkMatch">Match colours to my logo</button>':''}${ed?'<button type="button" class="sm ghost" data-act="bkDefault">Start from Sheepdog colours</button>':''}</div>
+    <label><span>Footer line</span><input name="foot" maxlength="90" value="${esc(b.foot||'')}" placeholder="${esc(P().name)} · your tagline or web address"${dis}></label>
+    <label class="chk"><input type="checkbox" name="wl"${on?' checked':''}${dis}> <span>Use my branding on reports <small class="sub">(untick to go back to Sheepdog SEO’s design)</small></span></label>
+   </div>`:''}
+  </div>
+  ${ed?`<div class="row"><button type="button" class="pri" data-act="bkSave"${bkDirty()?'':' disabled'}>Save branding</button>${bkDirty()?'<button type="button" class="ghost" data-act="bkUndo">Undo changes</button><span class="hint">Unsaved changes: the preview shows them</span>':R.sd?'<button type="button" class="ghost" data-act="bkClose">Done</button>':''}</div>`:'<p class="hint" style="margin:0">Only people who can change account settings can edit the branding.</p>'}
+  </form></section>`;
+}
+function bkRefresh(){const c=$('.bk');if(c)c.outerHTML=bkCard();const pp=$('.rpp');if(pp)pp.innerHTML=rpPreview()}
+// Up to four colours that stand out in the logo, from most to least used
+async function bkPalette(src){
+  const im=new Image();im.src=src;await im.decode();
+  const s=Math.min(1,96/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*s));cv.height=Math.max(1,Math.round(im.naturalHeight*s));
+  const cx=cv.getContext('2d');cx.drawImage(im,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height).data,m=new Map();
+  for(let i=0;i<d.length;i+=4){const[r,g,b,a]=[d[i],d[i+1],d[i+2],d[i+3]];if(a<200)continue;if(r>238&&g>238&&b>238)continue;const k=(r>>4)<<8|(g>>4)<<4|(b>>4);const e=m.get(k)||{n:0,r:0,g:0,b:0};e.n++;e.r+=r;e.g+=g;e.b+=b;m.set(k,e)}
+  const hex=([r,g,b])=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  const cols=[...m.values()].sort((x,y)=>y.n-x.n).map(e=>[e.r/e.n,e.g/e.n,e.b/e.n]);
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),sat=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx?(mx-mn)/mx:0};
+  const pick=[];for(const c of cols){if(pick.every(p=>dist(p,c)>70))pick.push(c);if(pick.length>=4)break}
+  if(!pick.length)return null;
+  const main=pick.find(c=>sat(c)>.3)||pick[0];
+  const darkest=[...pick].sort((a,b)=>lum(hex(a))-lum(hex(b)))[0];
+  const dark=lum(hex(darkest))<.08&&dist(darkest,main)>40?darkest:main.map(v=>v*.45);
+  const rest=pick.filter(c=>c!==main&&c!==darkest);
+  const accent=rest[0]||main.map(v=>v+(255-v)*.45),hi=rest[1]||main.map(v=>v+(255-v)*.7);
+  return[main,dark,accent,hi].map(hex);
+}
+async function bkFile(input,key){
+  const f=input.files?.[0];if(!f)return;
+  try{const d=await shrinkLogo(f);const b=bkDraft();b[key]=d;if(key==='logo')delete b.logoC;
+    // A first logo also sets matching colours, which the customer can then adjust
+    if(key==='logo'&&has('whitelabel')&&!P().brand?.logo&&!P().brand?.logoC){const pal=await bkPalette(d).catch(()=>null);if(pal){b.c=pal;b.wl=true}}
+    bkRefresh();toast(key==='logo'?'Logo added: press Save branding to keep it':'Light version added: press Save branding to keep it')}
+  catch(e){toast('Couldn’t use that image. Try a PNG or JPG under about 2 MB.')}
+}
+Object.assign(GROW,{
+  bkSave:()=>{if(!bkCan())return;const p=P(),d=bkDraft();const{_pid,...b}=d;b.c=(b.c||SDB.hex).map(x=>HEX.test(x)?x:'#000000');b.foot=String(b.foot||'').trim().slice(0,90);if(b.wl===undefined)b.wl=true;p.brand=b;save(p.id);ui.bk=null;ui.bkOpen=false;bkRefresh();toast('Report branding saved')},
+  bkUndo:()=>{ui.bk=null;bkRefresh()},
+  bkOpen:()=>{ui.bkOpen=true;bkRefresh();$('#bkForm input,#bkForm button')?.focus()},
+  bkClose:()=>{ui.bkOpen=false;ui.bk=null;bkRefresh()},
+  bkDel:t=>{const b=bkDraft();delete b[t.dataset.k];if(t.dataset.k==='logo')delete b.logoC;bkRefresh()},
+  bkDefault:()=>{const b=bkDraft();b.c=[...SDB.hex];bkRefresh()},
+  bkMatch:async()=>{const b=bkDraft(),src=okImg(b.logo)?b.logo:b.logoC;try{const pal=await bkPalette(src);if(!pal)return toast('Couldn’t find colours in that logo');b.c=pal;b.wl=true;bkRefresh();toast('Colours matched to your logo')}catch(e){toast('Couldn’t read that logo')}},
+});
+document.addEventListener('input',e=>{const f=e.target.closest?.('#bkForm');if(!f||e.target.type==='file')return;const b=bkDraft(),t=e.target;
+  if(/^c[0-3]$/.test(t.name))b.c[+t.name[1]]=t.value;else if(t.name==='foot')b.foot=t.value;else if(t.name==='wl')b.wl=t.checked;else return;
+  const pp=$('.rpp');if(pp)pp.innerHTML=rpPreview();
+  const sb=$('[data-act=bkSave]');if(sb)sb.disabled=!bkDirty();
+  if(t.type==='checkbox'){clearTimeout(window.__bkT);window.__bkT=setTimeout(bkRefresh,250)}});
+document.addEventListener('change',e=>{if(e.target.id==='bkLogo')bkFile(e.target,'logo');else if(e.target.id==='bkLogoW')bkFile(e.target,'logoW');else if(e.target.closest?.('#bkForm')&&/^c[0-3]$/.test(e.target.name))bkRefresh()});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{

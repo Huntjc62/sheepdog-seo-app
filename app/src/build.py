@@ -71,7 +71,7 @@ async function liveLookup(name){{
 '''
 src=src[:i]+new+src[j:]
 # insert heritage js before events
-gbp=open('src/reports.js').read()+'\n'+open('src/grow.js').read()+'\n'+open('src/serp.js').read()+'\n'+open('src/wins.js').read()+'\n'+open('src/oseo2.js').read()+'\n'+open('src/nav.js').read()
+gbp=open('src/reports.js').read()+'\n'+open('src/grow.js').read()+'\n'+open('src/serp.js').read()+'\n'+open('src/wins.js').read()+'\n'+open('src/oseo2.js').read()+'\n'+open('src/nav.js').read()+'\n'+open('src/brandkit.js').read()
 rep("/* ---------- events ---------- */",cmp+"\n"+js+"\n"+gbp+"\n/* ---------- events ---------- */")
 # click handler
 rep("const t=e.target.closest('[data-act],[data-tab],tr[data-k]');if(!t)return;\n  if(t.dataset.tab){location.hash=t.dataset.tab;return}",

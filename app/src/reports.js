@@ -19,6 +19,7 @@ function rSecs(){const r=RS(),t=rType();return(r.sec&&r.sec.t===r.type?r.sec.on:
 function renderReports(){
   const r=RS(),t=rType(),on=rSecs(),B=rb();
   $('#v-reports').innerHTML=`
+  ${bkCard()}
   <section class="rpw">
    <form id="rpForm" class="card rpf">
     <h2>Create a branded report</h2>
@@ -36,13 +37,14 @@ function renderReports(){
   </section>`;
 }
 function rpPreview(){
-  const r=RS(),t=rType(),on=rSecs(),S=stats(),as=auditStats(),B=rb();
+  const r=RS(),t=rType(),on=rSecs(),S=stats(),as=auditStats(),B=rb(ui.bk&&ui.bk._pid===P()?.id?ui.bk:undefined);
   const title=t[0]==='branch'?`${P().name} ${BRN[r.br]}`:t[1];
   return`    <div class="pv" style="--b1:${B.hex[0]};--b2:${B.hex[1]};--b3:${B.hex[2]};--b4:${B.hex[3]}">
       <div class="pvc">${B.prevLogo?`<img src="${esc(B.prevLogo)}" alt="" class="${B.chip?'chip':''}">`:''}<div class="pvs" aria-hidden="true"></div>
         <span class="pve">${esc(r.period||periodDef())}</span><b>${esc(title)}</b><small>${esc(P()?.domain||'')}${r.for?` · for ${esc(r.for)}`:''}</small></div>
       <div class="pvk">${(r.type==='branch'?brKpis(r.br):repKpis(S,as)).slice(0,4).map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
       <ol class="pvl">${on.map(k=>`<li>${esc(secName(k))}</li>`).join('')}</ol>
+      <div class="pvf"><span>${esc(B.foot)}</span>${B.sd?`<span class="pvsd">Powered by <img src="${esc(SDB.logoC)}" alt="Sheepdog SEO"></span>`:''}</div>
     </div>
     <p class="note">Preview of the cover and contents. The PDF is A4 with a header, footer and page numbers on every page. <b>${esc(B.mode)}</b>.</p>
 `;
@@ -111,6 +113,10 @@ function buildPdf(r,lib){
   stripes(150,0,60,118,9);
   fill(BC.nv);poly([[0,0],[150,0],[150-118*0,118],[0,118]],BC.nv);
   if(LW){const[w,h]=fitBox(LW,58,17);if(RB.chip){fill(BC.wh);doc.roundedRect(M-3,13,w+6,h+6,2,2,'F')}doc.addImage(LW.d,'PNG',M,16,w,h)}
+  else{font('bold',15);col(BC.wh);doc.text(p.name,M,27)}
+  const SDM=RB.sd?lib.img[SDB.logoC]:null;
+  const sdMark=(yb)=>{if(!SDM)return;const[w,h]=fitBox(SDM,24,6.5);doc.addImage(SDM.d,'PNG',W-M-w,yb-h,w,h);font('normal',6.8);col(BC.sl);doc.text('Powered by',W-M-w-2,yb-h/2+1.1,{align:'right'})};
+  sdMark(H-9);
   font('bold',8);col(BC.cy);doc.text((r.period||periodDef()).toUpperCase()+'  ·  SEO REPORT',M,58,{charSpace:.5});
   font('light',27);col(BC.wh);doc.splitTextToSize(rTitle,124).forEach((l,i)=>doc.text(l,M,72+i*11));
   font('normal',10);col(mix(BC.nv,BC.wh,.85));doc.text(isB?`${p.domain}${brPath(r.br)}`:p.domain,M,104);
@@ -173,7 +179,9 @@ function buildPdf(r,lib){
   const n=doc.getNumberOfPages();
   for(let i=2;i<=n;i++){doc.setPage(i);if(LC){const[w,h]=fitBox(LC,40,10.5);doc.addImage(LC.d,'PNG',M,9+(10.5-h)/2,w,h)}font('normal',8);col(BC.sl);doc.text(`${rTitle} · ${r.period||periodDef()}`,W-M,15.5,{align:'right'});
     [BC.cy,BC.nv,BC.pk,BC.pu].forEach((c,j)=>{fill(c);doc.rect(j*W/4,23,W/4,1.1,'F')});
-    font('normal',7.4);col(BC.sl);doc.text(RB.foot,M,H-9);doc.text(`Page ${i} of ${n}`,W-M,H-9,{align:'right'});if(r.by){doc.text(`Prepared by ${r.by}`,W/2,H-9,{align:'center'})}}
+    font('normal',7.4);col(BC.sl);doc.text(doc.splitTextToSize(RB.foot,SDM?70:110)[0],M,H-9);
+    if(SDM){doc.text(`Page ${i} of ${n}${r.by?` · Prepared by ${r.by}`:''}`,W/2,H-9,{align:'center'});sdMark(H-7.4)}
+    else{doc.text(`Page ${i} of ${n}`,W-M,H-9,{align:'right'});if(r.by){doc.text(`Prepared by ${r.by}`,W/2,H-9,{align:'center'})}}}
   doc.setProperties({title:`${rTitle} · ${r.period||periodDef()}`,subject:'SEO report',author:r.by||RB.name,creator:'Sheepdog SEO'});
   return doc;
 }

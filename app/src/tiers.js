@@ -23,7 +23,7 @@ const FEAT={
   cobrand:['Your logo on reports','Put your business logo on the report cover.'],
   locations:['Multi-location tracking','Branches, stores or service areas, each with its own rankings, page health and leaderboard.'],
   rpt_branch:['Location reports','A one-location PDF to send to a branch manager or franchisee.'],
-  whitelabel:['Reports in your own brand','Your colours and logo throughout, with no Sheepdog SEO marks.'],
+  whitelabel:['Reports in your own brand','Your logo, colours and footer throughout, with a small Sheepdog SEO mark in the corner.'],
 };
 const BASEF=[['Overview dashboard','Visibility headline, key figures and data freshness.'],['Keyword tracking','Positions over time, filters, charts, CSV import and export.'],['Search Console sync','Free daily positions, clicks and impressions through OpenSEO.'],['Keyword rankings report','A branded PDF of every tracked keyword.'],['Daily rank tracking','Exact Google positions on desktop and mobile, checked on a schedule (uses OpenSEO credits).'],['Pages & cannibalisation','Every ranking page with its keywords, and where your own pages compete for the same search.'],['Timeline notes & CSV downloads','Mark site changes on every chart and download any table.'],['Ranking alerts','Drops, wins and lost keywords flagged after every check.'],['Weekly digest','A one-page summary of the week, ready to email.']];
 const EXTRA='£45';
@@ -216,12 +216,7 @@ function acctDlg(isNew){
    <div class="grid2"><label><span>Call them</span><select name="ll">${['Location','Branch','Store','Clinic','Office','Area','Franchise'].map(x=>`<option${(p.locLabel||'Location')===x?' selected':''}>${x}</option>`).join('')}</select></label>
    <label><span>Location pages live under</span><input name="lb" value="${esc(p.locBase||'/locations/')}"></label></div>
    <label><span>One per line: name | page address (optional)</span><textarea name="locs" rows="5" placeholder="Bristol&#10;Bath | /areas/bath/">${esc(locTxt)}</textarea></label>`:'<p class="hint">Track branches, stores or service areas on the Enterprise plan.</p>'}</fieldset>
-  <fieldset class="acf"><legend>Report branding ${cb?'':lockTag('cobrand')}</legend>${cb?`
-   <div class="lgrow"><div class="lgp" id="lgPrev">${b.logo&&/^data:image\/png;base64,/.test(b.logo)?`<img src="${esc(b.logo)}" alt="Current logo">`:b.logoC&&/^brand\//.test(b.logoC)?`<img src="${esc(b.logoC)}" alt="Current logo">`:'<span class="hint">No logo</span>'}</div>
-   <label class="grow"><span>Logo (PNG or JPG, ideally on a transparent background)</span><input type="file" name="logo" id="lgFile" accept="image/png,image/jpeg,image/webp"></label>${b.logo?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="nologo"> Remove</label>':''}</div>
-   ${wl?`<div class="cols4">${['Main','Dark','Accent','Highlight'].map((l,i)=>`<label><span>${l}</span><input type="color" name="c${i}" value="${HEX.test(c[i])?c[i]:'#000000'}"></label>`).join('')}</div>
-   <label><span>Footer line</span><input name="foot" value="${esc(b.foot||'')}" placeholder="${esc(p.name||'Business name')} · tagline"></label>
-   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="wl"${b.wl!==false?' checked':''}> White-label: use these colours and no Sheepdog SEO marks</label>`:`<p class="hint" style="margin:0">Reports use Sheepdog SEO colours with this logo on the cover. ${lockTag('whitelabel')} adds your own colours and removes Sheepdog marks.</p>`}`:'<p class="hint">Reports carry Sheepdog SEO branding on Starter. Add a logo on Growth; full white-label on Enterprise.</p>'}</fieldset>
+  <fieldset class="acf"><legend>Report branding ${cb?'':lockTag('cobrand')}</legend><p class="hint" style="margin:0 0 8px">${cb?(wl?'Your logo, colours and footer for reports':'Your logo for reports')+' are set on the Reports page, with a live preview.':'Reports carry Sheepdog SEO branding on Starter. Add your logo on Growth, or your full branding on Enterprise.'}</p>${cb&&!isNew?'<button type="button" class="sm" data-tab="reports">Open report branding</button>':''}</fieldset>
   ${isNew?'':`<div class="card"><b>Delete this website</b><p class="hint">Removes ${esc(p.name)}, its ${KW().length} keywords and saved audit from your account.</p><button type="button" class="del" data-act="delProj">Delete</button></div>`}`,(fd,f)=>{
     const name=fd.get('name').trim(),dom=fd.get('dom').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!name||!dom)return false;
     let q=p;
@@ -251,19 +246,19 @@ async function shrinkLogo(file){
 /* ---------- report branding ---------- */
 const SDB={name:'Sheepdog SEO',hex:['#2a2c7a','#0c0d14','#c9a845','#4a86d4'],logoW:'brand/sd-white.png',logoC:'brand/sd.png'};
 const okImg=u=>typeof u==='string'&&(/^brand\/[a-z0-9-]+\.png$/.test(u)||/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u));
-function rb(){
-  const p=P()||{},b=p.brand||{},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function rb(bo){
+  const p=P()||{},b=bo||p.brand||{},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const lw=okImg(b.logoW)?b.logoW:null,lc=okImg(b.logo)?b.logo:okImg(b.logoC)?b.logoC:null;
   let o;
-  if(has('whitelabel')&&b.wl!==false&&(lw||lc)&&Array.isArray(b.c)&&b.c.every(x=>HEX.test(x)))
-    o={hex:b.c,logoW:lw||lc,logoC:lc||lw,chip:!lw,foot:b.foot||p.name,name:p.name,mode:`White-label: ${p.name} colours and logo, no Sheepdog SEO marks`,desc:`The PDF uses ${p.name}’s logo and colours and Inter type`};
+  if(has('whitelabel')&&b.wl!==false&&Array.isArray(b.c)&&b.c.length===4&&b.c.every(x=>HEX.test(x)))
+    o={hex:b.c,logoW:lw||lc,logoC:lc||lw,chip:!lw&&!!lc,foot:b.foot||p.name,name:p.name,sd:true,mode:`${p.name} branding, with a small Sheepdog SEO mark`,desc:`The PDF uses ${p.name}’s ${lc||lw?'logo, ':''}colours and footer, with “Powered by Sheepdog SEO” in the corner`};
   else if(has('cobrand')&&(lw||lc))
-    o={hex:SDB.hex,logoW:lw||lc,logoC:lc||lw,chip:!lw,foot:`${p.name} · SEO report by Sheepdog SEO`,name:p.name,mode:'Co-branded: your logo with Sheepdog SEO colours',desc:`The PDF has ${p.name}’s logo on Sheepdog SEO’s design`};
+    o={hex:SDB.hex,logoW:lw||lc,logoC:lc||lw,chip:!lw,foot:`${p.name} · SEO report by Sheepdog SEO`,name:p.name,sd:true,mode:'Co-branded: your logo with Sheepdog SEO colours',desc:`The PDF has ${p.name}’s logo on Sheepdog SEO’s design`};
   else o={hex:SDB.hex,logoW:SDB.logoW,logoC:SDB.logoC,chip:false,foot:'Sheepdog SEO · by Sheepdog Marketing',name:'Sheepdog SEO',mode:has('cobrand')?'Sheepdog SEO branding. Add a logo in Settings to put it on the cover':'Sheepdog SEO branding',desc:'The PDF uses Sheepdog SEO’s design and Inter type'};
   o.c=o.hex.map(rgb);o.prevLogo=o.logoW;return o;
 }
 async function rbLoad(lib){
-  const B=rb(),want=[B.logoW,B.logoC,...SV.filter(v=>v[4]).map(v=>`brand/i-${v[4]}.png`)].filter(Boolean);
+  const B=rb(),want=[B.logoW,B.logoC,...(B.sd?[SDB.logoC,SDB.logoW]:[]),...SV.filter(v=>v[4]).map(v=>`brand/i-${v[4]}.png`)].filter(Boolean);
   await Promise.all(want.map(async u=>{if(lib.img[u])return;try{const d=u.startsWith('data:')?u:'data:image/png;base64,'+await lib.b64(u);const im=new Image();im.src=d;await im.decode();lib.img[u]={d,w:im.naturalWidth,h:im.naturalHeight}}catch(e){}}));
 }
 const fitBox=(im,mw,mh)=>{const s=Math.min(mw/im.w,mh/im.h);return[im.w*s,im.h*s]};
