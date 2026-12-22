@@ -40,9 +40,9 @@ function rpPreview(){
   const r=RS(),t=rType(),on=rSecs(),S=stats(),as=auditStats(),B=rb(ui.bk&&ui.bk._pid===P()?.id?ui.bk:undefined);
   const title=t[0]==='branch'?`${P().name} ${BRN[r.br]}`:t[1];
   return`    <div class="pv" style="--b1:${B.hex[0]};--b2:${B.hex[1]};--b3:${B.hex[2]};--b4:${B.hex[3]}">
-      <div class="pvc">${B.prevLogo?`<img src="${esc(B.prevLogo)}" alt="" class="${B.chip?'chip':''}">`:''}<div class="pvs" aria-hidden="true"></div>
+      <div class="pvc"${has('cobrand')&&!RO&&can('edit_settings')?' data-act="rpEditBrand" title="Edit report branding" tabindex="0" role="button"':''}>${B.prevLogo?`<img src="${esc(B.prevLogo)}" alt="" class="${B.chip?'chip':''}">`:''}<div class="pvs" aria-hidden="true"></div>
         <span class="pve">${esc(r.period||periodDef())}</span><b>${esc(title)}</b><small>${esc(P()?.domain||'')}${r.for?` · for ${esc(r.for)}`:''}</small></div>
-      <div class="pvk">${(r.type==='branch'?brKpis(r.br):repKpis(S,as)).slice(0,4).map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+      <div class="pvk">${(r.type==='branch'?brKpis(r.br):repKpis(S,as)).slice(0,4).map(([l,v],i)=>`<div${r.type==='branch'?(i===0?` data-br="${esc(r.br)}" tabindex="0" role="link" title="Open ${esc(BRN[r.br]||'')}"`:''):' '+goA(...[['rankings',{band:'rk'}],['rankings',{band:'p10'}],['rankings',{band:'t3'}],['opps',{to:'#oppTable'}]][i])}><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
       <ol class="pvl">${on.map(k=>`<li>${esc(secName(k))}</li>`).join('')}</ol>
       <div class="pvf"><span>${esc(B.foot)}</span>${B.sd?`<span class="pvsd">Powered by <img src="${esc(SDB.logoC)}" alt="Sheepdog SEO"></span>`:''}</div>
     </div>

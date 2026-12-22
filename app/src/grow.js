@@ -57,7 +57,7 @@ function renderAlerts(){
   $('#v-alerts').innerHTML=`<section><div class="chh"><div><h2>Alerts</h2><p class="hint" style="margin:4px 0 0">Each keyword’s latest check compared with the one before. Moves of ${c.drop}+ places${c.vol?`, keywords with ${num(c.vol)}+ searches`:''}.</p></div>
    <div class="row">${all.length?'<button class="sm ghost" data-act="csvAlerts">Download CSV</button>':''}${n?'<button class="sm" data-act="alSeen">Mark all as read</button>':''}<button class="sm ghost" data-act="alSet">Alert settings</button></div></div>
    <div class="chips" role="group" aria-label="Show" style="margin:6px 0 14px">${[['all','All',all.length],['bad','Problems',all.filter(a=>a.lv>0).length],['good','Wins',all.filter(a=>a.lv===0).length]].map(([v,l,c])=>`<button class="chip" data-act="alF" data-v="${v}" aria-pressed="${f===v}">${l} <b>${c}</b></button>`).join('')}</div>
-   ${L.length?`<div class="card" style="padding:0"><table class="alt"><tbody>${L.map(a=>`<tr ${a.k?`data-k="${esc(a.k.id)}"`:`data-tab="${a.tab}"`} tabindex="0"><td class="ai"><span class="ad ${AL_IC[a.lv]}" aria-label="${['Good news','Low','Medium','High'][a.lv]}"></span></td><td><b>${esc(a.t)}</b>${s.has(a.key)?'':' <span class="newt">New</span>'}<div class="sub">${esc(a.w)}</div></td><td class="sub r nw">${fmtDay(a.d)}</td></tr>`).join('')}</tbody></table></div>`
+   ${L.length?`<div class="card" style="padding:0"><table class="alt"><tbody>${L.map(a=>`<tr ${a.k?`data-k="${esc(a.k.id)}"`:`data-tab="${a.tab}"`} data-alk="${esc(a.key)}" tabindex="0"><td class="ai"><span class="ad ${AL_IC[a.lv]}" aria-label="${['Good news','Low','Medium','High'][a.lv]}"></span></td><td><b>${esc(a.t)}</b>${s.has(a.key)?'':' <span class="newt">New</span>'}<div class="sub">${esc(a.w)}</div></td><td class="sub r nw">${fmtDay(a.d)}</td></tr>`).join('')}</tbody></table></div>`
    :`<div class="card"><p style="margin:0"><b>${all.length?'Nothing in this view.':'No alerts right now.'}</b></p><p class="hint" style="margin:6px 0 0">${checked?'No keyword has moved enough to flag since its last check.':'Alerts start once keywords have been checked at least twice. Search Console sync and OpenSEO imports each add a check.'}</p></div>`}
   </section>`;
 }
@@ -111,8 +111,8 @@ function dgSet(){
 }
 function renderDigest(){
   const D=digest(),c=dgCfg(),own=!isDemo(),due=dgDue();
-  const li=(r)=>`<li><span>${esc(r.k.kw)}</span><b>#${f1(r.then)} → #${f1(r.cur)}</b></li>`;
-  const kp=(l,v,s)=>`<div class="dk"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  const li=(r)=>`<li data-act="kwOpen" data-k="${esc(r.k.id)}" tabindex="0" role="link"><span>${esc(r.k.kw)}</span><b>#${f1(r.then)} → #${f1(r.cur)}</b></li>`;
+  const kp=(l,v,s,g)=>`<div class="dk"${g?' '+goA(...g):''}><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
   $('#v-digest').innerHTML=`<section><div class="chh"><div><h2>Weekly digest</h2><p class="hint" style="margin:4px 0 0">A one-page summary of the last 7 days to send to yourself, your team or your boss.</p></div>
    <div class="row"><button class="sm pri" data-act="dgMail">Open in email app</button><button class="sm" data-act="dgCopy">Copy text</button>${own&&!RO?`<button class="sm ghost" data-act="dgSet">Settings</button>`:''}</div></div>
    ${own?`<div class="card dgs${due?' due':''}"><span class="grow">${due?`<b>This week’s digest is due.</b> `:''}${c.to?`Goes to ${esc(c.to)}`:'No recipients yet: add them in Settings.'} · Reminder every ${WDAYS[c.day]} · ${c.sent?`Last marked sent ${fmtDay(c.sent)}`:'Not sent yet'}</span>${!RO&&due?'<button class="sm" data-act="dgSent">Mark as sent</button>':''}</div>`:''}
@@ -121,7 +121,7 @@ function renderDigest(){
     <header><img src="brand/sd-white.png" alt="Sheepdog SEO" width="150" height="35"><span>${fmtDay(D.start)} – ${fmtDay(D.end)}</span></header>
     <div class="dgb"><h3>${esc(D.p.name)}: your week on Google</h3>
     ${D.hasPrev?'':'<p class="hint">This is the first digest, so there’s nothing to compare with yet. Next week shows what changed.</p>'}
-    <div class="dks">${kp('Page 1 keywords',num(D.t10),D.hasPrev?chgTxt(D.t10now,D.t10then):'')}${kp('Top 3',num(D.t3),'')}${kp('Est. visits / month',num(D.S.cl),D.hasPrev?chgTxt(D.visNow,D.visThen):'')}</div>
+    <div class="dks">${kp('Page 1 keywords',num(D.t10),D.hasPrev?chgTxt(D.t10now,D.t10then):'',['rankings',{band:'p10'}])}${kp('Top 3',num(D.t3),'',['rankings',{band:'t3'}])}${kp('Est. visits / month',num(D.S.cl),D.hasPrev?chgTxt(D.visNow,D.visThen):'',['opps',{to:'#oppTable'}])}</div>
     ${D.gains.length||D.drops.length?`<div class="dgc">${D.gains.length?`<div><h4 class="up">Biggest gains</h4><ul class="mv">${D.gains.map(li).join('')}</ul></div>`:''}${D.drops.length?`<div><h4 class="dn">Biggest drops</h4><ul class="mv">${D.drops.map(li).join('')}</ul></div>`:''}</div>`:D.hasPrev?'<p>No keyword moved this week.</p>':''}
     ${D.lost.length?`<p><b>No longer ranking:</b> ${D.lost.slice(0,5).map(r=>esc(r.k.kw)).join(', ')}${D.lost.length>5?` and ${D.lost.length-5} more`:''}</p>`:''}
     ${D.al.length?`<p><b>Alerts this week:</b> ${D.al.filter(a=>a.lv>0).length} problems and ${D.al.filter(a=>a.lv===0).length} wins. <button class="linkb" data-tab="alerts">See alerts</button></p>`:''}

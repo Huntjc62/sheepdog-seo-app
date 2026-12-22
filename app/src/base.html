@@ -258,9 +258,9 @@ function setPos(k,d,p){k.hist=(k.hist||[]).filter(x=>x.d!==d);k.hist.push({d,p})
 
 /* ---------- charts ---------- */
 const charts=new Map();
-const ro=new ResizeObserver(es=>es.forEach(e=>charts.get(e.target)?.()));
+const ro=new ResizeObserver(es=>es.forEach(e=>{if(e.target.isConnected)charts.get(e.target)?.()}));
 function chart(svg,fn){if(!svg)return;for(const s of charts.keys())if(!s.isConnected){ro.unobserve(s);charts.delete(s)}charts.set(svg,fn);ro.observe(svg);fn()}
-function line(svg,pts,{invert=false,fmt=v=>Math.round(v).toLocaleString(),bars=false}={}){
+function line(svg,pts,{invert=false,fmt=v=>Math.round(v).toLocaleString(),bars=false}={}){if(!svg)return;
   const W=svg.clientWidth||600,H=+svg.getAttribute('height')||220,m={l:44,r:14,t:14,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const vs=pts.map(p=>p.y).filter(v=>v!=null);
