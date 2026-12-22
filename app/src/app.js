@@ -146,7 +146,7 @@ function renderOverview(){
       <li ${goA('tech',{})}><b>Technical audit</b><span>${A()?`${num(A().crawled)} pages crawled, ${esc(String(A().done||'').slice(0,10))||ago(A().at)}`:'No audit yet'}</span></li>
       <li ${goA('data',{to:'#blD'})}><b>Backlinks</b><span>${B?ago(B.at):'Not checked'}</span></li>
       
-      <li ${goA('data',{to:'#gscD'})}><b>Search Console</b><span>${p.gscAt&&!p.gscNone?'Synced '+ago(p.gscAt):`Not connected${p.gscUrl?linkOut(p.gscUrl,'Connect'):''}`}</span></li>
+      <li ${goA('gsc',{})}><b>Search Console</b><span>${p.gscAt&&!p.gscNone?'Synced '+ago(p.gscAt):`Not connected${p.gscUrl?linkOut(p.gscUrl,'Connect'):''}`}</span></li>
       <li ${goA('data',{to:'#gaD'})}><b>Google Analytics</b><span>See Search &amp; links</span></li>
     </ul>
   </section>`;

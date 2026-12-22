@@ -364,7 +364,7 @@ function renderRankings(){
         <li ${goA('rankings',{band:'t3'})}>Top 3 <b>${cnt(p=>p<=3)}</b></li><li ${goA('rankings',{band:'p10'})}>Top 10 <b>${cnt(p=>p<=10)}</b></li>
         <li ${goA('rankings',{band:'rk'})}>Top 100 <b>${rk.length}</b></li><li ${goA('rankings',{band:''})}>Tracked <b>${ks.length}</b></li>
         <li ${goA('rankings',{band:'up',sort:'chg'})}>Improved <b class="up">${up}</b></li><li ${goA('rankings',{band:'dn',sort:'pos'})}>Declined <b class="down">${dn}</b></li>
-        ${gc?`<li ${goA('data',{to:'#gscD'})}>Search clicks, 3 mo <b>${gc.c.toLocaleString()}</b></li><li ${goA('data',{to:'#gscD'})}>Impressions, 3 mo <b>${gc.i.toLocaleString()}</b></li>`:''}<li style="grid-column:1/-1" ${goA('rankings',{band:'rk',sort:'vol'})}>Est. monthly clicks <b>${clicks.toLocaleString()}</b></li>
+        ${gc?`<li ${goA('gsc',{})}>Search clicks, 3 mo <b>${gc.c.toLocaleString()}</b></li><li ${goA('gsc',{})}>Impressions, 3 mo <b>${gc.i.toLocaleString()}</b></li>`:''}<li style="grid-column:1/-1" ${goA('rankings',{band:'rk',sort:'vol'})}>Est. monthly clicks <b>${clicks.toLocaleString()}</b></li>
       </ul>
     </div>
     <div class="card">
@@ -773,7 +773,7 @@ async function loadGscD(){
     const k=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
     const pct=v=>(v*100).toFixed(1)+'%';
     const lst=(r,lbl)=>tbl([[lbl,x=>esc(lbl==='Page'?host(x.keys[0]):x.keys[0])],['Clicks',x=>num(x.clicks),1],['Impr.',x=>num(x.impressions),1],['CTR',x=>pct(x.ctr||0),1],['Pos.',x=>x.position==null?'—':f1(Math.round(x.position*10)/10),1]],r||[]);
-    box.innerHTML=`<div class="chh"><h3>Search Console, last 28 days</h3><span class="hint">Free · from Google</span></div>
+    box.innerHTML=`<div class="chh"><h3>Search Console, last 28 days</h3><button type="button" class="sm" ${goA('gsc',{})}>Open the full Search Console dashboard</button></div>
     <div class="kpis">${k('Clicks',num(cl))}${k('Impressions',num(im))}${k('CTR',im?pct(cl/im):'—')}${k('Avg. position',im?(wp/im).toFixed(1):'—')}</div>
     <svg class="chart" id="gscChart" height="200"></svg>
     <h3 style="margin:18px 0 6px">Almost on page 1 <span class="hint" style="font-weight:500">positions 4–20, last 3 months: the quickest wins</span></h3>

@@ -164,7 +164,7 @@ function renderProj(){
 }
 function updNav(){
   const p=P(),S=p?stats():null,as=p&&has('tech')?auditStats():null;
-  const L={users:'Users',alerts:'Alerts',comps:'Competitors',serp:'SERP analyser',rt:'Rank tracker',groups:'Keyword groups',research:'Keyword research',content:'Content brief',pages:'Pages',digest:'Weekly digest',overview:'Overview',opps:'Opportunities',rankings:'Keywords',branches:LOCS,services:p?.svcLabel||'Services',tech:'Technical SEO',data:'Search & links',reports:'Reports',plan:'Plans'};
+  const L={users:'Users',alerts:'Alerts',comps:'Competitors',serp:'SERP analyser',rt:'Rank tracker',groups:'Keyword groups',research:'Keyword research',content:'Content brief',pages:'Pages',digest:'Weekly digest',overview:'Overview',opps:'Opportunities',rankings:'Keywords',gsc:'Search Console',branches:LOCS,services:p?.svcLabel||'Services',tech:'Technical SEO',data:'Search & links',reports:'Reports',plan:'Plans'};
   const N={rankings:[S?.ks.length,'keywords tracked'],opps:[S?S.ks.filter(k=>{const c=S.inf.get(k).cur;return c>3&&c<=20}).length:0,'keywords at positions 4–20'],tech:[as?.warnPages,'pages need a fix'],branches:[has('locations')?LOC_N():0,'locations'],alerts:[p?unread():0,'new alerts'],comps:[p?.comp&&has('comps')?cmpPinned().length:0,'competitors followed']};
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>{
     const t=b.dataset.tab,lk=TABF[t]&&!has(TABF[t]),[n,w]=N[t]||[],e=b.querySelector('.nb');

@@ -27,7 +27,7 @@ fn('render', """function render(){
   if(!any)return renderEmpty();
   updNav();
   if(TABF[ui.tab]&&!has(TABF[ui.tab]))return renderLocked(ui.tab);
-  ({overview:renderOverview,opps:renderOpps,rankings:renderRankings,branches:renderBranches,services:renderServices,tech:renderTech,data:renderData,reports:renderReports,plan:renderPlan,alerts:renderAlerts,comps:renderComps,serp:renderSerp,rt:renderRt,groups:renderGroups,research:renderResearch,content:renderContent,pages:renderPages,digest:renderDigest})[ui.tab]();
+  ({overview:renderOverview,opps:renderOpps,rankings:renderRankings,gsc:renderGsc,branches:renderBranches,services:renderServices,tech:renderTech,data:renderData,reports:renderReports,plan:renderPlan,alerts:renderAlerts,comps:renderComps,serp:renderSerp,rt:renderRt,groups:renderGroups,research:renderResearch,content:renderContent,pages:renderPages,digest:renderDigest})[ui.tab]();
 }""")
 i = src.index('function renderProj(){'); j = src.index('function render(){')
 src = src[:i] + src[j:]
