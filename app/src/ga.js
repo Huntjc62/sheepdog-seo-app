@@ -1,4 +1,4 @@
-// ---------- Google Analytics dashboard: live GA4 data through OpenSEO (free, no credits) ----------
+// ---------- Google Analytics dashboard: live GA4 data through OpenSEO (free) ----------
 const GAR=[['7','7 days',7],['28','28 days',28],['90','3 months',90],['180','6 months',180],['365','12 months',365]];
 const GAM=[['sessions','Sessions','#4a86d4','n'],['activeUsers','Users','#7b5cd6','n'],['engagedSessions','Engaged sessions','#11937a','n'],['engagementRate','Engagement rate','#d98a1a','pct'],['keyEvents','Key events','#c2417a','n']];
 const GAT=[['landing','Landing pages'],['pages','Pages'],['channel','Channels'],['source','Sources'],['campaign','Campaigns'],['device','Devices'],['country','Countries'],['newret','New vs returning'],['events','Key events']];
@@ -42,7 +42,7 @@ const gaKeyLbl=(t,k)=>{k=String(k??'');if(t==='device'||t==='newret')return k.ch
 function renderGa(){
   const p=P(),g=GA(),box=$('#v-ga');if(!box)return;
   const conn=!!(mcp&&p?.oseo)&&!RO,dt=gaDates();
-  const head=`<div class="chh"><div><h2>Google Analytics</h2><p class="hint" style="margin:4px 0 0">What visitors do once they reach ${esc(p?.oseo?.domain||p?.name||'your website')}: visits, engagement and key events, live from Google Analytics. Free, with no credits used.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gaCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gaRefresh">Refresh</button></div>`:''}</div>`;
+  const head=`<div class="chh"><div><h2>Google Analytics</h2><p class="hint" style="margin:4px 0 0">What visitors do once they reach ${esc(p?.oseo?.domain||p?.name||'your website')}: visits, engagement and key events, live from Google Analytics. Free: doesn’t use any of your usage.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gaCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gaRefresh">Refresh</button></div>`:''}</div>`;
   if(!conn){box.innerHTML=`<section>${head}<div class="card"><p class="hint" style="margin:0">${RO?'Live Google Analytics data shows for your own accounts.':`Connect this website to OpenSEO, with Google Analytics connected there, to see this dashboard. <button type="button" class="linkb" data-act="oseo">Connect OpenSEO</button>`}</p></div></section>`;return}
   const X=GAX[g.tab];
   box.innerHTML=`<section>${head}
@@ -113,7 +113,7 @@ function gaDraw(){
     ${X.page?`<td class="n">${host_&&String(x.k).startsWith('/')?`<a class="gsb" href="https://${esc(host_)}${esc(x.k)}" target="_blank" rel="noopener" data-act="gsOut" title="Open the page">Open ↗</a>`:''}</td>`:''}</tr>`}).join('')}</tbody></table></div>
   ${rows.length>g.n?`<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="sm" data-act="gaMore">Show ${num(Math.min(100,rows.length-g.n))} more</button><span class="hint">Showing ${num(g.n)} of ${num(rows.length)}</span></div>`:''}`
   :`<p class="hint">${g.q||g.v?'Nothing matches. Try another search or view.':d.tab==='events'?'No key events in this period. Mark the actions that matter (enquiries, calls, form sends) as key events in Google Analytics to see them here.':'No data for this period.'}</p>`}`;
-  chart($('#gaChart'),()=>gaPlot($('#gaChart')));
+  chart($('#gaChart'),()=>gaPlot($('#gaChart')));renderSyncBar();
 }
 function gaPlot(svg){
   const d=gaData,g=GA();if(!svg||!d)return;

@@ -30,7 +30,7 @@ function serpRun(kw,view){
   const prev=docs[serpId(p,kw)];const free=prev&&prev.depth>=dep&&Date.now()-(prev.at||0)<12*36e5;
   if(!free&&capBlock('serp'))return;
   openDlg('Analyse Google results',`<p style="margin:0">Reads Google’s top ${view} results for <b>“${esc(kw)}”</b> and shows where your pages appear.</p>
-  <p class="hint" style="margin:0">Uses ${SCOST[dep]} OpenSEO credits${view===25?' (Google is read in pages of 10, so this reads the top 30)':''}. Running the same keyword again within 12 hours is free.</p>`,()=>{runSerp(kw,view)},'Analyse');
+  <div class="usebox">${free?'You read this search in the last 12 hours, so this is free. '+FREE_LINE:useLine('serp',1)}</div>${view===25?'<p class="hint" style="margin:0">Google is read in pages of 10, so this reads the top 30.</p>':''}`,()=>{runSerp(kw,view)},'Analyse');
 }
 async function runSerp(kw,view){
   const p=P(),dep=SFETCH[view]||10;ui.skp=ui.pid;ui.sk=kw;ui.sd=view;ui.sBusy=true;renderSerp();
@@ -57,7 +57,7 @@ function renderSerp(){
    ${RO?'':`<button class="pri" ${ui.sBusy?'disabled':''}>${ui.sBusy?'Reading Google…':'Analyse'}</button>`}</form>
    ${saved.length?`<div class="chips" style="margin:10px 0 0" aria-label="Saved analyses">${saved.slice(0,12).map(d=>`<button class="chip" data-act="serpOpen" data-kw="${esc(d.kw)}" aria-pressed="${d.kw===kw}">${esc(d.kw)}</button>`).join('')}</div>`:''}`;
   const head=`<div class="chh"><div><h2>SERP analyser</h2><p class="hint" style="margin:4px 0 0">See every place your website shows up in Google’s results for a search, and who else is there.</p>${capHint('serp')}</div></div>`;
-  if(!q){$('#v-serp').innerHTML=`<section>${head}<div class="card">${ctl}</div><div class="card"><p style="margin:0"><b>${kw?`No analysis for “${esc(kw)}” yet.`:'Pick a keyword to analyse.'}</b></p><p class="hint" style="margin:6px 0 0">Starts with Google’s top 10, then choose 25, 50 or 100 to look deeper. Uses OpenSEO credits: about 3 for the top 10, up to about 14 for the top 100.</p></div></section>`;return}
+  if(!q){$('#v-serp').innerHTML=`<section>${head}<div class="card">${ctl}</div><div class="card"><p style="margin:0"><b>${kw?`No analysis for “${esc(kw)}” yet.`:'Pick a keyword to analyse.'}</b></p><p class="hint" style="margin:6px 0 0">Starts with Google’s top 10, then choose 25, 50 or 100 to look deeper. Each search you analyse uses one of your monthly SERP checks.</p></div></section>`;return}
   const n=Math.min(view,q.depth),rows=serpRows(q,n),mine=rows.filter(r=>r.own);
   const pages=new Set(mine.map(r=>r.pg||'t:'+normT(r.ti))).size,best=mine.length?Math.min(...mine.map(r=>r.pos)):null;
   const doms=new Map();rows.forEach(r=>{const k=r.dm||'(site not shown)';doms.set(k,(doms.get(k)||0)+1)});

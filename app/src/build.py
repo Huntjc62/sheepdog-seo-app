@@ -30,7 +30,7 @@ __SIDEBAR__''')
 src=src.replace('__SIDEBAR__',SIDEBAR)
 rep('</main>','</main></div>')
 rep('<div id="v-profile" class="view" hidden></div>\n  <div id="v-insights" class="view" hidden></div>\n','')
-rep('<div id="v-rankings" class="view"></div>','<div id="bnr"></div>\n  <div id="v-overview" class="view"></div>\n  <div id="v-opps" class="view" hidden></div>\n  <div id="v-rankings" class="view" hidden></div>\n  <div id="v-gsc" class="view" hidden></div>\n  <div id="v-ga" class="view" hidden></div>\n  <div id="v-branches" class="view" hidden></div>\n  <div id="v-services" class="view" hidden></div>\n  <div id="v-tech" class="view" hidden></div>\n  <div id="v-reports" class="view" hidden></div>\n  <div id="v-plan" class="view" hidden></div>\n  <div id="v-alerts" class="view" hidden></div>\n  <div id="v-comps" class="view" hidden></div>\n  <div id="v-serp" class="view" hidden></div>\n  <div id="v-rt" class="view" hidden></div>\n  <div id="v-groups" class="view" hidden></div>\n  <div id="v-research" class="view" hidden></div>\n  <div id="v-content" class="view" hidden></div>\n  <div id="v-pages" class="view" hidden></div>\n  <div id="v-digest" class="view" hidden></div>')
+rep('<div id="v-rankings" class="view"></div>','<div id="bnr"></div>\n  <div id="syncBar" aria-live="polite"></div>\n  <div id="v-overview" class="view"></div>\n  <div id="v-opps" class="view" hidden></div>\n  <div id="v-rankings" class="view" hidden></div>\n  <div id="v-gsc" class="view" hidden></div>\n  <div id="v-ga" class="view" hidden></div>\n  <div id="v-branches" class="view" hidden></div>\n  <div id="v-services" class="view" hidden></div>\n  <div id="v-tech" class="view" hidden></div>\n  <div id="v-reports" class="view" hidden></div>\n  <div id="v-plan" class="view" hidden></div>\n  <div id="v-alerts" class="view" hidden></div>\n  <div id="v-comps" class="view" hidden></div>\n  <div id="v-serp" class="view" hidden></div>\n  <div id="v-rt" class="view" hidden></div>\n  <div id="v-groups" class="view" hidden></div>\n  <div id="v-research" class="view" hidden></div>\n  <div id="v-content" class="view" hidden></div>\n  <div id="v-pages" class="view" hidden></div>\n  <div id="v-digest" class="view" hidden></div>')
 # tabs
 TABS="['overview','alerts','opps','rankings','gsc','ga','rt','groups','comps','serp','branches','services','research','content','pages','tech','data','reports','digest','plan']"
 rep("let ui={pid:null,tab:'rankings',","let ui={pid:null,tab:'overview',band:'',br:'',af:'open',tq:'',")
@@ -47,7 +47,7 @@ rep('<div class="gsc" id="gscBar">${gscBar()}</div>',
     ${XBAND[ui.band]?`<button class="chip" data-band="" aria-pressed="true" title="Clear this filter">${XBAND[ui.band]} <small>${list.length}</small> <span aria-hidden="true">✕</span></button>`:''}${ui.band||ui.br||ui.q?`<span class="hint">${list.length} shown</span>`:''}</div>
     <div class="gsc" id="gscBar">${gscBar()}</div>''')
 # total count on import
-rep("p.rkAt=Date.now();save(p.id);syncing=false;render();","if(typeof pl.totalCount==='number')p.rkTotal=pl.totalCount;p.rkAt=Date.now();save(p.id);syncing=false;render();")
+rep("p.rkAt=Date.now();save(p.id);syncing=false;render();","if(typeof pl.totalCount==='number')p.rkTotal=pl.totalCount;p.rkAt=Date.now();rtSpend(Math.round(lim*1.5));save(p.id);syncing=false;render();")
 # live lookup refactor
 i=src.index("async function liveLookup(name){")
 j=src.index("function liveFill(){")
@@ -71,7 +71,7 @@ async function liveLookup(name){{
 '''
 src=src[:i]+new+src[j:]
 # insert heritage js before events
-gbp=open('src/reports.js').read()+'\n'+open('src/grow.js').read()+'\n'+open('src/serp.js').read()+'\n'+open('src/wins.js').read()+'\n'+open('src/oseo2.js').read()+'\n'+open('src/nav.js').read()+'\n'+open('src/brandkit.js').read()+'\n'+open('src/gsc.js').read()+'\n'+open('src/ga.js').read()
+gbp=open('src/reports.js').read()+'\n'+open('src/grow.js').read()+'\n'+open('src/serp.js').read()+'\n'+open('src/wins.js').read()+'\n'+open('src/oseo2.js').read()+'\n'+open('src/nav.js').read()+'\n'+open('src/brandkit.js').read()+'\n'+open('src/gsc.js').read()+'\n'+open('src/ga.js').read()+'\n'+open('src/sync.js').read()
 rep("/* ---------- events ---------- */",cmp+"\n"+js+"\n"+gbp+"\n/* ---------- events ---------- */")
 # click handler
 rep("const t=e.target.closest('[data-act],[data-tab],tr[data-k]');if(!t)return;\n  if(t.dataset.tab){location.hash=t.dataset.tab;return}",

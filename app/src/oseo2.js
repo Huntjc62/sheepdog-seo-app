@@ -46,7 +46,7 @@ function rtNew(){
   <label><span>How often</span><select name="sched"><option value="daily">Every day</option><option value="weekly" selected>Every week</option><option value="monthly">Every month</option><option value="manual">Only when I ask</option></select></label></div>
   ${city?`<label><span>Where (leave blank for the whole country)</span><input name="loc" id="rtLocQ" list="rtLocs" maxlength="100" placeholder="Type a town or city, e.g. Coventry" autocomplete="off"><datalist id="rtLocs"></datalist></label>`:`<p class="hint" style="margin:0">Tracking by town or city is part of Growth and above.</p>`}
   <label><span>Keywords</span><select name="n">${[...new Set([10,25,50,100].filter(x=>x<n).concat(Math.min(n,500)))].map(x=>`<option value="${x}"${x===Math.min(25,n)?' selected':''}>${x>=n?`All ${x}`:`Top ${x} by search volume`}</option>`).join('')}</select></label>
-  <p class="hint" style="margin:0">Next you’ll see what each check costs in OpenSEO credits before anything is charged.</p>`,fd=>{rtCreate({dev:fd.get('dev'),sched:fd.get('sched'),loc:String(fd.get('loc')||'').trim(),n:+fd.get('n')});},'See the cost');
+  <p class="hint" style="margin:0">Next you’ll see how much of your usage each check uses before anything runs.</p>`,fd=>{rtCreate({dev:fd.get('dev'),sched:fd.get('sched'),loc:String(fd.get('loc')||'').trim(),n:+fd.get('n')});},'See the cost');
   const q=$('#rtLocQ');if(q){let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(async()=>{if(q.value.trim().length<3)return;const L=await rtLoc(q.value.trim());const dl_=$('#rtLocs');if(dl_)dl_.innerHTML=L.map(x=>`<option value="${esc(x)}">`).join('')},350)})}
 }
 async function rtCreate(o){
@@ -71,8 +71,8 @@ async function rtConfirm(t,kws,sched){
     const monthly=Math.round(sch*mult),left=rtLeft(t.id);
     if(mult&&monthly>left){const fit=Math.floor(left/((sch/kws.length)*mult));rtOverDlg(monthly,left,Math.min(fit,kws.length-1),n=>rtConfirm(t,kws.slice(0,n),sched),`Tracking ${kws.length} keywords ${sched}`);return}
     openDlg('Confirm rank tracking',`<p style="margin:0"><b>${kws.length} keywords</b> · ${esc(rtLabel({...t,sched}))}</p>
-    <div class="kpis k4" style="margin:0"><div class="kpi"><span>Each check</span><b>${num(sch)}</b><small>credits</small></div>${mult?`<div class="kpi"><span>About a month</span><b>${num(monthly)}</b><small>credits</small></div>`:''}<div class="kpi"><span>Your allowance left</span><b>${num(Math.max(0,left-monthly))}</b><small>of ${num(rtBudget())} a month${mult?' after this':''}</small></div></div>
-    <p class="hint" style="margin:0">Adding keywords also looks up their search volume and difficulty, which uses a few credits once. ${sched==='manual'?'Nothing else is used until you press “Check now”; each check comes out of your allowance.':'Scheduled checks are skipped if your OpenSEO credits run out.'}</p>`,()=>{rtAdd(t,kws,sched,sch)},sched==='manual'?'Add keywords':'Start tracking');
+    <div class="kpis k4" style="margin:0"><div class="kpi"><span>Each check</span><b>${num(sch)}</b><small>usage</small></div>${mult?`<div class="kpi"><span>About a month</span><b>${num(monthly)}</b><small>usage</small></div>`:''}<div class="kpi"><span>Your allowance left</span><b>${num(Math.max(0,left-monthly))}</b><small>of ${num(rtBudget())} a month${mult?' after this':''}</small></div></div>
+    <p class="hint" style="margin:0">Adding keywords also looks up their search volume and difficulty, which doesn’t use any of your usage. ${sched==='manual'?'Nothing else is used until you press “Check now”; each check comes out of your monthly usage.':'Scheduled checks are skipped if your monthly usage runs out.'}</p>`,()=>{rtAdd(t,kws,sched,sch)},sched==='manual'?'Add keywords':'Start tracking');
   }catch(e){toast(errText(e))}
 }
 async function rtAdd(t,kws,sched,per){
@@ -85,8 +85,8 @@ async function rtAdd(t,kws,sched,per){
 }
 async function rtRun(tg){
   const t=RT().trackers.find(x=>x.id===tg.dataset.id);if(!t||!needOseo('Rank tracking'))return;
-  try{const est=await oc('estimate_rank_tracker_cost',{trackerId:t.id});const c=Math.ceil(+est.costCredits||0);t.est??=c;const left=rtLeft();if(c>left){openDlg('Over your rank tracking allowance',`<p style="margin:0">This check uses about <b>${num(c)}</b> credits, but you have <b>${num(Math.max(0,left))}</b> left this month. Your allowance resets on the 1st.</p>`,null);return}
-    openDlg('Check rankings now',`<p style="margin:0">Checks ${num(est.keywordCount)} keywords on ${est.devicesCount===2?'desktop and mobile':'one device'} (${num(est.totalChecks)} searches).</p><p class="hint" style="margin:0">Uses about <b>${num(c)}</b> OpenSEO credits. Results take a few minutes; press “Refresh results” after that.</p>`,async()=>{try{await oc('run_rank_tracker',{trackerId:t.id,maxCostCredits:Math.max(1,c)});rtSpend(c);t.running=Date.now();save(P().id);render();toast('Check started')}catch(e){toast(errText(e))}},'Check now');
+  try{const est=await oc('estimate_rank_tracker_cost',{trackerId:t.id});const c=Math.ceil(+est.costCredits||0);t.est??=c;const left=rtLeft();if(c>left){openDlg('Over your rank tracking allowance',`<p style="margin:0">This check uses about <b>${num(c)}</b> of your usage, but you have <b>${num(Math.max(0,left))}</b> left this month. Your allowance resets on the 1st.</p>`,null);return}
+    openDlg('Check rankings now',`<p style="margin:0">Checks ${num(est.keywordCount)} keywords on ${est.devicesCount===2?'desktop and mobile':'one device'} (${num(est.totalChecks)} searches).</p><div class="usebox">${useLine('rt',c)}</div><p class="hint" style="margin:0">Results take a few minutes; press “Refresh results” after that.</p>`,async()=>{try{await oc('run_rank_tracker',{trackerId:t.id,maxCostCredits:Math.max(1,c)});rtSpend(c);t.running=Date.now();save(P().id);render();toast('Check started')}catch(e){toast(errText(e))}},'Check now');
   }catch(e){toast(errText(e))}
 }
 async function rtSched(tg){
@@ -94,7 +94,7 @@ async function rtSched(tg){
   openDlg('How often to check',`<label><span>Schedule</span><select name="s">${['daily','weekly','monthly','manual'].map(s=>`<option value="${s}"${t.sched===s?' selected':''}>${{daily:'Every day',weekly:'Every week',monthly:'Every month',manual:'Only when I ask'}[s]}</option>`).join('')}</select></label>`,async fd=>{
     const s=fd.get('s');try{if(s==='manual'){await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:'manual'});t.sched=s;save(P().id);render();toast('Scheduled checks stopped');return}
       const q=await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:s});const per=+pick(q,'estimate.costCredits','scheduledEstimate.costCredits','costCredits','perCheckCredits')||0;const monthly=Math.round(per*RT_RUNS[s]),left=rtLeft(t.id);if(monthly>left){rtOverDlg(monthly,left,0,null,`Checking this tracker ${s}`);return}
-      openDlg('Confirm schedule',`<p style="margin:0">Each ${s} check uses about <b>${num(per)}</b> OpenSEO credits${pick(q,'estimate.monthlyCredits','monthlyCredits')?`, about ${num(pick(q,'estimate.monthlyCredits','monthlyCredits'))} a month`:''}.</p>`,async()=>{try{await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:s,maxEstimatedScheduledCheckCredits:Math.max(1,Math.ceil(per))});t.sched=s;t.est=Math.round(per);save(P().id);render();toast('Schedule updated')}catch(e){toast(errText(e))}},'Confirm');
+      openDlg('Confirm schedule',`<p style="margin:0">Each ${s} check uses about <b>${num(per)}</b> of your tracking &amp; data usage${pick(q,'estimate.monthlyCredits','monthlyCredits')?`, about ${num(pick(q,'estimate.monthlyCredits','monthlyCredits'))} a month`:''}. Your plan includes ${num(rtBudget())} a month and you have ${num(Math.max(0,rtLeft()))} left.</p>`,async()=>{try{await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:s,maxEstimatedScheduledCheckCredits:Math.max(1,Math.ceil(per))});t.sched=s;t.est=Math.round(per);save(P().id);render();toast('Schedule updated')}catch(e){toast(errText(e))}},'Confirm');
     }catch(e){toast(errText(e))}},'Next');
 }
 function rtMain(tg){if(viewOnly())return;const p=P();p.rt.main=tg.dataset.key;save(p.id);render();toast('Charts and alerts now use this tracker')}
@@ -107,9 +107,9 @@ function renderRt(){
   $('#v-rt').innerHTML=`<section><div class="chh"><div><h2>Rank tracker</h2><p class="hint" style="margin:4px 0 0">Exact Google positions checked on a schedule, on desktop and mobile${has('rt_city')?', nationally or by town or city':''}.</p></div>
    <div class="row">${T.length?`<button class="sm" data-act="rtRefresh">Refresh results</button><button class="sm" data-act="csvRt">Download CSV</button>`:''}${RO?'':'<button class="sm pri" data-act="rtNew">New tracker</button>'}</div></div>
   ${isDemo()?'':rtMeterCard()}
-  ${T.length?`<div class="rtl">${T.map(t=>`<div class="card rtc"><div><b>${esc(rtLabel(t))}</b><div class="sub">${t.kn?num(t.kn)+' keywords · ':''}${t.est&&RT_RUNS[t.sched]?num(Math.round(t.est*RT_RUNS[t.sched]))+' credits a month · ':''}${t.last?'Last checked '+fmtDay(ymd(new Date(t.last))):'Not checked yet'}${t.next?' · next '+fmtDay(ymd(new Date(t.next))):''}${t.running&&!t.last?' · check running':''}</div></div>
+  ${T.length?`<div class="rtl">${T.map(t=>`<div class="card rtc"><div><b>${esc(rtLabel(t))}</b><div class="sub">${t.kn?num(t.kn)+' keywords · ':''}${t.est&&RT_RUNS[t.sched]?num(Math.round(t.est*RT_RUNS[t.sched]))+' usage a month · ':''}${t.last?'Last checked '+fmtDay(ymd(new Date(t.last))):'Not checked yet'}${t.next?' · next '+fmtDay(ymd(new Date(t.next))):''}${t.running&&!t.last?' · check running':''}</div></div>
     <div class="row">${rtDevs(t).map(dev=>{const key=t.id+':'+dev;return RT().main===key?`<span class="newt">Used in charts (${dev})</span>`:RO?'':`<button class="sm ghost" data-act="rtMain" data-key="${key}">Use ${dev} in charts</button>`}).join('')}${RO?'':`<button class="sm ghost" data-act="rtSched" data-id="${t.id}">Schedule</button><button class="sm" data-act="rtRun" data-id="${t.id}">Check now</button>`}</div></div>`).join('')}</div>`
-   :`<div class="card"><p style="margin:0"><b>No rank tracker yet.</b></p><p class="hint" style="margin:6px 0 0">Search Console gives Google’s <i>average</i> position. A rank tracker checks the real results page for each keyword, so you see the exact position, the page that ranks, and the difference between desktop and mobile${has('rt_city')?' or between towns':''}. Each check uses OpenSEO credits; you’ll see the cost before you start.</p></div>`}
+   :`<div class="card"><p style="margin:0"><b>No rank tracker yet.</b></p><p class="hint" style="margin:6px 0 0">Search Console gives Google’s <i>average</i> position. A rank tracker checks the real results page for each keyword, so you see the exact position, the page that ranks, and the difference between desktop and mobile${has('rt_city')?' or between towns':''}. Each check uses some of your monthly usage; you’ll see how much before you start.</p></div>`}
   ${cols.length?`<div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>Keyword</th><th class="r">Searches</th>${cols.map(c=>`<th class="r">${esc(c.t.loc?c.t.loc.split(',')[0]+' ':'')}${c.dev==='desktop'?'Desktop':'Mobile'}</th>`).join('')}</tr></thead><tbody>
    ${ks.map(k=>`<tr data-k="${esc(k.id)}" tabindex="0"><td>${esc(k.kw)}</td><td class="r">${num(k.vol)}</td>${cols.map(c=>cell(k,c)).join('')}</tr>`).join('')||`<tr><td colspan="${2+cols.length}" class="hint">No results yet. After a check finishes, press “Refresh results”.</td></tr>`}
    </tbody></table></div></div>${sinceSync!=null?`<p class="note">Results last fetched ${sinceSync<1?'just now':sinceSync<60?sinceSync+' min ago':Math.round(sinceSync/60)+' h ago'}. Fetching results is free.</p>`:''}`:''}</section>`;
@@ -123,7 +123,7 @@ async function resSug(){const p=P();if(!mcp||!p.oseo||p.rsug?.at>Date.now()-864e
 function resRun(seeds){
   if(!needOseo('Keyword research'))return;seeds=seeds.map(s=>s.trim()).filter(Boolean).slice(0,3);if(!seeds.length){toast('Enter a topic to research');return}
   if(capBlock('res',seeds.length))return;
-  openDlg('Research keywords',`<p style="margin:0">Finds up to 150 related searches for ${seeds.map(s=>`<b>“${esc(s)}”</b>`).join(', ')}, each with monthly searches, difficulty, intent and cost per click.</p><p class="hint" style="margin:0">Uses about ${num(54*seeds.length)} OpenSEO credits (about 54 per topic). Results are saved, so you can come back to them for free.</p>`,async()=>{
+  openDlg('Research keywords',`<p style="margin:0">Finds up to 150 related searches for ${seeds.map(s=>`<b>“${esc(s)}”</b>`).join(', ')}, each with monthly searches, difficulty, intent and cost per click.</p><div class="usebox">${useLine('res',seeds.length)}</div><p class="hint" style="margin:0">Results are saved, so you can come back to them for free.</p>`,async()=>{
     const p=P();ui.resBusy=1;renderResearch();
     try{const pl=await oc('research_keywords',{seeds:seeds.map(s=>({seed:s}))});
       const rows=findRows(pl,o=>'keyword' in o||'keyword_data' in o);
@@ -139,7 +139,7 @@ function resRun(seeds){
 }
 function resMetrics(){
   if(!needOseo('Keyword metrics'))return;const ks=KW().slice(0,700);if(!ks.length){toast('No keywords to update');return}
-  openDlg('Update keyword metrics',`<p style="margin:0">Looks up monthly searches, difficulty, intent and cost per click for your ${num(ks.length)} tracked keywords.</p><p class="hint" style="margin:0">Uses OpenSEO credits (one batch for up to 700 keywords).</p>`,async()=>{
+  openDlg('Update keyword metrics',`<p style="margin:0">Looks up monthly searches, difficulty, intent and cost per click for your ${num(ks.length)} tracked keywords.</p><p class="hint" style="margin:0">Included in your plan: this doesn’t use any of your usage.</p>`,async()=>{
     try{const pl=await oc('get_keyword_metrics',{keywords:ks.map(k=>k.kw.slice(0,80)),includeMonthlyTrends:false});const rows=findRows(pl,o=>'keyword' in o);const by=new Map(ks.map(k=>[k.kw.toLowerCase().slice(0,80),k]));let n=0;
       rows.forEach(r=>{const k=by.get(String(pick(r,'keyword')||'').toLowerCase());if(!k)return;const v=pick(r,'searchVolume','search_volume','volume');if(v!=null)k.vol=+v;const kd=pick(r,'keywordDifficulty','keyword_difficulty','difficulty','kd');if(kd!=null)k.kd=Math.round(+kd);const c=pick(r,'cpc');if(c!=null)k.cpc=Math.round(+c*100)/100;const it=pick(r,'intent','searchIntent','search_intent','mainIntent');if(it)k.it=String(it).toLowerCase();save(k.id);n++});
       render();toast(`Updated ${n} keyword${n===1?'':'s'}`)}catch(e){toast(errText(e))}},'Update');
@@ -189,7 +189,7 @@ function cbStart(kw,url){
   <label><span>Search to target</span><input name="kw" required maxlength="120" list="serpKws" value="${esc(kw)}" placeholder="emergency dentist bristol"></label>
   <label><span>Your page (full address)</span><input name="u" type="url" required maxlength="300" value="${esc(def)}"></label>
   <label><span>Compare with</span><select name="n"><option value="3">The top 3 pages</option><option value="5" selected>The top 5 pages</option></select></label>
-  <p class="hint" style="margin:0">Uses about 2 OpenSEO credits per page read, plus about 3 for Google’s results if you haven’t analysed this search in the last week: about 15 credits for your page and 5 others.</p>`,fd=>{cbRun(String(fd.get('kw')).trim(),String(fd.get('u')).trim(),+fd.get('n'))},'Grade my page');
+  <div class="usebox">${useLine('cb',1)}</div>`,fd=>{cbRun(String(fd.get('kw')).trim(),String(fd.get('u')).trim(),+fd.get('n'))},'Grade my page');
 }
 async function cbRun(kw,url,n){
   const p=P();if(!/^https?:\/\//.test(url)){toast('Enter the full page address, starting https://');return}
@@ -310,7 +310,7 @@ function capBlock(k,n=1){
 }
 function capHint(k){if(isDemo()||!CAPS[myPlan()])return'';const u=usedOf(k),c=capOf(k);return`<span class="caph${u>=c?' full':''}">${num(u)} of ${num(c)} ${CAP_N[k][1]} used this month</span>`}
 function usageCard(){
-  const rows=[['Rank tracking',rtUsage().used,rtBudget(),'credits']];
+  const rows=[['Tracking & data',rtUsage().used,rtBudget(),'']];
   if(CAPS[myPlan()])Object.keys(CAP_N).forEach(k=>rows.push([CAP_N[k][0],usedOf(k),capOf(k),'']));
   return`<div class="card usec"><div class="chh"><h3 style="margin:0">Usage this month</h3><span class="hint">Resets on the 1st · shared across your websites</span></div>
   <div class="useg">${rows.map(([l,u,c,unit])=>{const pc=c?Math.min(100,Math.round(u/c*100)):0;return`<div><div class="su"><span>${esc(l)}</span><span${u>c?' class="lose"':''}>${num(u)} of ${num(c)}${unit?' '+unit:''}</span></div><span class="mt${u>c?' over':pc>85?' warn':''}"><i style="width:${pc}%"></i></span></div>`}).join('')}</div>
@@ -319,15 +319,15 @@ function usageCard(){
 function rtLearn(per,kn,devs){if(!per||!kn)return;const r=per/(kn*devs);if(r<1||r>60)return;const U=docs.s_usage??={id:'s_usage'};U.rate=Math.round(r*100)/100;save('s_usage')}
 function rtMeterSide(){
   const b=rtBudget(),u=rtUsage().used,pc=b?Math.min(100,Math.round(u/b*100)):0;
-  return`<div class="su"><span>Rank tracking</span><span${u>b?' class="lose"':''}>${pc}%</span></div><span class="mt${u>b?' over':u>b*.85?' warn':''}" title="${num(u)} of ${num(b)} credits a month"><i style="width:${pc}%"></i></span>`;
+  return`<div class="su"><span>Tracking &amp; data</span><span${u>b?' class="lose"':''}>${pc}%</span></div><span class="mt${u>b?' over':u>b*.85?' warn':''}" title="${num(u)} of ${num(b)} used this month"><i style="width:${pc}%"></i></span>`;
 }
 function rtOverDlg(need,left,fitN,onFit,what){
-  openDlg('Over your rank tracking allowance',`<p style="margin:0">${esc(what)} would use about <b>${num(need)}</b> credits a month, but your ${esc(TIERS[myPlan()].n)} plan has <b>${num(Math.max(0,left))}</b> left this month.</p>
-  <p class="hint" style="margin:0">Try fewer keywords, a weekly or monthly schedule, or one device instead of two. ${myPlan()!=='agency'?`Each extra website adds ${num(RT_EXTRA)} credits a month${myPlan()!=='enterprise'?', and a bigger plan adds more':''}.`:''}</p>`,fitN>0&&onFit?()=>onFit(fitN):null,fitN>0&&onFit?`Track ${num(fitN)} keywords instead`:undefined);
+  openDlg('Over your rank tracking allowance',`<p style="margin:0">${esc(what)} would use about <b>${num(need)}</b> of your usage a month, but your ${esc(TIERS[myPlan()].n)} plan has <b>${num(Math.max(0,left))}</b> left this month.</p>
+  <p class="hint" style="margin:0">Try fewer keywords, a weekly or monthly schedule, or one device instead of two. ${myPlan()!=='agency'?`Each extra website adds ${num(RT_EXTRA)} usage a month${myPlan()!=='enterprise'?', and a bigger plan adds more':''}.`:''}</p>`,fitN>0&&onFit?()=>onFit(fitN):null,fitN>0&&onFit?`Track ${num(fitN)} keywords instead`:undefined);
 }
 function rtMeterCard(){
   const b=rtBudget(),U=rtUsage(),left=b-U.used,pc=b?Math.min(100,Math.round(U.used/b*100)):0;
-  return`<div class="card rtm"><div class="chh"><div><h3 style="margin:0">Rank tracking allowance</h3><p class="hint" style="margin:2px 0 0">${esc(TIERS[myPlan()].n)} plan: ${num(b)} credits a month, shared across your websites${extras()&&myPlan()!=='agency'?` (includes ${num(extras()*RT_EXTRA)} for ${extras()} extra website${extras()===1?'':'s'})`:''}. Resets on the 1st.</p></div><b class="${left<0?'lose':''}" style="font-size:22px">${pc}%</b></div>
+  return`<div class="card rtm"><div class="chh"><div><h3 style="margin:0">Rank tracking allowance</h3><p class="hint" style="margin:2px 0 0">${esc(TIERS[myPlan()].n)} plan: ${num(b)} tracking &amp; data usage a month, shared across your websites${extras()&&myPlan()!=='agency'?` (includes ${num(extras()*RT_EXTRA)} for ${extras()} extra website${extras()===1?'':'s'})`:''}. Resets on the 1st.</p></div><b class="${left<0?'lose':''}" style="font-size:22px">${pc}%</b></div>
    <span class="mt big${left<0?' over':pc>85?' warn':''}"><i style="width:${pc}%"></i></span>
    <div class="rtmr"><span>Scheduled checks <b>${num(U.sched)}</b> a month</span><span>Manual checks this month <b>${num(U.man)}</b></span><span>${left>=0?`Left: <b>${num(left)}</b>, about ${num(rtKw(left,'daily'))} keywords daily or ${num(rtKw(left,'weekly'))} weekly`:`<b class="lose">Over by ${num(-left)}</b>. Switch a tracker to weekly or manual.`}</span></div>
    ${U.list.length>1||U.list.some(x=>x.p.id!==ui.pid)?`<details><summary style="cursor:pointer;min-height:32px;font-weight:600">By tracker</summary><ul class="mv">${U.list.map(x=>`<li><span>${esc(x.p.name)} · ${esc(rtLabel(x.t))}</span><b>${num(x.m)} / mo</b></li>`).join('')}</ul></details>`:''}</div>`;

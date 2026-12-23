@@ -1,4 +1,4 @@
-// ---------- Search Console dashboard: live Google data through OpenSEO (free, no credits) ----------
+// ---------- Search Console dashboard: live Google data through OpenSEO (free) ----------
 const GSR=[['last_7_days','7 days',7],['last_28_days','28 days',28],['last_3_months','3 months',91],['last_6_months','6 months',182],['last_12_months','12 months',365],['last_16_months','16 months',486]];
 const GSM=[['c','Clicks','clicks','#4a86d4'],['i','Impressions','impressions','#7b5cd6'],['ctr','Average CTR','ctr','#11937a'],['pos','Average position','position','#d98a1a']];
 const GSD=[['query','Queries'],['page','Pages'],['country','Countries'],['device','Devices'],['searchAppearance','Search appearance'],['date','Dates']];
@@ -40,7 +40,7 @@ function gsChg(m,a,b,small){
 function renderGsc(){
   const p=P(),g=GS(),box=$('#v-gsc');if(!box)return;
   const conn=!!(mcp&&p?.oseo)&&!RO,dt=gsDates();
-  const head=`<div class="chh"><div><h2>Search Console</h2><p class="hint" style="margin:4px 0 0">How ${esc(p?.oseo?.domain||p?.name||'your website')} performs in Google Search: real clicks, impressions, click rate and position, straight from Google. Free, with no credits used.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gsCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gsRefresh">Refresh</button></div>`:''}</div>`;
+  const head=`<div class="chh"><div><h2>Search Console</h2><p class="hint" style="margin:4px 0 0">How ${esc(p?.oseo?.domain||p?.name||'your website')} performs in Google Search: real clicks, impressions, click rate and position, straight from Google. Free: doesn’t use any of your usage.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gsCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gsRefresh">Refresh</button></div>`:''}</div>`;
   if(!conn){box.innerHTML=`<section>${head}<div class="card"><p class="hint" style="margin:0">${RO?'Live Search Console data shows for your own accounts.':`Connect this website to OpenSEO, with Google Search Console connected there, to see this dashboard. <button type="button" class="linkb" data-act="oseo">Connect OpenSEO</button>`}</p></div></section>`;return}
   const fl=gsFilters();
   box.innerHTML=`<section>${head}
@@ -122,7 +122,7 @@ function gsDraw(){
     </tr>`}).join('')}</tbody></table></div>
   ${rows.length>g.n?`<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="sm" data-act="gsMore">Show ${num(Math.min(100,rows.length-g.n))} more</button><span class="hint">Showing ${num(g.n)} of ${num(rows.length)}</span></div>`:''}`
   :`<p class="hint">${g.q||g.v?'Nothing matches. Try another search or view.':'No data for this period and filter.'}</p>`}`;
-  chart($('#gsChart'),()=>gsPlot($('#gsChart')));
+  chart($('#gsChart'),()=>gsPlot($('#gsChart')));renderSyncBar();
 }
 const can_=n=>typeof can==='function'?can(n):true;
 function gsPlot(svg){

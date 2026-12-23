@@ -216,3 +216,20 @@ dialog h3{font-size:18px;font-weight:650;letter-spacing:-.02em}
 .brand{flex-wrap:nowrap;min-width:0}
 @media(max-width:900px){.hd{flex-wrap:nowrap}.brand{gap:8px}.psel select{height:34px;min-height:34px}}
 @media(max-width:420px){.brand img{height:24px}.psel select{max-width:46vw;font-size:13px}}
+/* ---------- sync bar ---------- */
+#syncBar:empty{display:none}
+.syncb{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px;margin:-8px 0 14px;font-size:13px;color:var(--sl)}
+.syncb .synct b{color:var(--ink);font-weight:600}
+.syncd{color:var(--sl);font-size:12.5px}
+.syncd::before{content:"·";margin-right:8px;color:light-dark(#c3c6d6,#3a3e66)}
+.sdot{width:8px;height:8px;border-radius:50%;background:#22a06b;box-shadow:0 0 0 3px light-dark(rgba(34,160,107,.15),rgba(34,160,107,.25));flex:none}
+.sdot.warn{background:#d99a1a;box-shadow:0 0 0 3px light-dark(rgba(217,154,26,.16),rgba(217,154,26,.25))}
+.sdot.old{background:#d64545;box-shadow:0 0 0 3px light-dark(rgba(214,69,69,.14),rgba(214,69,69,.25))}
+.sdot.off{background:light-dark(#c3c6d6,#4a4e78);box-shadow:none}
+.syncbtn{display:inline-flex;align-items:center;gap:6px}
+.syncbtn svg{flex:none}
+.spin{animation:sdSpin .9s linear infinite}
+@keyframes sdSpin{to{transform:rotate(360deg)}}
+.usebox{background:light-dark(#f4f5fd,#181b3c);border:1px solid light-dark(#e2e4f6,#2a2e62);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5}
+.usebox b{color:var(--ink)}
+@media(max-width:640px){.syncb{justify-content:flex-start;margin-top:-12px}.syncd{display:none}}

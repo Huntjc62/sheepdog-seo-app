@@ -284,8 +284,8 @@ async function auRefresh(silent){
 }
 function auRun(){
   const p=P();
-  openDlg('Run a new site audit',`<p style="margin:0">Crawls up to 50 pages of <b>${esc(p.domain)}</b>, checks each for SEO problems and runs Lighthouse speed tests on a sample. It takes a few minutes; this page picks up the results when it’s done.</p><p class="hint" style="margin:0">Uses about 40 OpenSEO credits.</p>`,()=>{(async()=>{
+  openDlg('Run a new site audit',`<p style="margin:0">Crawls up to 50 pages of <b>${esc(p.domain)}</b>, checks each for SEO problems and runs Lighthouse speed tests on a sample. It takes a few minutes; this page picks up the results when it’s done.</p><div class="usebox">${useLine('rt',40)}</div>`,()=>{(async()=>{
     try{const r=(await mcp.callTool('OpenSEO','run_site_audit',{projectId:p.oseo.id,url:'https://'+p.domain+'/',maxPages:50,runLighthouse:true},{cache:false})).payload;
-      if(r?.error)throw{message:r.error.message||String(r.error)};toast('Audit started. Results in a few minutes.');setTimeout(()=>auRefresh(true),60000)}catch(e){toast(errText(e))}
-  })()},'Run audit (uses credits)');
+      if(r?.error)throw{message:r.error.message||String(r.error)};rtSpend(40);toast('Audit started. Results in a few minutes.');setTimeout(()=>auRefresh(true),60000)}catch(e){toast(errText(e))}
+  })()},'Run audit');
 }

@@ -832,6 +832,23 @@ dialog h3{font-size:18px;font-weight:650;letter-spacing:-.02em}
 .brand{flex-wrap:nowrap;min-width:0}
 @media(max-width:900px){.hd{flex-wrap:nowrap}.brand{gap:8px}.psel select{height:34px;min-height:34px}}
 @media(max-width:420px){.brand img{height:24px}.psel select{max-width:46vw;font-size:13px}}
+/* ---------- sync bar ---------- */
+#syncBar:empty{display:none}
+.syncb{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px;margin:-8px 0 14px;font-size:13px;color:var(--sl)}
+.syncb .synct b{color:var(--ink);font-weight:600}
+.syncd{color:var(--sl);font-size:12.5px}
+.syncd::before{content:"·";margin-right:8px;color:light-dark(#c3c6d6,#3a3e66)}
+.sdot{width:8px;height:8px;border-radius:50%;background:#22a06b;box-shadow:0 0 0 3px light-dark(rgba(34,160,107,.15),rgba(34,160,107,.25));flex:none}
+.sdot.warn{background:#d99a1a;box-shadow:0 0 0 3px light-dark(rgba(217,154,26,.16),rgba(217,154,26,.25))}
+.sdot.old{background:#d64545;box-shadow:0 0 0 3px light-dark(rgba(214,69,69,.14),rgba(214,69,69,.25))}
+.sdot.off{background:light-dark(#c3c6d6,#4a4e78);box-shadow:none}
+.syncbtn{display:inline-flex;align-items:center;gap:6px}
+.syncbtn svg{flex:none}
+.spin{animation:sdSpin .9s linear infinite}
+@keyframes sdSpin{to{transform:rotate(360deg)}}
+.usebox{background:light-dark(#f4f5fd,#181b3c);border:1px solid light-dark(#e2e4f6,#2a2e62);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5}
+.usebox b{color:var(--ink)}
+@media(max-width:640px){.syncb{justify-content:flex-start;margin-top:-12px}.syncd{display:none}}
 /* standalone: users and sign-in pieces */
 .sme{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
 .sme .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pu,#2a2c7a);color:#fff;font-weight:700;flex:none}
@@ -874,6 +891,7 @@ tr[data-act=uEdit]{cursor:pointer}
 <main class="wrap">
   <div id="v-empty" class="view" hidden></div>
   <div id="bnr"></div>
+  <div id="syncBar" aria-live="polite"></div>
   <div id="v-overview" class="view"></div>
   <div id="v-opps" class="view" hidden></div>
   <div id="v-rankings" class="view" hidden></div>
@@ -1046,8 +1064,8 @@ function render(){
   renderBnr();
   if(!any)return renderEmpty();
   updNav();
-  if(TABF[ui.tab]&&!has(TABF[ui.tab]))return renderLocked(ui.tab);
-  ({overview:renderOverview,opps:renderOpps,rankings:renderRankings,gsc:renderGsc,ga:renderGa,branches:renderBranches,services:renderServices,tech:renderTech,data:renderData,reports:renderReports,plan:renderPlan,alerts:renderAlerts,comps:renderComps,serp:renderSerp,rt:renderRt,groups:renderGroups,research:renderResearch,content:renderContent,pages:renderPages,digest:renderDigest,users:renderUsers})[ui.tab]();
+  if(TABF[ui.tab]&&!has(TABF[ui.tab])){renderLocked(ui.tab);renderSyncBar();return}
+  ({overview:renderOverview,opps:renderOpps,rankings:renderRankings,gsc:renderGsc,ga:renderGa,branches:renderBranches,services:renderServices,tech:renderTech,data:renderData,reports:renderReports,plan:renderPlan,alerts:renderAlerts,comps:renderComps,serp:renderSerp,rt:renderRt,groups:renderGroups,research:renderResearch,content:renderContent,pages:renderPages,digest:renderDigest,users:renderUsers})[ui.tab]();renderSyncBar();
 }
 
 function renderEmpty(){
@@ -1346,7 +1364,7 @@ function projSettings(){
 
 /* ---------- OpenSEO / Search Console sync ---------- */
 let mcp=null,mcpReady=false,dbDone=false,syncing=false,gscMsg='';
-const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)===1?'1 day ago':Math.round(m/1440)+' days ago'};
 function errText(e){
   const c=e?.code;
   if(c==='server_not_connected'||c==='server_not_found')return'OpenSEO isn’t connected to your Claude account. Connect it in claude.ai settings, then try again.';
@@ -1380,7 +1398,7 @@ async function oseoDlg(){
   const pre=firstFree?.id||cur||ps[0].id,same=pre===cur&&!!cur;
   openDlg('Connect OpenSEO',`<label><span>OpenSEO project</span><select name="op">${ps.map(x=>`<option value="${esc(x.id)}"${x.id===pre?' selected':''}>${esc(x.domain||x.name)}${x.name&&x.name!==x.domain?' · '+esc(x.name):''}</option>`).join('')}</select></label>
   <label><span>Use it in</span><select name="tp"><option value="new"${same?'':' selected'}>A new account</option>${myProjects().map(x=>`<option value="${esc(x.id)}"${x.id===ui.pid&&same?' selected':''}>Existing account: ${esc(x.name)}</option>`).join('')}</select></label>
-  <p class="hint" style="margin:0">Every search your site appeared for in Google Search Console is added as a keyword (top 50 by impressions), with its daily average position for the last 3 months. Syncing uses no OpenSEO credits and repeats each time you open the page (at most every 6 hours). Sites without Search Console can import OpenSEO’s ranking data instead, which uses credits.</p>
+  <p class="hint" style="margin:0">Every search your site appeared for in Google Search Console is added as a keyword (top 50 by impressions), with its daily average position for the last 3 months. Syncing doesn’t use any of your usage and repeats each time you open the page (at most every 6 hours). Sites without Search Console can import OpenSEO’s ranking data instead, which uses some of your usage.</p>
   ${cur?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="unlink"> Disconnect OpenSEO from this project</label>':''}`,fd=>{
     if(fd.get('unlink')){const p=P();delete p.oseo;save(p.id);render();return}
     const x=ps.find(x=>x.id===fd.get('op'));if(!x)return false;
@@ -1393,7 +1411,7 @@ function rkImport(){
   const p=P();if(!p?.oseo||!mcp)return;
   openDlg('Import rankings from OpenSEO',`<p style="margin:0">Pulls the searches <b>${esc(p.oseo.domain)}</b> ranks for in Google’s top 100, with position, landing page and search volume, from OpenSEO’s ranking database. Biggest-traffic keywords come first.</p>
   <label><span>How many keywords</span><select name="lim"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
-  <p class="hint" style="margin:0">OpenSEO charges per keyword returned: a small site with a handful of rankings costs about 15 credits, but a site with hundreds of rankings costs roughly 1–2 credits per keyword (about 150 for 100). Each import is saved as today’s snapshot, so importing again in a few weeks adds new points to each trend.</p>`,fd=>{runRk(+fd.get('lim')||25);},'Import (uses credits)');
+  <div class="usebox">Each keyword brought in uses about 1.5 of your tracking &amp; data usage: about 40 for 25 keywords, 75 for 50 and 150 for 100. You have <b>${num(Math.max(0,rtLeft()))}</b> of ${num(rtBudget())} left this month.</div><p class="hint" style="margin:0">Each import is saved as today’s snapshot, so importing again in a few weeks adds new points to each trend.</p>`,fd=>{runRk(+fd.get('lim')||25);},'Import');
 }
 async function runRk(lim=25){
   const p=P();syncing=true;gscMsg='';updBar();
@@ -1411,7 +1429,7 @@ async function runRk(lim=25){
       if(pos>=1&&pos<=100){setPos(k,today(),pos);n++}
       save(k.id);
     });
-    if(typeof pl.totalCount==='number')p.rkTotal=pl.totalCount;p.rkAt=Date.now();save(p.id);syncing=false;render();
+    if(typeof pl.totalCount==='number')p.rkTotal=pl.totalCount;p.rkAt=Date.now();rtSpend(Math.round(lim*1.5));save(p.id);syncing=false;render();
     toast(`Imported ${n} ranking${n===1?'':'s'}${added?`, ${added} new keyword${added===1?'':'s'}`:''}`);
   }catch(e){syncing=false;gscMsg=errText(e);updBar()}
 }
@@ -1451,7 +1469,7 @@ function renderLive(){
   const b=$('#liveBox');if(!b)return;const p=P(),L=p.live,g=G();
   const head=`<h3 style="margin-bottom:8px">Live Google profile</h3>`;
   if(!mcp||!p.oseo){b.innerHTML=head+`<p class="hint" style="margin:0">Connect OpenSEO to compare this with the business’s real Google listing: rating, reviews, photos, hours and nearby competitors.</p>${mcp?'<button class="sm" data-act="oseo" style="margin-top:8px">Connect OpenSEO</button>':''}`;return}
-  const form=`<form id="liveForm" class="row" style="margin-top:8px"><label style="flex:1;min-width:160px"><span>Business name on Google</span><input name="bn" id="liveName" value="${esc(L?.title||g.name||'')}" required></label><button class="sm">${L?'Refresh':'Look up'}</button></form><p class="hint" style="margin:4px 0 0">Uses a few OpenSEO credits per lookup.</p>`;
+  const form=`<form id="liveForm" class="row" style="margin-top:8px"><label style="flex:1;min-width:160px"><span>Business name on Google</span><input name="bn" id="liveName" value="${esc(L?.title||g.name||'')}" required></label><button class="sm">${L?'Refresh':'Look up'}</button></form><p class="hint" style="margin:4px 0 0">Included in your plan: this doesn’t use any of your usage.</p>`;
   if(!L){b.innerHTML=head+form;return}
   const dist=L.dist||{},tot=Math.max(1,...Object.values(dist).map(Number));
   b.innerHTML=head+`<div class="nm" style="font-weight:800">${esc(L.title)}</div>
@@ -1549,7 +1567,7 @@ async function loadGa(){
 }
 function renderBl(){
   const box=$('#blD');if(!box)return;const p=P(),B=p.bl,conn=!!(mcp&&p.oseo)&&!RO;
-  const btn=conn?`<button class="sm" data-act="blRun">${B?'Refresh':'Check backlinks'} (about 50 credits)</button>`:'';
+  const btn=conn?`<button class="sm" data-act="blRun">${B?'Refresh':'Check backlinks'}</button>`:'';
   if(!B){box.innerHTML=`<div class="chh"><h3>Backlinks</h3>${btn}</div><p class="hint" style="margin:0">${conn?'See how many sites link to you, how that’s trending, and which sites they are.':'Connect OpenSEO to check backlinks.'}</p>`;return}
   const s=B.sum||{},nl=B.nl||{};
   box.innerHTML=`<div class="chh"><h3>${num(s.referringDomains)} websites link to ${esc(B.target||'')}</h3>${btn}</div>
@@ -1562,15 +1580,15 @@ function renderBl(){
 }
 function blRun(){
   const p=P();
-  openDlg('Check backlinks',`<p style="margin:0">Fetches the backlink summary for <b>${esc(p.oseo.domain)}</b>: totals, a 12-month trend and the top linking websites.</p><p class="hint" style="margin:0">Uses about 50 OpenSEO credits.</p>`,()=>{(async()=>{
+  openDlg('Check backlinks',`<p style="margin:0">Fetches the backlink summary for <b>${esc(p.oseo.domain)}</b>: totals, a 12-month trend and the top linking websites.</p><div class="usebox">${useLine('rt',50)}</div>`,()=>{(async()=>{
     toast('Checking backlinks…');
     try{
       const pl=(await mcp.callTool('OpenSEO','get_backlinks_overview',{projectId:p.oseo.id,target:p.oseo.domain},{cache:false})).payload;
       const o=pl?.overview?.overview;if(!o)throw{message:pl?.error?.message||pl?.message||'OpenSEO returned no backlink data.'};
       p.bl={at:Date.now(),target:p.oseo.domain,sum:o.summary||{},trends:(o.trends||[]).map(t=>({date:t.date,referringDomains:t.referringDomains,backlinks:t.backlinks})),nl:(o.newLostTrends||[]).at(-1)||{},rows:(pl.referringDomains?.rows||[]).slice(0,30).map(r=>({domain:r.domain,backlinks:r.backlinks,rank:r.rank,spamScore:r.spamScore,firstSeen:r.firstSeen}))};
-      save(p.id);if(ui.tab==='data')renderBl();toast('Backlinks updated');
+      save(p.id);if(ui.tab==='data')renderBl();rtSpend(50);toast('Backlinks updated');
     }catch(e){toast(errText(e))}
-  })()},'Check (uses credits)');
+  })()},'Check backlinks');
 }
 
 /* compacts OpenSEO audit + site map payloads into one snapshot doc */
@@ -1593,7 +1611,7 @@ function compactAudit(st,iss,pg,lh,siteMap){
 
 /* standalone (Supabase) version: who is signed in and what they may do. Inert on the Claude page. */
 const ROLES={admin:['Admin','Everything, including users, plans and every website'],manager:['Manager','Runs the websites they’re given: settings, keywords and paid checks'],editor:['Editor','Works on keywords, groups and notes; no paid checks unless allowed'],viewer:['Viewer','Read-only dashboards and reports, for example a client']};
-const PERM_N={spend_credits:['Use OpenSEO credits','Rank checks, research, briefs, SERP and competitor checks'],edit_settings:['Change account settings','Name, domain, services, locations, branding and the OpenSEO link'],edit_keywords:['Edit keywords and notes','Keywords, groups, timeline notes and tasks'],download_reports:['Download reports','PDFs and CSV files'],add_websites:['Add websites','Create new websites of their own'],see_plan:['See plan and usage','The Plans page and usage meters']};
+const PERM_N={spend_credits:['Use plan usage','Rank checks, research, briefs, SERP and competitor checks'],edit_settings:['Change account settings','Name, domain, services, locations, branding and the OpenSEO link'],edit_keywords:['Edit keywords and notes','Keywords, groups, timeline notes and tasks'],download_reports:['Download reports','PDFs and CSV files'],add_websites:['Add websites','Create new websites of their own'],see_plan:['See plan and usage','The Plans page and usage meters']};
 const sdOn=()=>!!window.SD?.profile;
 const can=n=>!sdOn()||SD.perm(n);
 const isAdm=()=>sdOn()&&SD.isAdmin;
@@ -1618,7 +1636,7 @@ const FEAT={
   rpt_branch:['Location reports','A one-location PDF to send to a branch manager or franchisee.'],
   whitelabel:['Reports in your own brand','Your logo, colours and footer throughout, with a small Sheepdog SEO mark in the corner.'],
 };
-const BASEF=[['Overview dashboard','Visibility headline, key figures and data freshness.'],['Keyword tracking','Positions over time, filters, charts, CSV import and export.'],['Search Console sync','Free daily positions, clicks and impressions through OpenSEO.'],['Keyword rankings report','A branded PDF of every tracked keyword.'],['Daily rank tracking','Exact Google positions on desktop and mobile, checked on a schedule (uses OpenSEO credits).'],['Pages & cannibalisation','Every ranking page with its keywords, and where your own pages compete for the same search.'],['Timeline notes & CSV downloads','Mark site changes on every chart and download any table.'],['Ranking alerts','Drops, wins and lost keywords flagged after every check.'],['Weekly digest','A one-page summary of the week, ready to email.']];
+const BASEF=[['Overview dashboard','Visibility headline, key figures and data freshness.'],['Keyword tracking','Positions over time, filters, charts, CSV import and export.'],['Search Console sync','Free daily positions, clicks and impressions through OpenSEO.'],['Keyword rankings report','A branded PDF of every tracked keyword.'],['Daily rank tracking','Exact Google positions on desktop and mobile, checked on a schedule (uses your monthly usage).'],['Pages & cannibalisation','Every ranking page with its keywords, and where your own pages compete for the same search.'],['Timeline notes & CSV downloads','Mark site changes on every chart and download any table.'],['Ranking alerts','Drops, wins and lost keywords flagged after every check.'],['Weekly digest','A one-page summary of the week, ready to email.']];
 const EXTRA='£45';
 const TIERS={
   starter:{n:'Starter',p:79,comps:0,tag:'For a local business starting out on Google',sites:1,kw:100,rtc:15000,f:[]},
@@ -2152,10 +2170,10 @@ async function auRefresh(silent){
 }
 function auRun(){
   const p=P();
-  openDlg('Run a new site audit',`<p style="margin:0">Crawls up to 50 pages of <b>${esc(p.domain)}</b>, checks each for SEO problems and runs Lighthouse speed tests on a sample. It takes a few minutes; this page picks up the results when it’s done.</p><p class="hint" style="margin:0">Uses about 40 OpenSEO credits.</p>`,()=>{(async()=>{
+  openDlg('Run a new site audit',`<p style="margin:0">Crawls up to 50 pages of <b>${esc(p.domain)}</b>, checks each for SEO problems and runs Lighthouse speed tests on a sample. It takes a few minutes; this page picks up the results when it’s done.</p><div class="usebox">${useLine('rt',40)}</div>`,()=>{(async()=>{
     try{const r=(await mcp.callTool('OpenSEO','run_site_audit',{projectId:p.oseo.id,url:'https://'+p.domain+'/',maxPages:50,runLighthouse:true},{cache:false})).payload;
-      if(r?.error)throw{message:r.error.message||String(r.error)};toast('Audit started. Results in a few minutes.');setTimeout(()=>auRefresh(true),60000)}catch(e){toast(errText(e))}
-  })()},'Run audit (uses credits)');
+      if(r?.error)throw{message:r.error.message||String(r.error)};rtSpend(40);toast('Audit started. Results in a few minutes.');setTimeout(()=>auRefresh(true),60000)}catch(e){toast(errText(e))}
+  })()},'Run audit');
 }
 
 /* ---------- branded PDF reports ---------- */
@@ -2490,7 +2508,7 @@ function cmpRun(){
   const opts=[...[10,25,50].filter(x=>x<n),Math.min(n,100)];
   openDlg('Check your competitors',`<p style="margin:0">Looks at Google’s results for your highest-volume keywords and finds the websites that show up most, with their position on each keyword.</p>
   <label><span>How many keywords to check</span><select name="n">${[...new Set(opts)].map(x=>`<option value="${x}"${x===Math.min(25,n)?' selected':''}>${x===n?`All ${x}`:`Top ${x}`} by search volume</option>`).join('')}</select></label>
-  <p class="hint" style="margin:0">Uses OpenSEO credits: a one-keyword check used 12 credits, and checking more keywords costs more. Check your balance in OpenSEO first.</p>`,fd=>{runCmp(+fd.get('n'))},'Run check');
+  <div class="usebox">${useLine('cmp',1)}</div>`,fd=>{runCmp(+fd.get('n'))},'Run check');
 }
 async function runCmp(n){
   const p=P();if(!(n>0))return;const kws=[...KW()].sort((a,b)=>(b.vol||0)-(a.vol||0)).slice(0,n).map(k=>k.kw.slice(0,120));
@@ -2572,7 +2590,7 @@ function serpRun(kw,view){
   const prev=docs[serpId(p,kw)];const free=prev&&prev.depth>=dep&&Date.now()-(prev.at||0)<12*36e5;
   if(!free&&capBlock('serp'))return;
   openDlg('Analyse Google results',`<p style="margin:0">Reads Google’s top ${view} results for <b>“${esc(kw)}”</b> and shows where your pages appear.</p>
-  <p class="hint" style="margin:0">Uses ${SCOST[dep]} OpenSEO credits${view===25?' (Google is read in pages of 10, so this reads the top 30)':''}. Running the same keyword again within 12 hours is free.</p>`,()=>{runSerp(kw,view)},'Analyse');
+  <div class="usebox">${free?'You read this search in the last 12 hours, so this is free. '+FREE_LINE:useLine('serp',1)}</div>${view===25?'<p class="hint" style="margin:0">Google is read in pages of 10, so this reads the top 30.</p>':''}`,()=>{runSerp(kw,view)},'Analyse');
 }
 async function runSerp(kw,view){
   const p=P(),dep=SFETCH[view]||10;ui.skp=ui.pid;ui.sk=kw;ui.sd=view;ui.sBusy=true;renderSerp();
@@ -2599,7 +2617,7 @@ function renderSerp(){
    ${RO?'':`<button class="pri" ${ui.sBusy?'disabled':''}>${ui.sBusy?'Reading Google…':'Analyse'}</button>`}</form>
    ${saved.length?`<div class="chips" style="margin:10px 0 0" aria-label="Saved analyses">${saved.slice(0,12).map(d=>`<button class="chip" data-act="serpOpen" data-kw="${esc(d.kw)}" aria-pressed="${d.kw===kw}">${esc(d.kw)}</button>`).join('')}</div>`:''}`;
   const head=`<div class="chh"><div><h2>SERP analyser</h2><p class="hint" style="margin:4px 0 0">See every place your website shows up in Google’s results for a search, and who else is there.</p>${capHint('serp')}</div></div>`;
-  if(!q){$('#v-serp').innerHTML=`<section>${head}<div class="card">${ctl}</div><div class="card"><p style="margin:0"><b>${kw?`No analysis for “${esc(kw)}” yet.`:'Pick a keyword to analyse.'}</b></p><p class="hint" style="margin:6px 0 0">Starts with Google’s top 10, then choose 25, 50 or 100 to look deeper. Uses OpenSEO credits: about 3 for the top 10, up to about 14 for the top 100.</p></div></section>`;return}
+  if(!q){$('#v-serp').innerHTML=`<section>${head}<div class="card">${ctl}</div><div class="card"><p style="margin:0"><b>${kw?`No analysis for “${esc(kw)}” yet.`:'Pick a keyword to analyse.'}</b></p><p class="hint" style="margin:6px 0 0">Starts with Google’s top 10, then choose 25, 50 or 100 to look deeper. Each search you analyse uses one of your monthly SERP checks.</p></div></section>`;return}
   const n=Math.min(view,q.depth),rows=serpRows(q,n),mine=rows.filter(r=>r.own);
   const pages=new Set(mine.map(r=>r.pg||'t:'+normT(r.ti))).size,best=mine.length?Math.min(...mine.map(r=>r.pos)):null;
   const doms=new Map();rows.forEach(r=>{const k=r.dm||'(site not shown)';doms.set(k,(doms.get(k)||0)+1)});
@@ -2821,7 +2839,7 @@ function rtNew(){
   <label><span>How often</span><select name="sched"><option value="daily">Every day</option><option value="weekly" selected>Every week</option><option value="monthly">Every month</option><option value="manual">Only when I ask</option></select></label></div>
   ${city?`<label><span>Where (leave blank for the whole country)</span><input name="loc" id="rtLocQ" list="rtLocs" maxlength="100" placeholder="Type a town or city, e.g. Coventry" autocomplete="off"><datalist id="rtLocs"></datalist></label>`:`<p class="hint" style="margin:0">Tracking by town or city is part of Growth and above.</p>`}
   <label><span>Keywords</span><select name="n">${[...new Set([10,25,50,100].filter(x=>x<n).concat(Math.min(n,500)))].map(x=>`<option value="${x}"${x===Math.min(25,n)?' selected':''}>${x>=n?`All ${x}`:`Top ${x} by search volume`}</option>`).join('')}</select></label>
-  <p class="hint" style="margin:0">Next you’ll see what each check costs in OpenSEO credits before anything is charged.</p>`,fd=>{rtCreate({dev:fd.get('dev'),sched:fd.get('sched'),loc:String(fd.get('loc')||'').trim(),n:+fd.get('n')});},'See the cost');
+  <p class="hint" style="margin:0">Next you’ll see how much of your usage each check uses before anything runs.</p>`,fd=>{rtCreate({dev:fd.get('dev'),sched:fd.get('sched'),loc:String(fd.get('loc')||'').trim(),n:+fd.get('n')});},'See the cost');
   const q=$('#rtLocQ');if(q){let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(async()=>{if(q.value.trim().length<3)return;const L=await rtLoc(q.value.trim());const dl_=$('#rtLocs');if(dl_)dl_.innerHTML=L.map(x=>`<option value="${esc(x)}">`).join('')},350)})}
 }
 async function rtCreate(o){
@@ -2846,8 +2864,8 @@ async function rtConfirm(t,kws,sched){
     const monthly=Math.round(sch*mult),left=rtLeft(t.id);
     if(mult&&monthly>left){const fit=Math.floor(left/((sch/kws.length)*mult));rtOverDlg(monthly,left,Math.min(fit,kws.length-1),n=>rtConfirm(t,kws.slice(0,n),sched),`Tracking ${kws.length} keywords ${sched}`);return}
     openDlg('Confirm rank tracking',`<p style="margin:0"><b>${kws.length} keywords</b> · ${esc(rtLabel({...t,sched}))}</p>
-    <div class="kpis k4" style="margin:0"><div class="kpi"><span>Each check</span><b>${num(sch)}</b><small>credits</small></div>${mult?`<div class="kpi"><span>About a month</span><b>${num(monthly)}</b><small>credits</small></div>`:''}<div class="kpi"><span>Your allowance left</span><b>${num(Math.max(0,left-monthly))}</b><small>of ${num(rtBudget())} a month${mult?' after this':''}</small></div></div>
-    <p class="hint" style="margin:0">Adding keywords also looks up their search volume and difficulty, which uses a few credits once. ${sched==='manual'?'Nothing else is used until you press “Check now”; each check comes out of your allowance.':'Scheduled checks are skipped if your OpenSEO credits run out.'}</p>`,()=>{rtAdd(t,kws,sched,sch)},sched==='manual'?'Add keywords':'Start tracking');
+    <div class="kpis k4" style="margin:0"><div class="kpi"><span>Each check</span><b>${num(sch)}</b><small>usage</small></div>${mult?`<div class="kpi"><span>About a month</span><b>${num(monthly)}</b><small>usage</small></div>`:''}<div class="kpi"><span>Your allowance left</span><b>${num(Math.max(0,left-monthly))}</b><small>of ${num(rtBudget())} a month${mult?' after this':''}</small></div></div>
+    <p class="hint" style="margin:0">Adding keywords also looks up their search volume and difficulty, which doesn’t use any of your usage. ${sched==='manual'?'Nothing else is used until you press “Check now”; each check comes out of your monthly usage.':'Scheduled checks are skipped if your monthly usage runs out.'}</p>`,()=>{rtAdd(t,kws,sched,sch)},sched==='manual'?'Add keywords':'Start tracking');
   }catch(e){toast(errText(e))}
 }
 async function rtAdd(t,kws,sched,per){
@@ -2860,8 +2878,8 @@ async function rtAdd(t,kws,sched,per){
 }
 async function rtRun(tg){
   const t=RT().trackers.find(x=>x.id===tg.dataset.id);if(!t||!needOseo('Rank tracking'))return;
-  try{const est=await oc('estimate_rank_tracker_cost',{trackerId:t.id});const c=Math.ceil(+est.costCredits||0);t.est??=c;const left=rtLeft();if(c>left){openDlg('Over your rank tracking allowance',`<p style="margin:0">This check uses about <b>${num(c)}</b> credits, but you have <b>${num(Math.max(0,left))}</b> left this month. Your allowance resets on the 1st.</p>`,null);return}
-    openDlg('Check rankings now',`<p style="margin:0">Checks ${num(est.keywordCount)} keywords on ${est.devicesCount===2?'desktop and mobile':'one device'} (${num(est.totalChecks)} searches).</p><p class="hint" style="margin:0">Uses about <b>${num(c)}</b> OpenSEO credits. Results take a few minutes; press “Refresh results” after that.</p>`,async()=>{try{await oc('run_rank_tracker',{trackerId:t.id,maxCostCredits:Math.max(1,c)});rtSpend(c);t.running=Date.now();save(P().id);render();toast('Check started')}catch(e){toast(errText(e))}},'Check now');
+  try{const est=await oc('estimate_rank_tracker_cost',{trackerId:t.id});const c=Math.ceil(+est.costCredits||0);t.est??=c;const left=rtLeft();if(c>left){openDlg('Over your rank tracking allowance',`<p style="margin:0">This check uses about <b>${num(c)}</b> of your usage, but you have <b>${num(Math.max(0,left))}</b> left this month. Your allowance resets on the 1st.</p>`,null);return}
+    openDlg('Check rankings now',`<p style="margin:0">Checks ${num(est.keywordCount)} keywords on ${est.devicesCount===2?'desktop and mobile':'one device'} (${num(est.totalChecks)} searches).</p><div class="usebox">${useLine('rt',c)}</div><p class="hint" style="margin:0">Results take a few minutes; press “Refresh results” after that.</p>`,async()=>{try{await oc('run_rank_tracker',{trackerId:t.id,maxCostCredits:Math.max(1,c)});rtSpend(c);t.running=Date.now();save(P().id);render();toast('Check started')}catch(e){toast(errText(e))}},'Check now');
   }catch(e){toast(errText(e))}
 }
 async function rtSched(tg){
@@ -2869,7 +2887,7 @@ async function rtSched(tg){
   openDlg('How often to check',`<label><span>Schedule</span><select name="s">${['daily','weekly','monthly','manual'].map(s=>`<option value="${s}"${t.sched===s?' selected':''}>${{daily:'Every day',weekly:'Every week',monthly:'Every month',manual:'Only when I ask'}[s]}</option>`).join('')}</select></label>`,async fd=>{
     const s=fd.get('s');try{if(s==='manual'){await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:'manual'});t.sched=s;save(P().id);render();toast('Scheduled checks stopped');return}
       const q=await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:s});const per=+pick(q,'estimate.costCredits','scheduledEstimate.costCredits','costCredits','perCheckCredits')||0;const monthly=Math.round(per*RT_RUNS[s]),left=rtLeft(t.id);if(monthly>left){rtOverDlg(monthly,left,0,null,`Checking this tracker ${s}`);return}
-      openDlg('Confirm schedule',`<p style="margin:0">Each ${s} check uses about <b>${num(per)}</b> OpenSEO credits${pick(q,'estimate.monthlyCredits','monthlyCredits')?`, about ${num(pick(q,'estimate.monthlyCredits','monthlyCredits'))} a month`:''}.</p>`,async()=>{try{await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:s,maxEstimatedScheduledCheckCredits:Math.max(1,Math.ceil(per))});t.sched=s;t.est=Math.round(per);save(P().id);render();toast('Schedule updated')}catch(e){toast(errText(e))}},'Confirm');
+      openDlg('Confirm schedule',`<p style="margin:0">Each ${s} check uses about <b>${num(per)}</b> of your tracking &amp; data usage${pick(q,'estimate.monthlyCredits','monthlyCredits')?`, about ${num(pick(q,'estimate.monthlyCredits','monthlyCredits'))} a month`:''}. Your plan includes ${num(rtBudget())} a month and you have ${num(Math.max(0,rtLeft()))} left.</p>`,async()=>{try{await oc('set_rank_tracker_schedule',{trackerId:t.id,scheduleInterval:s,maxEstimatedScheduledCheckCredits:Math.max(1,Math.ceil(per))});t.sched=s;t.est=Math.round(per);save(P().id);render();toast('Schedule updated')}catch(e){toast(errText(e))}},'Confirm');
     }catch(e){toast(errText(e))}},'Next');
 }
 function rtMain(tg){if(viewOnly())return;const p=P();p.rt.main=tg.dataset.key;save(p.id);render();toast('Charts and alerts now use this tracker')}
@@ -2882,9 +2900,9 @@ function renderRt(){
   $('#v-rt').innerHTML=`<section><div class="chh"><div><h2>Rank tracker</h2><p class="hint" style="margin:4px 0 0">Exact Google positions checked on a schedule, on desktop and mobile${has('rt_city')?', nationally or by town or city':''}.</p></div>
    <div class="row">${T.length?`<button class="sm" data-act="rtRefresh">Refresh results</button><button class="sm" data-act="csvRt">Download CSV</button>`:''}${RO?'':'<button class="sm pri" data-act="rtNew">New tracker</button>'}</div></div>
   ${isDemo()?'':rtMeterCard()}
-  ${T.length?`<div class="rtl">${T.map(t=>`<div class="card rtc"><div><b>${esc(rtLabel(t))}</b><div class="sub">${t.kn?num(t.kn)+' keywords · ':''}${t.est&&RT_RUNS[t.sched]?num(Math.round(t.est*RT_RUNS[t.sched]))+' credits a month · ':''}${t.last?'Last checked '+fmtDay(ymd(new Date(t.last))):'Not checked yet'}${t.next?' · next '+fmtDay(ymd(new Date(t.next))):''}${t.running&&!t.last?' · check running':''}</div></div>
+  ${T.length?`<div class="rtl">${T.map(t=>`<div class="card rtc"><div><b>${esc(rtLabel(t))}</b><div class="sub">${t.kn?num(t.kn)+' keywords · ':''}${t.est&&RT_RUNS[t.sched]?num(Math.round(t.est*RT_RUNS[t.sched]))+' usage a month · ':''}${t.last?'Last checked '+fmtDay(ymd(new Date(t.last))):'Not checked yet'}${t.next?' · next '+fmtDay(ymd(new Date(t.next))):''}${t.running&&!t.last?' · check running':''}</div></div>
     <div class="row">${rtDevs(t).map(dev=>{const key=t.id+':'+dev;return RT().main===key?`<span class="newt">Used in charts (${dev})</span>`:RO?'':`<button class="sm ghost" data-act="rtMain" data-key="${key}">Use ${dev} in charts</button>`}).join('')}${RO?'':`<button class="sm ghost" data-act="rtSched" data-id="${t.id}">Schedule</button><button class="sm" data-act="rtRun" data-id="${t.id}">Check now</button>`}</div></div>`).join('')}</div>`
-   :`<div class="card"><p style="margin:0"><b>No rank tracker yet.</b></p><p class="hint" style="margin:6px 0 0">Search Console gives Google’s <i>average</i> position. A rank tracker checks the real results page for each keyword, so you see the exact position, the page that ranks, and the difference between desktop and mobile${has('rt_city')?' or between towns':''}. Each check uses OpenSEO credits; you’ll see the cost before you start.</p></div>`}
+   :`<div class="card"><p style="margin:0"><b>No rank tracker yet.</b></p><p class="hint" style="margin:6px 0 0">Search Console gives Google’s <i>average</i> position. A rank tracker checks the real results page for each keyword, so you see the exact position, the page that ranks, and the difference between desktop and mobile${has('rt_city')?' or between towns':''}. Each check uses some of your monthly usage; you’ll see how much before you start.</p></div>`}
   ${cols.length?`<div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>Keyword</th><th class="r">Searches</th>${cols.map(c=>`<th class="r">${esc(c.t.loc?c.t.loc.split(',')[0]+' ':'')}${c.dev==='desktop'?'Desktop':'Mobile'}</th>`).join('')}</tr></thead><tbody>
    ${ks.map(k=>`<tr data-k="${esc(k.id)}" tabindex="0"><td>${esc(k.kw)}</td><td class="r">${num(k.vol)}</td>${cols.map(c=>cell(k,c)).join('')}</tr>`).join('')||`<tr><td colspan="${2+cols.length}" class="hint">No results yet. After a check finishes, press “Refresh results”.</td></tr>`}
    </tbody></table></div></div>${sinceSync!=null?`<p class="note">Results last fetched ${sinceSync<1?'just now':sinceSync<60?sinceSync+' min ago':Math.round(sinceSync/60)+' h ago'}. Fetching results is free.</p>`:''}`:''}</section>`;
@@ -2898,7 +2916,7 @@ async function resSug(){const p=P();if(!mcp||!p.oseo||p.rsug?.at>Date.now()-864e
 function resRun(seeds){
   if(!needOseo('Keyword research'))return;seeds=seeds.map(s=>s.trim()).filter(Boolean).slice(0,3);if(!seeds.length){toast('Enter a topic to research');return}
   if(capBlock('res',seeds.length))return;
-  openDlg('Research keywords',`<p style="margin:0">Finds up to 150 related searches for ${seeds.map(s=>`<b>“${esc(s)}”</b>`).join(', ')}, each with monthly searches, difficulty, intent and cost per click.</p><p class="hint" style="margin:0">Uses about ${num(54*seeds.length)} OpenSEO credits (about 54 per topic). Results are saved, so you can come back to them for free.</p>`,async()=>{
+  openDlg('Research keywords',`<p style="margin:0">Finds up to 150 related searches for ${seeds.map(s=>`<b>“${esc(s)}”</b>`).join(', ')}, each with monthly searches, difficulty, intent and cost per click.</p><div class="usebox">${useLine('res',seeds.length)}</div><p class="hint" style="margin:0">Results are saved, so you can come back to them for free.</p>`,async()=>{
     const p=P();ui.resBusy=1;renderResearch();
     try{const pl=await oc('research_keywords',{seeds:seeds.map(s=>({seed:s}))});
       const rows=findRows(pl,o=>'keyword' in o||'keyword_data' in o);
@@ -2914,7 +2932,7 @@ function resRun(seeds){
 }
 function resMetrics(){
   if(!needOseo('Keyword metrics'))return;const ks=KW().slice(0,700);if(!ks.length){toast('No keywords to update');return}
-  openDlg('Update keyword metrics',`<p style="margin:0">Looks up monthly searches, difficulty, intent and cost per click for your ${num(ks.length)} tracked keywords.</p><p class="hint" style="margin:0">Uses OpenSEO credits (one batch for up to 700 keywords).</p>`,async()=>{
+  openDlg('Update keyword metrics',`<p style="margin:0">Looks up monthly searches, difficulty, intent and cost per click for your ${num(ks.length)} tracked keywords.</p><p class="hint" style="margin:0">Included in your plan: this doesn’t use any of your usage.</p>`,async()=>{
     try{const pl=await oc('get_keyword_metrics',{keywords:ks.map(k=>k.kw.slice(0,80)),includeMonthlyTrends:false});const rows=findRows(pl,o=>'keyword' in o);const by=new Map(ks.map(k=>[k.kw.toLowerCase().slice(0,80),k]));let n=0;
       rows.forEach(r=>{const k=by.get(String(pick(r,'keyword')||'').toLowerCase());if(!k)return;const v=pick(r,'searchVolume','search_volume','volume');if(v!=null)k.vol=+v;const kd=pick(r,'keywordDifficulty','keyword_difficulty','difficulty','kd');if(kd!=null)k.kd=Math.round(+kd);const c=pick(r,'cpc');if(c!=null)k.cpc=Math.round(+c*100)/100;const it=pick(r,'intent','searchIntent','search_intent','mainIntent');if(it)k.it=String(it).toLowerCase();save(k.id);n++});
       render();toast(`Updated ${n} keyword${n===1?'':'s'}`)}catch(e){toast(errText(e))}},'Update');
@@ -2964,7 +2982,7 @@ function cbStart(kw,url){
   <label><span>Search to target</span><input name="kw" required maxlength="120" list="serpKws" value="${esc(kw)}" placeholder="emergency dentist bristol"></label>
   <label><span>Your page (full address)</span><input name="u" type="url" required maxlength="300" value="${esc(def)}"></label>
   <label><span>Compare with</span><select name="n"><option value="3">The top 3 pages</option><option value="5" selected>The top 5 pages</option></select></label>
-  <p class="hint" style="margin:0">Uses about 2 OpenSEO credits per page read, plus about 3 for Google’s results if you haven’t analysed this search in the last week: about 15 credits for your page and 5 others.</p>`,fd=>{cbRun(String(fd.get('kw')).trim(),String(fd.get('u')).trim(),+fd.get('n'))},'Grade my page');
+  <div class="usebox">${useLine('cb',1)}</div>`,fd=>{cbRun(String(fd.get('kw')).trim(),String(fd.get('u')).trim(),+fd.get('n'))},'Grade my page');
 }
 async function cbRun(kw,url,n){
   const p=P();if(!/^https?:\/\//.test(url)){toast('Enter the full page address, starting https://');return}
@@ -3085,7 +3103,7 @@ function capBlock(k,n=1){
 }
 function capHint(k){if(isDemo()||!CAPS[myPlan()])return'';const u=usedOf(k),c=capOf(k);return`<span class="caph${u>=c?' full':''}">${num(u)} of ${num(c)} ${CAP_N[k][1]} used this month</span>`}
 function usageCard(){
-  const rows=[['Rank tracking',rtUsage().used,rtBudget(),'credits']];
+  const rows=[['Tracking & data',rtUsage().used,rtBudget(),'']];
   if(CAPS[myPlan()])Object.keys(CAP_N).forEach(k=>rows.push([CAP_N[k][0],usedOf(k),capOf(k),'']));
   return`<div class="card usec"><div class="chh"><h3 style="margin:0">Usage this month</h3><span class="hint">Resets on the 1st · shared across your websites</span></div>
   <div class="useg">${rows.map(([l,u,c,unit])=>{const pc=c?Math.min(100,Math.round(u/c*100)):0;return`<div><div class="su"><span>${esc(l)}</span><span${u>c?' class="lose"':''}>${num(u)} of ${num(c)}${unit?' '+unit:''}</span></div><span class="mt${u>c?' over':pc>85?' warn':''}"><i style="width:${pc}%"></i></span></div>`}).join('')}</div>
@@ -3094,15 +3112,15 @@ function usageCard(){
 function rtLearn(per,kn,devs){if(!per||!kn)return;const r=per/(kn*devs);if(r<1||r>60)return;const U=docs.s_usage??={id:'s_usage'};U.rate=Math.round(r*100)/100;save('s_usage')}
 function rtMeterSide(){
   const b=rtBudget(),u=rtUsage().used,pc=b?Math.min(100,Math.round(u/b*100)):0;
-  return`<div class="su"><span>Rank tracking</span><span${u>b?' class="lose"':''}>${pc}%</span></div><span class="mt${u>b?' over':u>b*.85?' warn':''}" title="${num(u)} of ${num(b)} credits a month"><i style="width:${pc}%"></i></span>`;
+  return`<div class="su"><span>Tracking &amp; data</span><span${u>b?' class="lose"':''}>${pc}%</span></div><span class="mt${u>b?' over':u>b*.85?' warn':''}" title="${num(u)} of ${num(b)} used this month"><i style="width:${pc}%"></i></span>`;
 }
 function rtOverDlg(need,left,fitN,onFit,what){
-  openDlg('Over your rank tracking allowance',`<p style="margin:0">${esc(what)} would use about <b>${num(need)}</b> credits a month, but your ${esc(TIERS[myPlan()].n)} plan has <b>${num(Math.max(0,left))}</b> left this month.</p>
-  <p class="hint" style="margin:0">Try fewer keywords, a weekly or monthly schedule, or one device instead of two. ${myPlan()!=='agency'?`Each extra website adds ${num(RT_EXTRA)} credits a month${myPlan()!=='enterprise'?', and a bigger plan adds more':''}.`:''}</p>`,fitN>0&&onFit?()=>onFit(fitN):null,fitN>0&&onFit?`Track ${num(fitN)} keywords instead`:undefined);
+  openDlg('Over your rank tracking allowance',`<p style="margin:0">${esc(what)} would use about <b>${num(need)}</b> of your usage a month, but your ${esc(TIERS[myPlan()].n)} plan has <b>${num(Math.max(0,left))}</b> left this month.</p>
+  <p class="hint" style="margin:0">Try fewer keywords, a weekly or monthly schedule, or one device instead of two. ${myPlan()!=='agency'?`Each extra website adds ${num(RT_EXTRA)} usage a month${myPlan()!=='enterprise'?', and a bigger plan adds more':''}.`:''}</p>`,fitN>0&&onFit?()=>onFit(fitN):null,fitN>0&&onFit?`Track ${num(fitN)} keywords instead`:undefined);
 }
 function rtMeterCard(){
   const b=rtBudget(),U=rtUsage(),left=b-U.used,pc=b?Math.min(100,Math.round(U.used/b*100)):0;
-  return`<div class="card rtm"><div class="chh"><div><h3 style="margin:0">Rank tracking allowance</h3><p class="hint" style="margin:2px 0 0">${esc(TIERS[myPlan()].n)} plan: ${num(b)} credits a month, shared across your websites${extras()&&myPlan()!=='agency'?` (includes ${num(extras()*RT_EXTRA)} for ${extras()} extra website${extras()===1?'':'s'})`:''}. Resets on the 1st.</p></div><b class="${left<0?'lose':''}" style="font-size:22px">${pc}%</b></div>
+  return`<div class="card rtm"><div class="chh"><div><h3 style="margin:0">Rank tracking allowance</h3><p class="hint" style="margin:2px 0 0">${esc(TIERS[myPlan()].n)} plan: ${num(b)} tracking &amp; data usage a month, shared across your websites${extras()&&myPlan()!=='agency'?` (includes ${num(extras()*RT_EXTRA)} for ${extras()} extra website${extras()===1?'':'s'})`:''}. Resets on the 1st.</p></div><b class="${left<0?'lose':''}" style="font-size:22px">${pc}%</b></div>
    <span class="mt big${left<0?' over':pc>85?' warn':''}"><i style="width:${pc}%"></i></span>
    <div class="rtmr"><span>Scheduled checks <b>${num(U.sched)}</b> a month</span><span>Manual checks this month <b>${num(U.man)}</b></span><span>${left>=0?`Left: <b>${num(left)}</b>, about ${num(rtKw(left,'daily'))} keywords daily or ${num(rtKw(left,'weekly'))} weekly`:`<b class="lose">Over by ${num(-left)}</b>. Switch a tracker to weekly or manual.`}</span></div>
    ${U.list.length>1||U.list.some(x=>x.p.id!==ui.pid)?`<details><summary style="cursor:pointer;min-height:32px;font-weight:600">By tracker</summary><ul class="mv">${U.list.map(x=>`<li><span>${esc(x.p.name)} · ${esc(rtLabel(x.t))}</span><b>${num(x.m)} / mo</b></li>`).join('')}</ul></details>`:''}</div>`;
@@ -3223,7 +3241,7 @@ document.addEventListener('input',e=>{const f=e.target.closest?.('#bkForm');if(!
   if(t.type==='checkbox'){clearTimeout(window.__bkT);window.__bkT=setTimeout(bkRefresh,250)}});
 document.addEventListener('change',e=>{if(e.target.id==='bkLogo')bkFile(e.target,'logo');else if(e.target.id==='bkLogoW')bkFile(e.target,'logoW');else if(e.target.closest?.('#bkForm')&&/^c[0-3]$/.test(e.target.name))bkRefresh()});
 
-// ---------- Search Console dashboard: live Google data through OpenSEO (free, no credits) ----------
+// ---------- Search Console dashboard: live Google data through OpenSEO (free) ----------
 const GSR=[['last_7_days','7 days',7],['last_28_days','28 days',28],['last_3_months','3 months',91],['last_6_months','6 months',182],['last_12_months','12 months',365],['last_16_months','16 months',486]];
 const GSM=[['c','Clicks','clicks','#4a86d4'],['i','Impressions','impressions','#7b5cd6'],['ctr','Average CTR','ctr','#11937a'],['pos','Average position','position','#d98a1a']];
 const GSD=[['query','Queries'],['page','Pages'],['country','Countries'],['device','Devices'],['searchAppearance','Search appearance'],['date','Dates']];
@@ -3265,7 +3283,7 @@ function gsChg(m,a,b,small){
 function renderGsc(){
   const p=P(),g=GS(),box=$('#v-gsc');if(!box)return;
   const conn=!!(mcp&&p?.oseo)&&!RO,dt=gsDates();
-  const head=`<div class="chh"><div><h2>Search Console</h2><p class="hint" style="margin:4px 0 0">How ${esc(p?.oseo?.domain||p?.name||'your website')} performs in Google Search: real clicks, impressions, click rate and position, straight from Google. Free, with no credits used.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gsCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gsRefresh">Refresh</button></div>`:''}</div>`;
+  const head=`<div class="chh"><div><h2>Search Console</h2><p class="hint" style="margin:4px 0 0">How ${esc(p?.oseo?.domain||p?.name||'your website')} performs in Google Search: real clicks, impressions, click rate and position, straight from Google. Free: doesn’t use any of your usage.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gsCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gsRefresh">Refresh</button></div>`:''}</div>`;
   if(!conn){box.innerHTML=`<section>${head}<div class="card"><p class="hint" style="margin:0">${RO?'Live Search Console data shows for your own accounts.':`Connect this website to OpenSEO, with Google Search Console connected there, to see this dashboard. <button type="button" class="linkb" data-act="oseo">Connect OpenSEO</button>`}</p></div></section>`;return}
   const fl=gsFilters();
   box.innerHTML=`<section>${head}
@@ -3347,7 +3365,7 @@ function gsDraw(){
     </tr>`}).join('')}</tbody></table></div>
   ${rows.length>g.n?`<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="sm" data-act="gsMore">Show ${num(Math.min(100,rows.length-g.n))} more</button><span class="hint">Showing ${num(g.n)} of ${num(rows.length)}</span></div>`:''}`
   :`<p class="hint">${g.q||g.v?'Nothing matches. Try another search or view.':'No data for this period and filter.'}</p>`}`;
-  chart($('#gsChart'),()=>gsPlot($('#gsChart')));
+  chart($('#gsChart'),()=>gsPlot($('#gsChart')));renderSyncBar();
 }
 const can_=n=>typeof can==='function'?can(n):true;
 function gsPlot(svg){
@@ -3422,7 +3440,7 @@ document.addEventListener('change',e=>{const t=e.target,g=ui.gs;if(!g||!t.id?.st
 document.addEventListener('input',e=>{if(e.target.id!=='gsQ')return;GS().q=e.target.value;GS().n=50;clearTimeout(window.__gsT);window.__gsT=setTimeout(()=>{gsDraw();const i=$('#gsQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('tr[data-act="gsRow"]')){e.preventDefault();GROW.gsRow(e.target)}});
 
-// ---------- Google Analytics dashboard: live GA4 data through OpenSEO (free, no credits) ----------
+// ---------- Google Analytics dashboard: live GA4 data through OpenSEO (free) ----------
 const GAR=[['7','7 days',7],['28','28 days',28],['90','3 months',90],['180','6 months',180],['365','12 months',365]];
 const GAM=[['sessions','Sessions','#4a86d4','n'],['activeUsers','Users','#7b5cd6','n'],['engagedSessions','Engaged sessions','#11937a','n'],['engagementRate','Engagement rate','#d98a1a','pct'],['keyEvents','Key events','#c2417a','n']];
 const GAT=[['landing','Landing pages'],['pages','Pages'],['channel','Channels'],['source','Sources'],['campaign','Campaigns'],['device','Devices'],['country','Countries'],['newret','New vs returning'],['events','Key events']];
@@ -3466,7 +3484,7 @@ const gaKeyLbl=(t,k)=>{k=String(k??'');if(t==='device'||t==='newret')return k.ch
 function renderGa(){
   const p=P(),g=GA(),box=$('#v-ga');if(!box)return;
   const conn=!!(mcp&&p?.oseo)&&!RO,dt=gaDates();
-  const head=`<div class="chh"><div><h2>Google Analytics</h2><p class="hint" style="margin:4px 0 0">What visitors do once they reach ${esc(p?.oseo?.domain||p?.name||'your website')}: visits, engagement and key events, live from Google Analytics. Free, with no credits used.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gaCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gaRefresh">Refresh</button></div>`:''}</div>`;
+  const head=`<div class="chh"><div><h2>Google Analytics</h2><p class="hint" style="margin:4px 0 0">What visitors do once they reach ${esc(p?.oseo?.domain||p?.name||'your website')}: visits, engagement and key events, live from Google Analytics. Free: doesn’t use any of your usage.</p></div>${conn?`<div class="row"><button type="button" class="sm" data-act="gaCsv">Download CSV</button><button type="button" class="sm ghost" data-act="gaRefresh">Refresh</button></div>`:''}</div>`;
   if(!conn){box.innerHTML=`<section>${head}<div class="card"><p class="hint" style="margin:0">${RO?'Live Google Analytics data shows for your own accounts.':`Connect this website to OpenSEO, with Google Analytics connected there, to see this dashboard. <button type="button" class="linkb" data-act="oseo">Connect OpenSEO</button>`}</p></div></section>`;return}
   const X=GAX[g.tab];
   box.innerHTML=`<section>${head}
@@ -3537,7 +3555,7 @@ function gaDraw(){
     ${X.page?`<td class="n">${host_&&String(x.k).startsWith('/')?`<a class="gsb" href="https://${esc(host_)}${esc(x.k)}" target="_blank" rel="noopener" data-act="gsOut" title="Open the page">Open ↗</a>`:''}</td>`:''}</tr>`}).join('')}</tbody></table></div>
   ${rows.length>g.n?`<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="sm" data-act="gaMore">Show ${num(Math.min(100,rows.length-g.n))} more</button><span class="hint">Showing ${num(g.n)} of ${num(rows.length)}</span></div>`:''}`
   :`<p class="hint">${g.q||g.v?'Nothing matches. Try another search or view.':d.tab==='events'?'No key events in this period. Mark the actions that matter (enquiries, calls, form sends) as key events in Google Analytics to see them here.':'No data for this period.'}</p>`}`;
-  chart($('#gaChart'),()=>gaPlot($('#gaChart')));
+  chart($('#gaChart'),()=>gaPlot($('#gaChart')));renderSyncBar();
 }
 function gaPlot(svg){
   const d=gaData,g=GA();if(!svg||!d)return;
@@ -3596,6 +3614,97 @@ document.addEventListener('change',e=>{const t=e.target,g=ui.ga;if(!g||!t.id?.st
 });
 document.addEventListener('input',e=>{if(e.target.id!=='gaQ')return;GA().q=e.target.value;GA().n=50;clearTimeout(window.__gaT);window.__gaT=setTimeout(()=>{gaDraw();const i=$('#gaQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('tr[data-act="gaRow"]')){e.preventDefault();GROW.gaRow(e.target)}});
+
+// ---------- Sync bar on every page: when the data was last synced, and a resync that shows its usage first ----------
+let syncBusy=false;
+const usePct=(n,of)=>of?(n/of*100<1&&n>0?'under 1%':Math.round(n/of*100)+'%'):'';
+// one sentence saying what a resync uses and what will be left
+function useLine(k,n=1){
+  if(isDemo())return'';
+  if(k==='rt'){const b=rtBudget(),l=rtLeft();return`This uses about <b>${num(n)}</b> of your ${num(b)} tracking &amp; data usage this month (${usePct(n,b)}). You’ll have <b>${num(Math.max(0,l-n))}</b> left until it resets on the 1st.`}
+  const c=capOf(k),l=capLeft(k);return`This uses <b>${num(n)}</b> of your ${num(c)} ${CAP_N[k][1]} this month. You’ll have <b>${num(Math.max(0,l-n))}</b> left until it resets on the 1st.`;
+}
+const FREE_LINE='This doesn’t use any of your usage.';
+const liveAt=pre=>{const p=P();let t=0;for(const[k,v]of (pre==='ga'?GA_CACHE:GSC_CACHE))if(k.startsWith(p.id))t=Math.max(t,v.at);return t||null};
+// data sources, each with when it last synced and how to sync it again (all free)
+const SYNC_SRC={
+  gsc:{n:'Search Console',on:p=>!!p.oseo&&!p.gscNone,at:p=>p.gscAt,run:()=>syncGsc(true)},
+  rk:{n:'Rank tracker',on:p=>!!p.oseo&&(RT().trackers||[]).length>0,at:p=>p.rt?.syncAt,run:()=>rtSync(true)},
+  au:{n:'Site audit',on:p=>!!p.oseo&&has('tech'),at:()=>A()?.at,run:()=>auRefresh('force')},
+  bl:{n:'Backlinks',on:p=>!!p.bl,at:p=>p.bl?.at,run:null},
+  lgsc:{n:'Search Console',on:p=>!!p.oseo,at:()=>liveAt('gsc'),run:()=>{const p=P();for(const k of [...GSC_CACHE.keys()])if(k.startsWith(p.id))GSC_CACHE.delete(k)}},
+  lga:{n:'Google Analytics',on:p=>!!p.oseo&&has('links'),at:()=>liveAt('ga'),run:()=>{const p=P();for(const k of [...GA_CACHE.keys()])if(k.startsWith(p.id))GA_CACHE.delete(k)}},
+};
+const CORE=['gsc','rk','au'];
+// what each page shows; paid pages name the check a resync runs
+const SYNC_PAGE={rankings:['gsc','rk'],tech:['au'],gsc:['lgsc'],ga:['lga'],data:['gsc','lga','bl'],
+  rt:{paid:'rt'},comps:{paid:'cmp'},serp:{paid:'serp'},research:{paid:'res'},content:{paid:'cb'}};
+function paidInfo(kind){
+  const p=P();
+  if(kind==='rt'){const T=RT().trackers||[];const last=Math.max(0,...T.map(t=>+new Date(t.last||0)||0));return{n:'Rankings checked',at:last||null,has:T.length>0,what:'a fresh ranking check',cost:T.reduce((s,t)=>s+(+t.est||0),0)}}
+  if(kind==='cmp')return{n:'Competitors checked',at:p.comp?.at,has:!!p.comp,what:'the competitor check again'};
+  if(kind==='serp'){const d=docs[serpId(p,ui.sk??serpDocs()[0]?.kw)];return{n:d?`Google results for “${d.kw}” read`:'Google results read',at:d?.at,has:!!d,what:'this search again',d}}
+  if(kind==='res'){const d=docs[ui.rsel]||resDocs()[0];return{n:d?`Research for “${d.seed}”`:'Keyword research',at:d?.at,has:!!d,what:'this research again',d}}
+  if(kind==='cb'){const d=(ui.cbk&&docs[cbId(p,ui.cbk)])||cbDocs()[0];return{n:d?`Brief for “${d.kw}”`:'Content brief',at:d?.at,has:!!d,what:'this brief again',d}}
+}
+function renderSyncBar(){
+  const box=$('#syncBar');if(!box)return;const p=P();
+  if(!p||['users'].includes(ui.tab)||(typeof TABF!=='undefined'&&TABF[ui.tab]&&!has(TABF[ui.tab]))){box.innerHTML='';return}
+  const conn=!!(mcp&&p.oseo);
+  if(!conn){box.innerHTML=`<div class="syncb"><span class="sdot off"></span><span><b>Not synced</b> <span class="hint">· this website isn’t connected to its Google data yet</span></span>${RO?'':`<button type="button" class="sm" data-act="oseo">Connect</button>`}</div>`;return}
+  const spec=SYNC_PAGE[ui.tab]||CORE;
+  let items=[],paid=null;
+  if(spec.paid){paid=paidInfo(spec.paid);items=[{n:paid.n,at:paid.at}];if(spec.paid==='rt'&&p.rt?.syncAt)items.push({n:'results fetched',at:p.rt.syncAt})}
+  else items=spec.map(k=>SYNC_SRC[k]).filter(s=>s.on(p)).map(s=>({n:s.n,at:s.at(p)}));
+  const ats=items.map(i=>+i.at||0).filter(Boolean),newest=ats.length?Math.max(...ats):0,oldest=ats.length?Math.min(...ats):0;
+  const age=newest?Date.now()-oldest:Infinity,cls=!newest?'off':age<864e5?'':age<7*864e5?'warn':'old';
+  const canPay=!paid||can('spend_credits');
+  if(paid&&!paid.has){box.innerHTML=`<div class="syncb"><span class="sdot off"></span><span class="synct"><b>Not run yet</b></span><span class="syncd">Results show here once you run your first check</span></div>`;return}
+  const btn=RO?'':`<button type="button" class="sm syncbtn" data-act="resync"${syncBusy?' disabled':''}${canPay?'':' disabled title="You don’t have permission to run checks that use your plan’s usage"'} title="${paid?'Shows how much of your usage this uses before anything runs':'Free: doesn’t use any of your usage'}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="${syncBusy?'spin':''}"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${syncBusy?'Syncing…':'Resync'}</button>`;
+  box.innerHTML=`<div class="syncb"><span class="sdot ${cls}"></span><span class="synct">${newest?`Data last synced <b>${esc(ago(newest))}</b>`:'<b>Not synced yet</b>'}</span>${items.length>1||paid?`<span class="syncd">${items.map(i=>`${esc(i.n)} ${i.at?esc(ago(+i.at)):'not yet'}`).join(' · ')}</span>`:''}${paid?`<span class="syncd">Resync uses some of your usage</span>`:''}${btn}</div>`;
+}
+async function resync(){
+  if(syncBusy||viewOnly())return;const p=P();if(!mcp||!p.oseo)return oseoDlg?.();
+  const spec=SYNC_PAGE[ui.tab]||CORE;
+  if(spec.paid)return paidResync(spec.paid);
+  const src=spec.map(k=>SYNC_SRC[k]).filter(s=>s.on(p)&&s.run);
+  if(!src.length){toast('Nothing to sync on this page yet');return}
+  syncBusy=true;renderSyncBar();
+  try{for(const s of src){try{await s.run()}catch(e){}}}finally{syncBusy=false}
+  render();toast('Resynced. This didn’t use any of your usage.');
+}
+async function paidResync(kind){
+  const p=P(),I=paidInfo(kind);
+  if(!can('spend_credits'))return toast('You don’t have permission to run checks that use your plan’s usage');
+  if(kind==='rt'){
+    const T=RT().trackers||[];
+    if(!T.length){syncBusy=true;renderSyncBar();try{await rtSync(false)}finally{syncBusy=false;renderSyncBar()}return}
+    openDlg('Resync rankings','<p class="hint" style="margin:0">Working out how much of your usage this needs…</p>',null);
+    let cost=0,kw=0;try{for(const t of T){const est=await oc('estimate_rank_tracker_cost',{trackerId:t.id});const c=Math.ceil(+est.costCredits||0);t.est=c;cost+=c;kw+=+est.keywordCount||0}}catch(e){dlg.close();return toast(errText(e))}
+    const left=rtLeft();
+    if(!isDemo()&&cost>left){openDlg('Not enough usage left',`<p style="margin:0">A fresh ranking check needs about <b>${num(cost)}</b> of your rank tracking usage, but you have <b>${num(Math.max(0,left))}</b> left this month. Your usage resets on the 1st.</p><p class="hint" style="margin:0">You can still fetch the latest results from your scheduled checks for free.</p>`,()=>{rtSync(false)},'Fetch latest results (free)');return}
+    openDlg('Resync rankings',`<p style="margin:0">Runs a fresh Google ranking check for <b>${num(kw)}</b> keyword${kw===1?'':'s'} now, then brings the results in. Results take a few minutes.</p><div class="usebox">${useLine('rt',cost)}</div>`,async()=>{
+      syncBusy=true;renderSyncBar();
+      try{for(const t of T){await oc('run_rank_tracker',{trackerId:t.id,maxCostCredits:Math.max(1,t.est||1)});t.running=Date.now()}rtSpend(cost);save(p.id);toast('Ranking check started. Results in a few minutes.');setTimeout(()=>rtSync(true),180000)}
+      catch(e){toast(errText(e))}finally{syncBusy=false;render()}
+    },'Resync now');
+    return;
+  }
+  if(kind==='cmp'){
+    if(!p.comp)return cmpRun();if(capBlock('cmp'))return;const n=p.comp.kws?.length||25;
+    openDlg('Resync competitors',`<p style="margin:0">Checks Google again for your top <b>${num(n)}</b> keyword${n===1?'':'s'} to see who ranks against you now.</p><div class="usebox">${useLine('cmp',1)}</div>`,()=>{runCmp(n)},'Resync now');return;
+  }
+  if(kind==='serp'){
+    const d=I.d;if(!d)return toast('Analyse a search first');const view=+ui.sd||d.depth||10,dep=SFETCH[view]||10;
+    const free=d.depth>=dep&&Date.now()-(d.at||0)<12*36e5;
+    if(!free&&capBlock('serp'))return;
+    openDlg('Resync Google results',`<p style="margin:0">Reads Google’s top ${view} for <b>“${esc(d.kw)}”</b> again.</p><div class="usebox">${free?'This search was read in the last 12 hours, so reading it again is free. '+FREE_LINE:useLine('serp',1)}</div>`,()=>{runSerp(d.kw,view)},'Resync now');return;
+  }
+  if(kind==='res'){const d=I.d;if(!d)return toast('Research a topic first');return resRun([d.seed])}
+  if(kind==='cb'){const d=I.d;if(!d)return toast('Grade a page first');return cbStart(d.kw,d.url)}
+}
+Object.assign(GROW,{resync});
+setInterval(()=>{if(document.visibilityState==='visible')renderSyncBar()},60000);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{

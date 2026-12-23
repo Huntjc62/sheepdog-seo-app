@@ -142,7 +142,7 @@ function cmpRun(){
   const opts=[...[10,25,50].filter(x=>x<n),Math.min(n,100)];
   openDlg('Check your competitors',`<p style="margin:0">Looks at Google’s results for your highest-volume keywords and finds the websites that show up most, with their position on each keyword.</p>
   <label><span>How many keywords to check</span><select name="n">${[...new Set(opts)].map(x=>`<option value="${x}"${x===Math.min(25,n)?' selected':''}>${x===n?`All ${x}`:`Top ${x}`} by search volume</option>`).join('')}</select></label>
-  <p class="hint" style="margin:0">Uses OpenSEO credits: a one-keyword check used 12 credits, and checking more keywords costs more. Check your balance in OpenSEO first.</p>`,fd=>{runCmp(+fd.get('n'))},'Run check');
+  <div class="usebox">${useLine('cmp',1)}</div>`,fd=>{runCmp(+fd.get('n'))},'Run check');
 }
 async function runCmp(n){
   const p=P();if(!(n>0))return;const kws=[...KW()].sort((a,b)=>(b.vol||0)-(a.vol||0)).slice(0,n).map(k=>k.kw.slice(0,120));
