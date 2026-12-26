@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
-const B = process.env.APP_URL || 'http://localhost:8777/';
+const B = process.env.APP_URL || 'http://localhost:8777/app.html';
 process.chdir(__dirname);
 (async () => {
   const br = await chromium.launch();

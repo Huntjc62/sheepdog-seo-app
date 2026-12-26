@@ -38,8 +38,11 @@ The OpenSEO gateway (`supabase/functions/openseo`) enforces **credit spending**:
 ## What's in this repository
 
 ```
-web/                    The app, ready to host (no build step)
-  index.html            Built from app/src: don't edit by hand
+web/                    Everything that's hosted (no build step on Vercel)
+  index.html, features.html, pricing.html, faq.html, contact.html
+                        The public website, built by site/build.py: don't edit by hand
+  app.html              The app, served at /app. Built from app/src: don't edit by hand
+site/                   The website's source: pages (build.py), site.css, site.js, img/
   config.js             Your Supabase address and public (anon) key
   sd-auth.js            Sign-in screen, and the bridge between the app and Supabase
   vendor/               supabase-js 2.121.0 (MIT)
@@ -48,6 +51,7 @@ supabase/
   functions/admin-users Invite, edit, suspend and remove people (admins only)
   functions/openseo     Forwards OpenSEO calls using your OpenSEO key, after checking permissions
 app/src/                The app's source. Rebuild with: cd app && python3 src/build.py web
+site/build.py           Rebuilds the website: python3 site/build.py
 seed/demo/              The Heritage Healthcare demo (305 records)
 scripts/import-seed.mjs Loads the demo into Supabase
 tests/sql/              Security-rule tests (30 checks) against a local Postgres

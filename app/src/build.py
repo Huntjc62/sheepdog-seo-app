@@ -112,9 +112,9 @@ rep('<button class="ghost" data-act="export"${ks.length?\'\':\' disabled\'}>Copy
 rep("    rows.forEach(r=>{const[q,d]=r.keys||[];const k=get(q);if(k&&/^\\d{4}-\\d{2}-\\d{2}$/.test(d||'')&&r.position!=null)setPos(k,d,Math.round(r.position*10)/10)});","    rows.forEach(r=>{const[q,d]=r.keys||[];const k=get(q);if(k&&/^\\d{4}-\\d{2}-\\d{2}$/.test(d||'')&&r.position!=null)setPos(k,d,Math.round(r.position*10)/10)});\n    try{let pr=[],st=0;for(let i=0;i<5;i++){const pl=await call({dimensions:['query','page'],rowLimit:1000,startRow:st});pr.push(...(pl.rows||[]));if(!pl.hasMore)break;st=pl.nextStartRow??st+1000}const pm=new Map();pr.forEach(r=>{const[q,u]=r.keys||[];const k=by.get(String(q||'').toLowerCase());if(!k||!u)return;let pth=u;try{pth=new URL(u).pathname}catch(e){}(pm.get(k)||pm.set(k,[]).get(k)).push({u:pth,c:r.clicks||0,i:r.impressions||0,p:r.position!=null?Math.round(r.position*10)/10:null})});pm.forEach((a,k)=>{a.sort((x,y)=>y.i-x.i);k.pg=a.slice(0,4);if(!k.url&&a[0])k.url=a[0].u})}catch(e){}")
 exec(open('src/sd_patch.py').read())
 if 'web' in sys.argv[1:]:
-    # Standalone version (Supabase sign-in, users and permissions). Writes ../web/index.html
+    # Standalone version (Supabase sign-in, users and permissions). Writes ../web/app.html (the website at ../web/index.html is built by site/build.py)
     exec(open('src/web_patch.py').read())
-    open('../web/index.html','w').write(src);print('web', len(src))
+    open('../web/app.html','w').write(src);print('web', len(src))
 else:
     open('index.html','w').write(src)
 print('ok',len(src))
