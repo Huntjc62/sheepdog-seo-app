@@ -69,6 +69,7 @@
       async updateUser() { return { error: null }; },
     },
     from: q,
+    rpc: async n => ({ data: n === 'my_usage' ? (window.__USAGE || null) : null, error: null }),
     functions: { async invoke(name, { body }) {
       window.__calls.push({ fn: name, body }); sessionStorage.setItem('__calls', JSON.stringify(window.__calls));
       if (name === 'admin-users') {

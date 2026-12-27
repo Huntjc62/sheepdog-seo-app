@@ -18,7 +18,7 @@
   let ready, resolveReady;
   ready = new Promise(r => (resolveReady = r));
   const SD = window.SD = {
-    sb: null, uid: null, profile: null, isAdmin: false, ready,
+    sb: null, usage: null, uid: null, profile: null, isAdmin: false, ready,
     perm(name) { const p = SD.profile; if (!p) return false; if (p.role === 'admin') return true; const o = p.perms?.[name]; return typeof o === 'boolean' ? o : (DEFAULTS[p.role] || []).includes(name); },
     async fn(name, body) {
       const { data, error } = await SD.sb.functions.invoke(name, { body });
@@ -109,7 +109,9 @@
     mcp: () => ({
       async callTool(server, tool, args) {
         if (server !== 'OpenSEO') throw new Error('Only OpenSEO is connected');
-        return await SD.fn('openseo', { tool, args });
+        const r = await SD.fn('openseo', { tool, args });
+        if (r?.usage) SD.usage = r.usage; // up-to-date meters, kept by the server
+        return r;
       },
     }),
     downloads: () => ({
@@ -201,6 +203,7 @@
     if (!p) return screen('blocked', 'Your sign-in worked, but there’s no Sheepdog SEO account for it. Ask your admin to add you.');
     if (p.status !== 'active') return screen('blocked', 'Your account has been suspended. Contact your Sheepdog Marketing admin.');
     SD.profile = p; SD.isAdmin = p.role === 'admin';
+    try { SD.usage = (await SD.sb.rpc('my_usage')).data || null; } catch (e) {}
     if (root) root.hidden = true;
     document.documentElement.dataset.role = p.role;
     resolveReady();

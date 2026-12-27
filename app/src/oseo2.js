@@ -193,16 +193,17 @@ function cbStart(kw,url){
 }
 async function cbRun(kw,url,n){
   const p=P();if(!/^https?:\/\//.test(url)){toast('Enter the full page address, starting https://');return}
+  const brf=sdOn()?{brief:kw.toLowerCase().slice(0,80)}:{};let why=null;
   ui.cbk=kw;ui.cbBusy=1;if(location.hash!=='#content')location.hash='content';else renderContent();
   try{
     let q=docs[serpId(p,kw)];
-    if(!q||!(q.items||[]).some(i=>i.u)||q.d<addDays(today(),-7)){const pl=await oc('get_serp_results',{queries:[kw],depth:10});const r=pl?.results?.[0];if(!r||r.ok===false||!Array.isArray(r.items))throw{message:r?.error?.message||r?.error||'OpenSEO returned no results for that search.'};
+    if(!q||!(q.items||[]).some(i=>i.u)||q.d<addDays(today(),-7)){const pl=await oc('get_serp_results',{queries:[kw],depth:10,...brf});const r=pl?.results?.[0];if(!r||r.ok===false||!Array.isArray(r.items))throw{message:r?.error?.message||r?.error||'OpenSEO returned no results for that search.'};
       const id=serpId(p,kw);docs[id]=q={id,pid:p.id,kw,depth:10,d:today(),at:Date.now(),items:r.items.slice(0,140).map(i=>({ty:i.type,pos:i.position??null,dom:i.domain||null,ti:String(i.title||'').slice(0,160),de:String(i.description||'').slice(0,240),u:i.url||null}))};save(id)}
     const host=myHost();
     const org=(q.items||[]).filter(i=>i.ty==='organic'&&i.u&&noWww(String(i.dom||'').toLowerCase())!==host).slice(0,n);
-    const sc=async u=>{try{return await oc('scrape_page',{url:u,maxChars:12000})}catch(e){return null}};
+    const sc=async u=>{try{return await oc('scrape_page',{url:u,maxChars:12000,...brf})}catch(e){if(u===url)why=e;return null}};
     const [mine,...cs]=await Promise.all([sc(url),...org.map(i=>sc(i.u))]);
-    if(!mine?.seo)throw{message:'Couldn’t read your page. Check the address is public.'};
+    if(!mine?.seo)throw{message:/limit|plan/i.test(why?.message||'')?why.message:'Couldn’t read your page. Check the address is public.'};
     const comps=cs.map((c,i)=>c?.seo?{dom:noWww(org[i].dom||''),pos:org[i].pos,...pgCompact(c,c.content),_c:c.content}:null).filter(Boolean);
     const me=pgCompact(mine,mine.content);
     const mt=termsOf([me.t,me.md,...me.h1,...me.h2,mine.content].join(' '));
@@ -285,22 +286,26 @@ function rtRate(){const r=+docs.s_usage?.rate;return r>=1&&r<=60?r:5.5}
 function rtBudget(){const t=myPlan();return(TIERS[t].rtc||0)+(t==='agency'?0:extras()*RT_EXTRA)}
 function rtKw(credits,sched,devs=2){const v=Math.max(0,credits)/(rtRate()*devs*RT_RUNS[sched]);return sched==='daily'?Math.floor(v/5)*5||Math.floor(v):Math.floor(v/50)*50||Math.floor(v)}
 function rtUsage(exceptId){
-  const list=[];let sched=0;
+  const list=[];let sched=0;const V=srvU();
   myProjects().forEach(p=>(p.rt?.trackers||[]).forEach(t=>{if(t.id===exceptId)return;const m=Math.round((+t.est||0)*(RT_RUNS[t.sched]||0));sched+=m;list.push({p,t,m})}));
-  const U=docs.s_usage,man=U?.m===today().slice(0,7)?(+U.man||0):0;
+  if(V)sched=(V.trackers||[]).reduce((s,t)=>s+(t.id===exceptId?0:+t.m||0),0);
+  const U=V||docs.s_usage,man=U?.m===usageM()?(+U.man||0):0;
   return{sched,man,used:sched+man,list};
 }
 function rtLeft(exceptId){return rtBudget()-rtUsage(exceptId).used}
+/* signed in: the server keeps the usage figures (see supabase/functions/_shared/usage.ts), so the browser only shows them */
+const srvU=()=>sdOn()&&SD.usage||null;
+const usageM=()=>srvU()?new Date().toISOString().slice(0,7):today().slice(0,7);
 function usageMonth(){const U=docs.s_usage??={id:'s_usage'};const m=today().slice(0,7);if(U.m!==m){U.m=m;U.man=0;U.res=0;U.cb=0;U.serp=0;U.cmp=0}return U}
-function rtSpend(c){const U=usageMonth();U.man=(+U.man||0)+Math.round(c);save('s_usage')}
+function rtSpend(c){if(srvU()){updNav();return}const U=usageMonth();U.man=(+U.man||0)+Math.round(c);save('s_usage')}
 /* monthly limits: research, briefs, SERP checks, competitor checks */
 var CAPS={growth:{res:25,cb:25,serp:100,cmp:4},enterprise:{res:60,cb:60,serp:250,cmp:10},agency:{res:150,cb:150,serp:600,cmp:25}};
 var CAP_EXTRA={res:10,cb:10,serp:40,cmp:2};
 var CAP_N={res:['Keyword research','research topics'],cb:['Content briefs','content briefs'],serp:['SERP checks','SERP analyser checks'],cmp:['Competitor checks','competitor checks']};
 function capOf(k){const t=myPlan(),c=CAPS[t];if(!c)return 0;return c[k]+(t==='agency'?0:extras()*CAP_EXTRA[k])}
-function usedOf(k){const U=docs.s_usage;return U?.m===today().slice(0,7)?(+U[k]||0):0}
+function usedOf(k){const U=srvU()||docs.s_usage;return U?.m===usageM()?(+U[k]||0):0}
 function capLeft(k){return capOf(k)-usedOf(k)}
-function capUse(k,n=1){if(isDemo())return;const U=usageMonth();U[k]=(+U[k]||0)+n;save('s_usage');updNav()}
+function capUse(k,n=1){if(isDemo())return;if(srvU()){updNav();return}const U=usageMonth();U[k]=(+U[k]||0)+n;save('s_usage');updNav()}
 function capBlock(k,n=1){
   if(isDemo()||capLeft(k)>=n)return false;
   const c=capOf(k),nx=TORD[TORD.indexOf(myPlan())+1];

@@ -150,12 +150,19 @@ cd app && python3 src/build.py web
 
 This writes `web/index.html`. Running `python3 src/build.py` without `web` builds the Claude page version instead.
 
+## Usage limits
+
+Plan allowances are enforced on the server, not just in the browser. For every paid check, the `openseo` function takes the usage from the person's allowance first (`supabase/functions/_shared/usage.ts`), makes the call, and gives the usage back if it failed. The record lives in the `usage_*` tables, which people can't write to. Admins are counted but never blocked.
+
+If you change an allowance, change it in `app/src/tiers.js`, `app/src/oseo2.js` **and** `supabase/functions/_shared/usage.ts`, then redeploy the function. `tests/gateway/usage.test.mjs` fails if they don't match. Apply `20261227000000_usage_ledger.sql` before deploying the function.
+
 ## Testing the security rules
 
 You need PostgreSQL 16 running locally (see `tests/sql/run.sh` for the socket and port). Then:
 
 ```bash
 tests/sql/run.sh
+node --experimental-strip-types tests/gateway/usage.test.mjs
 ```
 
 ## Notes

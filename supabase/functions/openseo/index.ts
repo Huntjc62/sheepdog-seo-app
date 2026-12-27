@@ -1,12 +1,14 @@
 // Sheepdog SEO: the only way the app reaches OpenSEO.
 // POST { tool, args } with the signed-in person's access token. Returns { payload }.
 // It checks that the person may use the tool on that website before forwarding the call
-// with Sheepdog's own OpenSEO key, which never reaches the browser.
+// with Sheepdog's own OpenSEO key, which never reaches the browser. Paid tools also take
+// from the person's monthly plan allowance (../_shared/usage.ts) and are refused once it's used up.
 //
 // Secrets (Supabase dashboard > Edge Functions > Secrets):
 //   OPENSEO_MCP_URL  the OpenSEO MCP server address
 //   OPENSEO_TOKEN    an OpenSEO access token for your account
 import { admin, caller, cors, hasPerm, json } from "../_shared/auth.ts";
+import { capsFor, paidCall } from "../_shared/usage.ts";
 
 // Tools that read data already paid for, or cost nothing
 const FREE = new Set([
@@ -90,10 +92,12 @@ Deno.serve(async (req) => {
   const tool = String(b.tool ?? ""), args = (b.args ?? {}) as Record<string, unknown>;
   if (!FREE.has(tool) && !PAID.has(tool)) return json({ payload: { ok: false, error: `“${tool}” isn’t available in Sheepdog SEO.` } });
   if (PAID.has(tool) && !hasPerm(p, "spend_credits"))
-    return json({ payload: { ok: false, error: "You don’t have permission to use OpenSEO credits. Ask your admin." } });
+    return json({ payload: { ok: false, error: "You don’t have permission to use your plan’s usage. Ask your admin." } });
 
   // Which website is this for? The person must be able to open it.
-  const project = typeof args.projectId === "string" ? args.projectId : "";
+  const project = typeof args.projectId === "string" ? args.projectId.trim() : "";
+  if (!project && !SETUP.has(tool) && tool !== "search_serp_locations")
+    return json({ payload: { ok: false, error: "Connect this website to its data first." } });
   if (SETUP.has(tool)) {
     // Lists every OpenSEO project on the account, so admins only
     if (p.role !== "admin") return json({ payload: { ok: false, error: "Only admins can link websites to OpenSEO." } });
@@ -112,7 +116,28 @@ Deno.serve(async (req) => {
   }
 
   try {
-    return json({ payload: await callTool(tool, args) });
+    if (!PAID.has(tool)) return json({ payload: await callTool(tool, args) });
+
+    const sb = admin();
+    const one = async <T>(q: PromiseLike<{ data: T; error: { message: string } | null }>) => {
+      const { data, error } = await q;
+      if (error) { console.error("usage", error.message); throw new Error("Couldn’t check your usage. Please try again."); }
+      return data;
+    };
+    const plan = await one(sb.from("docs").select("data").eq("col", "priv").eq("id", "s_plan").eq("owner", p.id).maybeSingle());
+    const payload = await paidCall({
+      user: p.id,
+      caps: capsFor((plan as { data: Record<string, unknown> } | null)?.data ?? null),
+      enforce: p.role !== "admin",
+      rpc: (fn, a) => one(sb.rpc(fn, a)),
+      tracker: (id) => one(sb.from("usage_trackers").select("user_id,sched,est,monthly").eq("tracker_id", id).maybeSingle()),
+      dropTracker: async (id) => { await one(sb.from("usage_trackers").delete().eq("tracker_id", id)); },
+      serpAt: (pr, kw) => one(sb.from("usage_serps").select("depth,at").eq("project_id", pr).eq("kw", kw).maybeSingle()),
+      serpSave: async (pr, kw, depth) => { await one(sb.from("usage_serps").upsert({ project_id: pr, kw, depth, at: new Date().toISOString() })); },
+      call: callTool,
+    }, tool, args);
+    const { data: usage } = await sb.rpc("usage_of", { p_user: p.id });
+    return json({ payload, usage });
   } catch (e) {
     return json({ payload: { ok: false, error: (e as Error).message || "Couldn’t reach OpenSEO" } });
   }
