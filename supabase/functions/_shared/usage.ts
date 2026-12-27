@@ -20,6 +20,9 @@ export function capsFor(plan: { plan?: unknown; extra?: unknown } | null): Caps 
   return { data: add("data"), res: add("res"), cb: add("cb"), serp: add("serp"), cmp: add("cmp"), met: base.met };
 }
 
+/** Card customer whose subscription hasn't started or has ended (set by the Stripe webhook). */
+export const paymentDue = (plan: { due?: unknown; comp?: unknown } | null) => plan?.due === true && plan.comp !== true;
+
 type Args = Record<string, unknown>;
 // deno-lint-ignore no-explicit-any
 type Out = any;

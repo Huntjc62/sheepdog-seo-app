@@ -1698,7 +1698,7 @@ function lockCard(f,small){
   const t=need(f);
   return`<div class="card lkc"><div class="chh"><h3>${LOCKI} ${esc(FEAT[f][0])}</h3>${lockTag(f)}</div><p class="hint">${esc(FEAT[f][1])}</p>${small?'':`<p class="hint" style="margin-top:0">Part of the ${esc(TIERS[t].n)} plan${t==='growth'?' and above':''}.</p>`}<div class="row">${upBtn(t)}<button class="sm ghost" data-tab="plan">Compare plans</button></div></div>`;
 }
-const upBtn=t=>isDemo()?`<button class="sm pri" data-dtier="${t}">Preview the demo on ${esc(TIERS[t].n)}</button>`:RO_OWN?'':`<button class="sm pri" data-plan="${t}">Switch to ${esc(TIERS[t].n)}</button>`;
+const upBtn=t=>isDemo()?`<button class="sm pri" data-dtier="${t}">Preview the demo on ${esc(TIERS[t].n)}</button>`:RO_OWN||(sdOn()&&!isAdm())?(billMine()&&billOpen()&&BILL.ready?`<button class="sm pri" data-act="billPick" data-t="${t}">Upgrade to ${esc(TIERS[t].n)}</button>`:''):`<button class="sm pri" data-plan="${t}">Switch to ${esc(TIERS[t].n)}</button>`;
 function renderLocked(tab){
   const f=TABF[tab],t=need(f),el=$('#v-'+tab);
   const also=TIERS[t].f.filter(x=>!TIERS[tier()].f.includes(x)&&x!==f).slice(0,5);
@@ -1717,7 +1717,8 @@ function setPlan(t){
 }
 function addExtra(then){
   if(RO_OWN){toast('View only: ask the owner for Contributor access');return}
-  openDlg('Add another website',`<p style="margin:0">Each extra website is <b>${EXTRA} a month</b> on top of your ${esc(TIERS[myPlan()].n)} plan, with the same features and ${num(TIERS[myPlan()].kw)} keywords.</p><p class="hint">Billing isn’t connected in this preview, so nothing is charged yet.</p><p class="hint" style="margin:0">Managing websites for clients? The <button type="button" class="linkb" data-act="agency">Agency plan</button> suits you better.</p>`,()=>{
+  if(sdOn()&&!isAdm()){if(billMine()&&billOpen()&&BILL.ready)return billPick(myPlan(),extras()+1);openDlg('Add another website',`<p style="margin:0">Extra websites are ${EXTRA} a month each. ${billDue()?'Start your subscription first, and choose how many you need.':'Ask Sheepdog Marketing to add one for you.'}</p>`,null);return}
+  openDlg('Add another website',`<p style="margin:0">Each extra website is <b>${EXTRA} a month</b> on top of your ${esc(TIERS[myPlan()].n)} plan, with the same features and ${num(TIERS[myPlan()].kw)} keywords.</p><p class="hint">${sdOn()?'This is your own admin account, so nothing is charged.':'Billing isn’t connected in this preview, so nothing is charged yet.'}</p><p class="hint" style="margin:0"${AGENCY_ON?'':' hidden'}>Managing websites for clients? The <button type="button" class="linkb" data-act="agency">Agency plan</button> suits you better.</p>`,()=>{
     const sp=SP();sp.extra=extras()+1;sp.at=Date.now();save('s_plan');render();toast(`Extra website added (${EXTRA}/month)`);if(then)setTimeout(()=>acctDlg(true),300);
   },`Add for ${EXTRA}/month`);
 }
@@ -1765,19 +1766,20 @@ function renderPlan(){
   const lim=t=>t==='agency'?'Unlimited client websites':`${TIERS[t].sites} website${TIERS[t].sites===1?'':'s'} · ${num(TIERS[t].kw)} keywords each`;
   const btn=t=>{
     if(t==='agency'){if(myPlan()==='agency'&&own)return'<span class="cur">Your plan</span>';if(MYENQ)return`<span class="cur">Enquiry sent ${esc(new Date(MYENQ.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span><button class="ghost" data-act="agency">Update enquiry</button>`;return'<button class="pri inv" data-act="agency">Get in touch</button>'}
-    if(t===cur&&(own||isDemo()))return`<span class="cur">${isDemo()?'Demo shown as this plan':'Your plan'}</span>`;
+    if(t===cur&&(own&&!billMine()||isDemo()))return`<span class="cur">${isDemo()?'Demo shown as this plan':'Your plan'}</span>`;
     if(isDemo())return`<button data-dtier="${t}">Show demo as ${esc(TIERS[t].n)}</button>`;
-    if(RO_OWN||GRANT||(sdOn()&&!isAdm()))return'';const up=TORD.indexOf(t)>TORD.indexOf(cur);return`<button class="${up?'pri':''}" data-plan="${t}">${up?'Upgrade':'Switch'} to ${esc(TIERS[t].n)}</button>`};
+    const bb=billBtn(t,cur);if(bb)return bb;if(t===cur)return'<span class="cur">Your plan</span>';if(RO_OWN||GRANT||(sdOn()&&!isAdm()))return'';const up=TORD.indexOf(t)>TORD.indexOf(cur);return`<button class="${up?'pri':''}" data-plan="${t}">${up?'Upgrade':'Switch'} to ${esc(TIERS[t].n)}</button>`};
   const rows=[...BASEF.map(([a,d])=>[a,d,null]),...Object.entries(FEAT).map(([k,[a,d]])=>[a,d,k])];
   $('#v-plan').innerHTML=`
   <section><div class="chh"><h2>${own?`You’re on ${esc(TIERS[myPlan()].n)}`:`Plans for your business`}</h2>${own?`<span class="hint">${n} of ${cap===Infinity?'unlimited':cap} website${cap===1?'':'s'}${extras()&&myPlan()!=="agency"?` (${TIERS[myPlan()].sites} included + ${extras()} extra)`:''}${monthly()!=null?(comp()?' · no charge':` · ${gbp(monthly())} a month`):''} · ${num(kn)} of ${num(TIERS[cur].kw)} keywords on ${esc(p?.name||'this account')}</span>`:''}</div>
+  ${own?billCard():''}
   ${own&&!RO_OWN?usageCard():''}
   <p class="note" style="margin:0 0 14px">Every plan is for one business. Starter includes 1 website, Growth 2 and Enterprise 5. Add more websites for ${EXTRA} a month each.</p>
   <div class="tiers${AGC?' t4':''}">${ALL.map(t=>`<div class="tier${t==='agency'?' ag':''}${t===cur&&t!=='agency'&&!GRANT?' on':''}${t==='agency'&&GRANT&&own?' on':''}"><span class="eyebrow">${esc(TIERS[t].n)}</span><p class="hint">${esc(TIERS[t].tag)}</p>${TIERS[t].rec?'<span class="rec">Most popular</span>':''}<div class="price">${t==='agency'?'Custom':gbp(TIERS[t].p)}<small>${t==='agency'?' pricing':' a month'}</small></div><span class="hint">${t==='agency'?'Get in touch for a quote':`or ${gbp(yearly(t))} a year (2 months free)`}</span><b class="lim">${lim(t)}</b>
     <ul>${fl(t).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${btn(t)}</div>`).join('')}</div>
   <div class="card addon"><div class="grow"><b>Extra websites: ${EXTRA} a month each</b><p class="hint" style="margin:2px 0 0">For a second shop, brand or domain. Each one gets your plan’s features and keyword limit.${own&&extras()?` You have ${extras()} extra website${extras()===1?'':'s'} (${EXTRA} × ${extras()} a month).`:''}</p></div>
     ${own&&!RO_OWN&&myPlan()!=='agency'&&(!sdOn()||isAdm())?`<div class="row">${extras()?'<button class="sm ghost" data-act="dropExtra">Remove one</button>':''}<button class="sm pri" data-act="addExtra">Add a website for ${EXTRA}/month</button></div>`:''}</div>
-  <p class="note">Billing isn’t connected in this preview, so plan changes and add-ons take effect straight away and nothing is charged.</p></section>
+  ${sdOn()?(isAdm()?'<p class="note">Changes you make to your own plan here are free and take effect straight away. To set a customer’s plan, use the Users page.</p>':''):'<p class="note">Billing isn’t connected in this preview, so plan changes and add-ons take effect straight away and nothing is charged.</p>'}</section>
   <section><h3 style="margin-bottom:8px">Compare plans</h3><div class="scroll"><table class="cmp"><thead><tr><th>Feature</th>${ALL.map(t=>`<th class="c">${esc(TIERS[t].n)}</th>`).join('')}</tr></thead><tbody>
   <tr><td><b>Price a month</b><div class="sub">Or pay yearly and get 2 months free.</div></td>${TORD.map(t=>`<td class="c"><b>${gbp(TIERS[t].p)}</b></td>`).join('')}${AGC?'<td class="c">Custom</td>':''}</tr>
   <tr><td><b>Websites included</b></td>${TORD.map(t=>`<td class="c">${TIERS[t].sites}</td>`).join('')}${AGC?'<td class="c">Unlimited</td>':''}</tr>
@@ -1832,7 +1834,7 @@ const HEX=/^#[0-9a-f]{6}$/i;
 function acctDlg(isNew){
   if(isNew){
     if(RO_OWN){toast('View only: ask the owner for Contributor access to add websites');return}
-    if(ownProjects().length>=siteCap()){if(myPlan()==='agency')return;if(sdOn()&&!isAdm()){openDlg('Website limit reached',`<p style="margin:0">Your ${esc(TIERS[myPlan()].n)} plan includes ${siteCap()} website${siteCap()===1?'':'s'}. Ask your Sheepdog Marketing admin to add another for ${EXTRA} a month.</p>`,null);return}addExtra(true);return}
+    if(ownProjects().length>=siteCap()){if(myPlan()==='agency')return;if(billMine()&&billOpen()&&BILL.ready){openDlg('Website limit reached',`<p style="margin:0">Your ${esc(TIERS[myPlan()].n)} plan includes ${siteCap()} website${siteCap()===1?'':'s'}. Each extra one is ${EXTRA} a month.</p>`,()=>{setTimeout(()=>billPick(myPlan(),extras()+1),50)},'Add a website');return}if(sdOn()&&!isAdm()){openDlg('Website limit reached',`<p style="margin:0">Your ${esc(TIERS[myPlan()].n)} plan includes ${siteCap()} website${siteCap()===1?'':'s'}. Ask your Sheepdog Marketing admin to add another for ${EXTRA} a month.</p>`,null);return}addExtra(true);return}
   }
   const p=isNew?{name:'',domain:'',locs:[],svcs:[],brand:{}}:P();if(!p)return;
   if(!isNew&&docRO(p.id)){toast('View only');return}
@@ -1902,11 +1904,13 @@ const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const secName=k=>({branches:`${LOC} performance`,bkw:`${LOC} keywords`,bopps:`${LOC} opportunities`,bpage:`${LOC} page health`,services:P()?.svcLabel||'Services'})[k]||RSEC[k];
 function renderBnr(){
   const e=$('#bnr');if(!e)return;const p=P();
-  if(!p){e.innerHTML='';return}
+  const bb=typeof billBnr==='function'?billBnr():'';
+  if(!p){e.innerHTML=bb;return}
   if(isDemo())e.innerHTML=`<div class="bnr"><span class="grow"><b>Demo account.</b> Real data for ${esc(p.name)}, shown as the ${esc(TIERS[tier()].n)} plan${RO_DEMO?'. It’s view only.':'. You can edit it because you manage this page.'}</span><span class="chips">${TORD.map(t=>`<button class="chip" data-dtier="${t}" aria-pressed="${tier()===t}">${esc(TIERS[t].n)}</button>`).join('')}</span>${RO_OWN||!can('add_websites')?'':'<button class="sm pri" data-act="newAcct">Add your own website</button>'}</div>`;
   else if(overLimit(p))e.innerHTML=`<div class="bnr warn"><span class="grow"><b>${esc(p.name)} is over your plan’s website limit,</b> so it’s view only. Add an extra website for ${EXTRA} a month, or delete one you no longer need.</span><button class="sm pri" data-act="addExtra">Add a website for ${EXTRA}/month</button><button class="sm del" data-act="delProj">Delete this website</button></div>`;
   else if(RO_OWN)e.innerHTML=`<div class="bnr"><span class="grow"><b>View only.</b> Ask the page owner for Contributor access to add your own websites.</span></div>`;
   else e.innerHTML='';
+  if(bb)e.insertAdjacentHTML('afterbegin',bb);
 }
 
 /* ---------- per-account locations, services, audit, action plan ---------- */
@@ -3352,6 +3356,102 @@ function rtMeterCard(){
    ${U.list.length>1||U.list.some(x=>x.p.id!==ui.pid)?`<details><summary style="cursor:pointer;min-height:32px;font-weight:600">By tracker</summary><ul class="mv">${U.list.map(x=>`<li><span>${esc(x.p.name)} · ${esc(rtLabel(x.t))}</span><b>${num(x.m)} / mo</b></li>`).join('')}</ul></details>`:''}</div>`;
 }
 
+/* ---------- card payments (standalone version). Stripe takes the money; the server decides the plan. ---------- */
+let BILL=null,BILL_BUSY=false,BILL_WAIT=false,BILL_ERR='';
+const bDay=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+const pence=n=>'£'+(Math.abs(n)/100).toLocaleString('en-GB',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2});
+const billOpen=()=>!!BILL?.sub&&['active','trialing','past_due','unpaid','paused'].includes(BILL.sub.status);
+/* pays (or should pay) by card: not staff, not invoiced, not free */
+const billMine=()=>sdOn()&&!isAdm()&&can('see_plan')&&!comp()&&docs.s_plan?.bill==='card';
+const billDue=()=>billMine()&&docs.s_plan.due===true;
+const billCost=(t,x,b)=>(TIERS[t].p+45*x)*(b==='yearly'?10:1);
+async function billLoad(action='status'){
+  if(!sdOn()||!can('see_plan')||BILL_BUSY)return;BILL_BUSY=true;
+  try{BILL=await SD.fn('billing',{action});BILL_ERR=''}catch(e){BILL_ERR=e.message}
+  BILL_BUSY=false;renderBnr();if(ui.tab==='plan'&&projects().length)renderPlan()}
+function billBnr(){
+  if(BILL_WAIT)return'<div class="bnr" role="status"><span class="grow"><b>Setting up your subscription…</b> Stripe is confirming your payment. This usually takes a few seconds.</span></div>';
+  if(!billMine())return'';
+  const s=BILL?.sub;
+  if(billOpen()&&['past_due','unpaid'].includes(s.status))return`<div class="bnr warn"><span class="grow"><b>Your last payment didn’t go through.</b> ${s.status==='unpaid'?'Checks are paused until it does.':'We’ll keep trying your card. Update it to avoid losing access.'}</span><button class="sm pri" data-act="billPortal">Update card</button></div>`;
+  if(billDue())return`<div class="bnr warn"><span class="grow"><b>${s&&s.status!=='none'?'Your subscription has ended.':'Your subscription hasn’t started yet.'}</b> You can still look around, but checks that use your plan are paused.</span>${BILL&&!BILL.ready?'<span class="hint">Card payments open soon</span>':`<button class="sm pri" data-act="billPick" data-t="${esc(myPlan())}">${s&&s.status!=='none'?'Restart subscription':'Start subscription'}</button>`}</div>`;
+  if(billOpen()&&s.ends)return`<div class="bnr"><span class="grow"><b>Your subscription ends on ${esc(bDay(s.ends))}.</b> You keep full access until then.</span><button class="sm" data-act="billPortal">Keep my subscription</button></div>`;
+  return'';
+}
+function billCard(){
+  if(!sdOn()||!can('see_plan'))return'';
+  if(isAdm()){
+    const B=BILL;if(!B)return BILL_ERR?`<div class="card" style="margin:0 0 14px"><h3>Card payments</h3><p class="hint">${esc(BILL_ERR)}</p></div>`:'';
+    const live=B.mode==='live';
+    return`<div class="card" id="billCard" style="margin:0 0 14px"><div class="chh"><h3 style="margin:0">Card payments</h3>${B.key?`<span class="${B.ready?'yes':'hint'}">${B.ready?(live?'Live: taking real payments':'Test mode: no real money'):'Not set up yet'}</span>`:'<span class="hint">Off</span>'}</div>
+    ${!B.key?`<p class="hint">To switch these on, add your Stripe secret key in Supabase, under Edge Functions, Secrets, with the name <b>STRIPE_SECRET_KEY</b>. Start with a test key (sk_test_…). Then come back and refresh this page.</p>`
+     :`<p class="hint">${B.ready?'Choose “By card” for someone on the Users page and they can subscribe here. Run set-up again if you change prices or switch to your live key.':'Your key is in place. Set-up adds the plans, prices, billing pages and update messages to Stripe for you. It’s safe to run more than once.'}</p><div class="row"><button class="sm ${B.ready?'':'pri'}" data-act="billSetup">${B.ready?'Run set-up again':`Set up Stripe (${live?'live':'test'} mode)`}</button></div>`}</div>`}
+  if(!billMine())return comp()||!docs.s_plan?.bill?'':'<p class="note" style="margin:0 0 14px">Sheepdog Marketing invoices you for this plan. To change it, <a href="/contact">get in touch</a>.</p>';
+  const s=BILL?.sub;
+  if(!billOpen())return'';
+  return`<div class="card" style="margin:0 0 14px"><div class="chh"><h3 style="margin:0">Your subscription</h3><button class="sm" data-act="billPortal">Manage billing</button></div>
+  <p style="margin:6px 0 0"><b>${esc(TIERS[s.plan]?.n||'')}</b>${s.extra?` with ${s.extra} extra website${s.extra===1?'':'s'}`:''}, paid ${s.billing==='yearly'?'yearly':'monthly'} by card. ${s.ends?`Ends on ${esc(bDay(s.ends))}.`:`Renews on ${esc(bDay(s.renews))}.`}</p>
+  <p class="hint" style="margin:4px 0 0">Update your card, download invoices or cancel under “Manage billing”.</p></div>`;
+}
+function billBtn(t,cur){
+  if(!billMine()||!BILL?.ready||isDemo())return'';
+  if(!billOpen())return`<button class="${t===cur?'pri':''}" data-act="billPick" data-t="${t}">Subscribe to ${esc(TIERS[t].n)}</button>`;
+  if(t===cur)return`<span class="cur">Your plan</span><button class="ghost" data-act="billPick" data-t="${t}">Change websites or billing</button>`;
+  return`<button class="${TORD.indexOf(t)>TORD.indexOf(cur)?'pri':''}" data-act="billPick" data-t="${t}">${TORD.indexOf(t)>TORD.indexOf(cur)?'Upgrade':'Switch'} to ${esc(TIERS[t].n)}</button>`;
+}
+/* choose plan, websites and billing; then pay on Stripe, or see what a change costs today */
+function billPick(t,x){
+  if(!TORD.includes(t))t='starter';
+  const open=billOpen(),s=BILL?.sub,b=open?s.billing:'monthly';x=x??(open?s.extra:extras());
+  openDlg(open?'Change your subscription':'Start your subscription',`<label><span>Plan</span><select name="plan">${TORD.map(k=>`<option value="${k}"${k===t?' selected':''}>${esc(TIERS[k].n)} · ${gbp(TIERS[k].p)} a month</option>`).join('')}</select></label>
+  <div class="grid2"><label><span>Pay</span><select name="billing"><option value="monthly"${b==='monthly'?' selected':''}>Monthly</option><option value="yearly"${b==='yearly'?' selected':''}>Yearly (2 months free)</option></select></label>
+  <label><span>Extra websites</span><input name="extra" type="number" min="0" max="50" step="1" value="${x}"></label></div>
+  <div class="usebox" id="billSum" aria-live="polite"></div>
+  <p class="hint" style="margin:0">${open?'Next you’ll see exactly what you’d pay today before anything changes.':'You’ll pay on Stripe’s secure page. It renews automatically until you cancel, which you can do at any time.'} See our <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>`,fd=>{
+    const w={plan:fd.get('plan'),billing:fd.get('billing'),extra:Math.max(0,Math.min(50,Math.floor(+fd.get('extra')||0)))};
+    open?billPreview(w):billGo('checkout',w,'Opening the payment page…');
+  },open?'See what it costs':'Continue to payment');
+  const f=$('#dlgf'),sum=()=>{const k=f.plan.value,n=Math.max(0,Math.min(50,Math.floor(+f.extra.value||0))),y=f.billing.value,sites=TIERS[k].sites+n,own=ownProjects().length;
+    $('#billSum').innerHTML=`<b>${gbp(billCost(k,n,y))} a ${y==='yearly'?'year':'month'}</b> for ${sites} website${sites===1?'':'s'}${own>sites?`. <b class="lose">You have ${own}, so ${own-sites} would become view only.</b>`:''}`};
+  f.addEventListener('input',sum);sum();
+}
+async function billGo(action,body,msg){toast(msg);try{const r=await SD.fn('billing',{action,...body});if(!r.url)throw new Error('Stripe didn’t open. Please try again.');location.assign(r.url)}catch(e){openDlg('Couldn’t open billing',`<p style="margin:0">${esc(e.message)}</p>`,null)}}
+async function billPreview(w){
+  toast('Working out the cost…');
+  try{const r=await SD.fn('billing',{action:'preview',...w});
+    const less=rtUsage().sched>(TIERS[w.plan].rtc+RT_EXTRA*w.extra);
+    openDlg('Confirm the change',`<p style="margin:0"><b>${esc(TIERS[w.plan].n)}</b>${w.extra?` with ${w.extra} extra website${w.extra===1?'':'s'}`:''}: ${gbp(billCost(w.plan,w.extra,w.billing))} a ${w.billing==='yearly'?'year':'month'}, starting now.</p>
+    <div class="usebox">${r.due>0?`You’ll pay <b>${pence(r.due)}</b> today, after taking off what you’ve already paid for the rest of this period.`:r.total<0?`Nothing to pay today. <b>${pence(r.total)}</b> goes towards your next bills.`:'Nothing to pay today.'}</div>
+    ${less?'<p class="hint" style="margin:0">Your scheduled rank tracking is bigger than this plan’s allowance, so the largest schedules will be switched to “Only when I ask”.</p>':''}`,()=>{billChange({...w,at:r.at})},r.due>0?`Pay ${pence(r.due)} and change`:'Confirm change');
+  }catch(e){openDlg('Can’t make that change',`<p style="margin:0">${esc(e.message)}</p>`,null)}
+}
+async function billChange(w){
+  toast('Changing your plan…');
+  try{const r=await SD.fn('billing',{action:'change',...w});
+    if(!r.ok){openDlg('One more step',`<p style="margin:0">Your bank needs you to confirm this payment, or your card was declined. Your plan changes once it’s paid; until then nothing is different.</p>${r.pay_url?`<p style="margin:0"><a href="${esc(r.pay_url)}" target="_blank" rel="noopener">Finish the payment on Stripe</a></p>`:''}`,null);return}
+    BILL=r;await billPlan();render();toast(`You’re now on ${TIERS[myPlan()].n}`);
+  }catch(e){openDlg('Couldn’t change your plan',`<p style="margin:0">${esc(e.message)}</p>`,null)}
+}
+/* read the plan back from the server; only Stripe's updates can change it */
+async function billPlan(){try{const{data}=await SD.sb.from('docs').select('data').eq('col','priv').eq('id','s_plan').eq('owner',SD.uid).maybeSingle();if(data?.data)docs.s_plan={...data.data}}catch(e){}}
+async function billReturn(){
+  const q=new URLSearchParams(location.search),c=q.get('checkout'),b=q.get('billing');if(!c&&!b)return billLoad();
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(c==='cancelled'){toast('No payment was taken');return billLoad()}
+  if(b)return billLoad('refresh').then(billPlan).then(()=>render());
+  BILL_WAIT=true;renderBnr();
+  for(let i=0;i<8;i++){await billLoad('refresh');await billPlan();if(billOpen()&&!billDue())break;await new Promise(r=>setTimeout(r,2500))}
+  BILL_WAIT=false;render();
+  if(billOpen()&&!billDue())openDlg('You’re all set',`<p style="margin:0">Your <b>${esc(TIERS[myPlan()].n)}</b> plan is on. A receipt is on its way from Stripe.</p>`,null);
+  else openDlg('Still confirming',`<p style="margin:0">Stripe hasn’t confirmed your payment yet. You don’t need to pay again: refresh this page in a few minutes. If it still isn’t on, <a href="/contact">contact us</a>.</p>`,null);
+}
+async function billSetup(){
+  toast('Setting up Stripe. This takes a few seconds…');
+  try{const r=await SD.fn('billing',{action:'setup'});BILL=r;renderPlan();openDlg('Stripe is ready',`<p style="margin:0">${r.done.length?'Added to your Stripe account:':'Everything was already in place.'}</p>${r.done.length?`<ul style="margin:0;padding-left:20px">${r.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="hint" style="margin:0">${r.mode==='live'?'This is live mode, so customers will be charged for real.':'This is test mode. Try it with card number 4242 4242 4242 4242, any future date and any security code.'}</p>`,null)}
+  catch(e){openDlg('Couldn’t set up Stripe',`<p style="margin:0">${esc(e.message)}</p>`,null)}
+}
+Object.assign(GROW,{billPick:t=>billPick(t.dataset.t,t.dataset.x==null?undefined:+t.dataset.x),billPortal:()=>billGo('portal',{},'Opening your billing page…'),billSetup});
+
 /* ---------- click-through: figures and boxes open the section behind them ---------- */
 // Filters the Keywords page can be opened with that have no chip of their own
 const XBAND={p10:'Top 10',rk:'Ranking in Google',p50:'21–50',p100:'51–100',nr:'Not ranking',up:'Improved',dn:'Declined'};
@@ -4041,13 +4141,17 @@ function renderUsers(){
   ${L.map(u=>{const pl=u.plan?.plan;return`<tr data-act="uEdit" data-id="${esc(u.id)}" tabindex="0"><td><b>${esc(u.full_name||u.email)}</b>${u.id===SD.uid?' <span class="newt fol">You</span>':''}<div class="sub">${esc(u.email)}</div></td>
    <td><span class="rolep r-${esc(u.role)}">${esc(ROLES[u.role]?.[0]||u.role)}</span></td>
    <td class="sub">${u.role==='admin'||u.all_sites?'All websites':u.sites.length?esc(u.sites.slice(0,2).map(siteName).join(', '))+(u.sites.length>2?` +${u.sites.length-2}`:''):'None yet'}</td>
-   <td>${pl&&TIERS[pl]?esc(TIERS[pl].n)+(u.plan.extra?` +${u.plan.extra}`:'')+(u.plan.comp?'<div class="sub">No charge</div>':''):'<span class="sub">Starter</span>'}</td>
+   <td>${pl&&TIERS[pl]?esc(TIERS[pl].n)+(u.plan.extra?` +${u.plan.extra}`:'')+`<div class="sub">${esc(payTxt(u))}</div>`:'<span class="sub">Starter</span>'}</td>
    <td>${u.status==='suspended'?'<span class="lose"><b>Suspended</b></span>':u.confirmed?'Active':'<span class="sub">Invite sent</span>'}</td>
    <td class="sub">${u.last_sign_in_at?fmtDay(ymd(new Date(u.last_sign_in_at))):'Never'}</td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No one matches.</td></tr>'}
   </tbody></table></div></div>
   <p class="note">New people get an email invite to choose their password. Roles set the starting permissions; you can switch any permission on or off per person. Admins always have every permission and can open every website.</p></section>${enqHtml()}`;
   if(WENQ==null&&!WENQ_BUSY)loadEnq();
 }
+const subOpen=s=>!!s&&['active','trialing','past_due','unpaid','paused'].includes(s.status);
+const payOf=u=>u.plan?.comp?'free':u.plan?.bill==='card'?'card':'invoice';
+function payTxt(u){const s=u.sub;if(subOpen(s))return s.status==='past_due'||s.status==='unpaid'?'Card: payment failed':s.ends_at?`Card: ends ${bDay(s.ends_at)}`:`Card: renews ${bDay(s.current_period_end)}`;
+  return{free:'No charge',card:s?'Card: subscription ended':'Card: not started yet',invoice:u.role==='admin'?'':'Invoiced by you'}[payOf(u)]}
 function userDlg(id){
   const u=id?USERS.find(x=>x.id===id):{role:'viewer',perms:{},sites:[],all_sites:false,plan:{plan:'starter',extra:0},full_name:'',email:''};if(!u)return;
   const me=u.id===SD.uid,sites=[...USITES].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -4060,14 +4164,14 @@ function userDlg(id){
   <fieldset id="uSites"><legend>Websites they can open</legend>
    <label class="chk"><input type="checkbox" name="all_sites"${u.all_sites?' checked':''}> <span><b>All websites</b>, including ones added later</span></label>
    <div class="kpick" id="uSiteList">${sites.map(s=>`<label class="chk"><input type="checkbox" name="site" value="${esc(s.id)}"${u.sites.includes(s.id)?' checked':''}> <span>${esc(s.name||s.id)} <span class="sub">${esc(s.domain||'')}</span></span></label>`).join('')||'<p class="hint">No websites yet. Add one from the sidebar first.</p>'}</div></fieldset>
-  <fieldset><legend>Plan</legend><div class="grid2"><label><span>Plan</span><select name="plan">${TORD.map(t=>`<option value="${t}"${(u.plan?.plan||'starter')===t?' selected':''}>${esc(TIERS[t].n)} (${gbp(TIERS[t].p)} a month)</option>`).join('')}</select></label>
+  ${subOpen(u.sub)?`<fieldset><legend>Plan</legend><p style="margin:0"><b>${esc(TIERS[u.sub.plan]?.n||'')}</b>${u.sub.extra?` + ${u.sub.extra} extra website${u.sub.extra===1?'':'s'}`:''}, paid ${esc(u.sub.billing||'')} by card. <span class="sub">${esc(payTxt(u))}</span></p><p class="hint" style="margin:6px 0 0">They change this themselves on the Plans page. To change or cancel it for them, use your Stripe dashboard.</p></fieldset>`:`<fieldset><legend>Plan</legend><div class="grid2"><label><span>Plan</span><select name="plan">${TORD.map(t=>`<option value="${t}"${(u.plan?.plan||'starter')===t?' selected':''}>${esc(TIERS[t].n)} (${gbp(TIERS[t].p)} a month)</option>`).join('')}</select></label>
    <label><span>Extra websites (${EXTRA} a month each)</span><input name="extra" type="number" min="0" max="50" value="${+u.plan?.extra||0}"></label></div>
-   <label class="chk" style="margin-top:10px"><input type="checkbox" name="comp"${u.plan?.comp?' checked':''}> <span><b>No charge</b> <span class="sub">(complimentary: same allowances, nothing to pay)</span></span></label>
-   <p class="hint" style="margin:6px 0 0">Sets the allowances for the websites this person adds. Staff working on clients’ websites can stay on Starter.</p></fieldset>
+   <label style="margin-top:10px"><span>How they pay</span><select name="pay">${[['invoice','You invoice them yourself'],['card','By card: they subscribe on the Plans page'],['free','No charge (complimentary)']].map(([v,l])=>`<option value="${v}"${payOf(u)===v?' selected':''}>${l}</option>`).join('')}</select></label>
+   <p class="hint" style="margin:6px 0 0">Sets the allowances for the websites this person adds. Staff working on clients’ websites can stay on Starter. If you choose card, checks that use their plan stay paused until they subscribe.</p></fieldset>`}
   ${id&&!me?`<div class="row udanger"><button type="button" class="sm" data-act="uResend" data-id="${esc(id)}">${u.confirmed?'Send password reset':'Resend invite'}</button><button type="button" class="sm${u.status==='suspended'?'':' del'}" data-act="uSuspend" data-id="${esc(id)}" data-on="${u.status==='suspended'?0:1}">${u.status==='suspended'?'Restore access':'Suspend'}</button><button type="button" class="sm del" data-act="uRemove" data-id="${esc(id)}">Remove user</button></div>`:''}`,
   fd=>{
     const role=fd.get('role')||u.role,perms={};Object.keys(PERM_N).forEach(n=>{const d=(SD.ROLE_DEFAULTS[role]||[]).includes(n),v=!!fd.get('pm_'+n);if(role!=='admin'&&v!==d)perms[n]=v});
-    const body={full_name:String(fd.get('full_name')||'').trim(),role,perms,all_sites:!!fd.get('all_sites'),sites:fd.getAll('site'),plan:fd.get('plan'),extra:Math.max(0,Math.min(50,+fd.get('extra')||0)),comp:!!fd.get('comp')};
+    const body={full_name:String(fd.get('full_name')||'').trim(),role,perms,all_sites:!!fd.get('all_sites'),sites:fd.getAll('site'),...(fd.get('pay')?{plan:fd.get('plan'),extra:Math.max(0,Math.min(50,+fd.get('extra')||0)),pay:fd.get('pay')}:{})};
     if(!id){body.email=String(fd.get('email')||'').trim();if(!body.email){toast('Enter their email');return false}}
     else body.id=id;
     saveUser(id?'update':'invite',body);
@@ -4166,7 +4270,7 @@ fromHash();render();
     if(dlg.open)dlg.close();
     render();setSync('ok',RO_OWN?'View only':'Saved');
     pend.forEach(k=>flush(k));
-    dbDone=true;syncGsc(false);loadAgency();
+    dbDone=true;syncGsc(false);loadAgency();billReturn();
   }catch(e){setSync('local');dbDone=true}
 })();
 }

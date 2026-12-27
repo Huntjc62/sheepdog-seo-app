@@ -79,6 +79,17 @@
         if (body.action === 'suspend') { S.users.find(x => x.id === body.id).status = body.on ? 'suspended' : 'active'; save(); return { data: { ok: true }, error: null }; }
         return { data: { ok: true }, error: null };
       }
+      if (name === 'billing') { // a pretend Stripe
+        const u = me(), B = (S.bill ||= { key: true, ready: false, subs: {} }), sub = B.subs[u.id] || null, doc = S.docs.find(d => d.col === 'priv' && d.id === 's_plan' && d.owner === u.id);
+        const st = () => ({ data: { ready: B.ready, mode: 'test', ...(u.role === 'admin' ? { key: B.key } : {}), sub: B.subs[u.id] || null }, error: null });
+        const put = b => { B.subs[u.id] = { plan: b.plan, extra: b.extra, billing: b.billing, status: 'active', renews: '2027-01-28T10:00:00Z', ends: null }; doc.data = { ...doc.data, plan: b.plan, extra: b.extra, due: false }; save(); };
+        if (body.action === 'status' || body.action === 'refresh') { if (body.action === 'refresh' && B.paid) { put(B.paid); B.paid = null; } return st(); }
+        if (body.action === 'setup') { B.ready = true; save(); return { data: { done: ['Added Starter'], ...st().data }, error: null }; }
+        if (body.action === 'checkout') { B.paid = body; save(); return { data: { url: location.pathname + '?checkout=success' }, error: null }; }
+        if (body.action === 'portal') return { data: { url: location.pathname + '?billing=back' }, error: null };
+        if (body.action === 'preview') return { data: { due: body.plan === 'enterprise' ? 6532 : 0, total: body.plan === 'enterprise' ? 6532 : -4000, at: 1 }, error: null };
+        if (body.action === 'change') { put(body); return { data: { ok: true, ...st().data }, error: null }; }
+      }
       if (name === 'openseo') return { data: { payload: { ok: false, error: 'not in test' } }, error: null };
     } },
   }) };

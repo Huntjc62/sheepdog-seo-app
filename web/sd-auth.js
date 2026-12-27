@@ -142,7 +142,8 @@
   #sdAuth .lnk{background:none;color:#c9d2ff;width:auto;min-height:36px;margin:10px 0 0;padding:0;font-weight:500;text-decoration:underline}
   #sdAuth .msg{margin-top:14px;font-size:14px;padding:10px 12px;border-radius:10px;background:#2a1a1d;color:#ffc9c9}
   #sdAuth .msg.ok{background:#16301f;color:#b8f0c8}
-  #sdAuth .foot{margin-top:18px;font-size:12.5px;color:#7d83a6;text-align:center}`;
+  #sdAuth .foot{margin-top:18px;font-size:12.5px;color:#7d83a6;text-align:center}
+  #sdAuth .foot a{color:#a9aec8}`;
   let root;
   function screen(kind, note, ok) {
     if (!root) {
@@ -156,7 +157,7 @@
       <label for="sdE">Email</label><input id="sdE" name="email" type="email" autocomplete="username" required>
       <label for="sdP">Password</label><input id="sdP" name="password" type="password" autocomplete="current-password" required minlength="6">
       <button>Sign in</button><button type="button" class="lnk" data-go="forgot">Forgot your password?</button>${msg}
-      <div class="foot">Accounts are set up by your Sheepdog Marketing admin.</div></form>`;
+      <div class="foot">Accounts are set up by your Sheepdog Marketing admin.<br><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a></div></form>`;
     else if (kind === 'forgot') root.innerHTML = `<form class="box" id="sdF">${head}<h1>Reset your password</h1><p>We’ll email you a link to choose a new one.</p>
       <label for="sdE">Email</label><input id="sdE" name="email" type="email" autocomplete="username" required>
       <button>Send reset link</button><button type="button" class="lnk" data-go="signin">Back to sign in</button>${msg}</form>`;

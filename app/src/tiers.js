@@ -62,7 +62,7 @@ function lockCard(f,small){
   const t=need(f);
   return`<div class="card lkc"><div class="chh"><h3>${LOCKI} ${esc(FEAT[f][0])}</h3>${lockTag(f)}</div><p class="hint">${esc(FEAT[f][1])}</p>${small?'':`<p class="hint" style="margin-top:0">Part of the ${esc(TIERS[t].n)} plan${t==='growth'?' and above':''}.</p>`}<div class="row">${upBtn(t)}<button class="sm ghost" data-tab="plan">Compare plans</button></div></div>`;
 }
-const upBtn=t=>isDemo()?`<button class="sm pri" data-dtier="${t}">Preview the demo on ${esc(TIERS[t].n)}</button>`:RO_OWN?'':`<button class="sm pri" data-plan="${t}">Switch to ${esc(TIERS[t].n)}</button>`;
+const upBtn=t=>isDemo()?`<button class="sm pri" data-dtier="${t}">Preview the demo on ${esc(TIERS[t].n)}</button>`:RO_OWN||(sdOn()&&!isAdm())?(billMine()&&billOpen()&&BILL.ready?`<button class="sm pri" data-act="billPick" data-t="${t}">Upgrade to ${esc(TIERS[t].n)}</button>`:''):`<button class="sm pri" data-plan="${t}">Switch to ${esc(TIERS[t].n)}</button>`;
 function renderLocked(tab){
   const f=TABF[tab],t=need(f),el=$('#v-'+tab);
   const also=TIERS[t].f.filter(x=>!TIERS[tier()].f.includes(x)&&x!==f).slice(0,5);
@@ -81,7 +81,8 @@ function setPlan(t){
 }
 function addExtra(then){
   if(RO_OWN){toast('View only: ask the owner for Contributor access');return}
-  openDlg('Add another website',`<p style="margin:0">Each extra website is <b>${EXTRA} a month</b> on top of your ${esc(TIERS[myPlan()].n)} plan, with the same features and ${num(TIERS[myPlan()].kw)} keywords.</p><p class="hint">Billing isn’t connected in this preview, so nothing is charged yet.</p><p class="hint" style="margin:0">Managing websites for clients? The <button type="button" class="linkb" data-act="agency">Agency plan</button> suits you better.</p>`,()=>{
+  if(sdOn()&&!isAdm()){if(billMine()&&billOpen()&&BILL.ready)return billPick(myPlan(),extras()+1);openDlg('Add another website',`<p style="margin:0">Extra websites are ${EXTRA} a month each. ${billDue()?'Start your subscription first, and choose how many you need.':'Ask Sheepdog Marketing to add one for you.'}</p>`,null);return}
+  openDlg('Add another website',`<p style="margin:0">Each extra website is <b>${EXTRA} a month</b> on top of your ${esc(TIERS[myPlan()].n)} plan, with the same features and ${num(TIERS[myPlan()].kw)} keywords.</p><p class="hint">${sdOn()?'This is your own admin account, so nothing is charged.':'Billing isn’t connected in this preview, so nothing is charged yet.'}</p><p class="hint" style="margin:0"${AGENCY_ON?'':' hidden'}>Managing websites for clients? The <button type="button" class="linkb" data-act="agency">Agency plan</button> suits you better.</p>`,()=>{
     const sp=SP();sp.extra=extras()+1;sp.at=Date.now();save('s_plan');render();toast(`Extra website added (${EXTRA}/month)`);if(then)setTimeout(()=>acctDlg(true),300);
   },`Add for ${EXTRA}/month`);
 }
@@ -129,19 +130,20 @@ function renderPlan(){
   const lim=t=>t==='agency'?'Unlimited client websites':`${TIERS[t].sites} website${TIERS[t].sites===1?'':'s'} · ${num(TIERS[t].kw)} keywords each`;
   const btn=t=>{
     if(t==='agency'){if(myPlan()==='agency'&&own)return'<span class="cur">Your plan</span>';if(MYENQ)return`<span class="cur">Enquiry sent ${esc(new Date(MYENQ.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span><button class="ghost" data-act="agency">Update enquiry</button>`;return'<button class="pri inv" data-act="agency">Get in touch</button>'}
-    if(t===cur&&(own||isDemo()))return`<span class="cur">${isDemo()?'Demo shown as this plan':'Your plan'}</span>`;
+    if(t===cur&&(own&&!billMine()||isDemo()))return`<span class="cur">${isDemo()?'Demo shown as this plan':'Your plan'}</span>`;
     if(isDemo())return`<button data-dtier="${t}">Show demo as ${esc(TIERS[t].n)}</button>`;
-    if(RO_OWN||GRANT||(sdOn()&&!isAdm()))return'';const up=TORD.indexOf(t)>TORD.indexOf(cur);return`<button class="${up?'pri':''}" data-plan="${t}">${up?'Upgrade':'Switch'} to ${esc(TIERS[t].n)}</button>`};
+    const bb=billBtn(t,cur);if(bb)return bb;if(t===cur)return'<span class="cur">Your plan</span>';if(RO_OWN||GRANT||(sdOn()&&!isAdm()))return'';const up=TORD.indexOf(t)>TORD.indexOf(cur);return`<button class="${up?'pri':''}" data-plan="${t}">${up?'Upgrade':'Switch'} to ${esc(TIERS[t].n)}</button>`};
   const rows=[...BASEF.map(([a,d])=>[a,d,null]),...Object.entries(FEAT).map(([k,[a,d]])=>[a,d,k])];
   $('#v-plan').innerHTML=`
   <section><div class="chh"><h2>${own?`You’re on ${esc(TIERS[myPlan()].n)}`:`Plans for your business`}</h2>${own?`<span class="hint">${n} of ${cap===Infinity?'unlimited':cap} website${cap===1?'':'s'}${extras()&&myPlan()!=="agency"?` (${TIERS[myPlan()].sites} included + ${extras()} extra)`:''}${monthly()!=null?(comp()?' · no charge':` · ${gbp(monthly())} a month`):''} · ${num(kn)} of ${num(TIERS[cur].kw)} keywords on ${esc(p?.name||'this account')}</span>`:''}</div>
+  ${own?billCard():''}
   ${own&&!RO_OWN?usageCard():''}
   <p class="note" style="margin:0 0 14px">Every plan is for one business. Starter includes 1 website, Growth 2 and Enterprise 5. Add more websites for ${EXTRA} a month each.</p>
   <div class="tiers${AGC?' t4':''}">${ALL.map(t=>`<div class="tier${t==='agency'?' ag':''}${t===cur&&t!=='agency'&&!GRANT?' on':''}${t==='agency'&&GRANT&&own?' on':''}"><span class="eyebrow">${esc(TIERS[t].n)}</span><p class="hint">${esc(TIERS[t].tag)}</p>${TIERS[t].rec?'<span class="rec">Most popular</span>':''}<div class="price">${t==='agency'?'Custom':gbp(TIERS[t].p)}<small>${t==='agency'?' pricing':' a month'}</small></div><span class="hint">${t==='agency'?'Get in touch for a quote':`or ${gbp(yearly(t))} a year (2 months free)`}</span><b class="lim">${lim(t)}</b>
     <ul>${fl(t).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${btn(t)}</div>`).join('')}</div>
   <div class="card addon"><div class="grow"><b>Extra websites: ${EXTRA} a month each</b><p class="hint" style="margin:2px 0 0">For a second shop, brand or domain. Each one gets your plan’s features and keyword limit.${own&&extras()?` You have ${extras()} extra website${extras()===1?'':'s'} (${EXTRA} × ${extras()} a month).`:''}</p></div>
     ${own&&!RO_OWN&&myPlan()!=='agency'&&(!sdOn()||isAdm())?`<div class="row">${extras()?'<button class="sm ghost" data-act="dropExtra">Remove one</button>':''}<button class="sm pri" data-act="addExtra">Add a website for ${EXTRA}/month</button></div>`:''}</div>
-  <p class="note">Billing isn’t connected in this preview, so plan changes and add-ons take effect straight away and nothing is charged.</p></section>
+  ${sdOn()?(isAdm()?'<p class="note">Changes you make to your own plan here are free and take effect straight away. To set a customer’s plan, use the Users page.</p>':''):'<p class="note">Billing isn’t connected in this preview, so plan changes and add-ons take effect straight away and nothing is charged.</p>'}</section>
   <section><h3 style="margin-bottom:8px">Compare plans</h3><div class="scroll"><table class="cmp"><thead><tr><th>Feature</th>${ALL.map(t=>`<th class="c">${esc(TIERS[t].n)}</th>`).join('')}</tr></thead><tbody>
   <tr><td><b>Price a month</b><div class="sub">Or pay yearly and get 2 months free.</div></td>${TORD.map(t=>`<td class="c"><b>${gbp(TIERS[t].p)}</b></td>`).join('')}${AGC?'<td class="c">Custom</td>':''}</tr>
   <tr><td><b>Websites included</b></td>${TORD.map(t=>`<td class="c">${TIERS[t].sites}</td>`).join('')}${AGC?'<td class="c">Unlimited</td>':''}</tr>
@@ -196,7 +198,7 @@ const HEX=/^#[0-9a-f]{6}$/i;
 function acctDlg(isNew){
   if(isNew){
     if(RO_OWN){toast('View only: ask the owner for Contributor access to add websites');return}
-    if(ownProjects().length>=siteCap()){if(myPlan()==='agency')return;if(sdOn()&&!isAdm()){openDlg('Website limit reached',`<p style="margin:0">Your ${esc(TIERS[myPlan()].n)} plan includes ${siteCap()} website${siteCap()===1?'':'s'}. Ask your Sheepdog Marketing admin to add another for ${EXTRA} a month.</p>`,null);return}addExtra(true);return}
+    if(ownProjects().length>=siteCap()){if(myPlan()==='agency')return;if(billMine()&&billOpen()&&BILL.ready){openDlg('Website limit reached',`<p style="margin:0">Your ${esc(TIERS[myPlan()].n)} plan includes ${siteCap()} website${siteCap()===1?'':'s'}. Each extra one is ${EXTRA} a month.</p>`,()=>{setTimeout(()=>billPick(myPlan(),extras()+1),50)},'Add a website');return}if(sdOn()&&!isAdm()){openDlg('Website limit reached',`<p style="margin:0">Your ${esc(TIERS[myPlan()].n)} plan includes ${siteCap()} website${siteCap()===1?'':'s'}. Ask your Sheepdog Marketing admin to add another for ${EXTRA} a month.</p>`,null);return}addExtra(true);return}
   }
   const p=isNew?{name:'',domain:'',locs:[],svcs:[],brand:{}}:P();if(!p)return;
   if(!isNew&&docRO(p.id)){toast('View only');return}
@@ -266,9 +268,11 @@ const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const secName=k=>({branches:`${LOC} performance`,bkw:`${LOC} keywords`,bopps:`${LOC} opportunities`,bpage:`${LOC} page health`,services:P()?.svcLabel||'Services'})[k]||RSEC[k];
 function renderBnr(){
   const e=$('#bnr');if(!e)return;const p=P();
-  if(!p){e.innerHTML='';return}
+  const bb=typeof billBnr==='function'?billBnr():'';
+  if(!p){e.innerHTML=bb;return}
   if(isDemo())e.innerHTML=`<div class="bnr"><span class="grow"><b>Demo account.</b> Real data for ${esc(p.name)}, shown as the ${esc(TIERS[tier()].n)} plan${RO_DEMO?'. It’s view only.':'. You can edit it because you manage this page.'}</span><span class="chips">${TORD.map(t=>`<button class="chip" data-dtier="${t}" aria-pressed="${tier()===t}">${esc(TIERS[t].n)}</button>`).join('')}</span>${RO_OWN||!can('add_websites')?'':'<button class="sm pri" data-act="newAcct">Add your own website</button>'}</div>`;
   else if(overLimit(p))e.innerHTML=`<div class="bnr warn"><span class="grow"><b>${esc(p.name)} is over your plan’s website limit,</b> so it’s view only. Add an extra website for ${EXTRA} a month, or delete one you no longer need.</span><button class="sm pri" data-act="addExtra">Add a website for ${EXTRA}/month</button><button class="sm del" data-act="delProj">Delete this website</button></div>`;
   else if(RO_OWN)e.innerHTML=`<div class="bnr"><span class="grow"><b>View only.</b> Ask the page owner for Contributor access to add your own websites.</span></div>`;
   else e.innerHTML='';
+  if(bb)e.insertAdjacentHTML('afterbegin',bb);
 }

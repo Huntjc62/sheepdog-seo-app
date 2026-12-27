@@ -156,6 +156,23 @@ Plan allowances are enforced on the server, not just in the browser. For every p
 
 If you change an allowance, change it in `app/src/tiers.js`, `app/src/oseo2.js` **and** `supabase/functions/_shared/usage.ts`, then redeploy the function. `tests/gateway/usage.test.mjs` fails if they don't match. Apply `20261227000000_usage_ledger.sql` before deploying the function.
 
+## Card payments (Stripe)
+
+Built like the Sheepdog Marketing Hub: Stripe Checkout to subscribe, Stripe's billing portal for cards, invoices and cancelling, and a signed webhook that sets the plan. Both products can share one Stripe account. Everything made here is marked `app=sheepdog-seo`, with price lookup keys starting `seo_`, and its own portal settings.
+
+1. In Supabase, go to **Edge Functions → Secrets** and add `STRIPE_SECRET_KEY` (a test key, `sk_test_...`, first).
+2. Sign in to the app as an admin, open **Plans** and press **Set up Stripe**. It makes the products, prices, portal settings and webhook. It's safe to run again.
+3. On **Users**, set someone's "How they pay" to **By card**. Their paid checks stay paused until they subscribe on their Plans page.
+4. Try it with card `4242 4242 4242 4242`. To go live, swap the secret for your `sk_live_...` key and press **Set up Stripe** again.
+
+`stripe-webhook` must be deployed with JWT checking **off**; the other functions keep it on. Prices are in `app/src/tiers.js`, `site/build.py` and `supabase/functions/_shared/billing.ts`: change all three, then run set-up again.
+
+**Sharing the account with the Hub:** Stripe sends every subscription update to both products. This one ignores the Hub's. The Hub's webhook must also ignore subscriptions marked `app=sheepdog-seo`, or it will answer them with errors.
+
+## Legal pages
+
+The privacy policy, terms and cookie notice are in `site/legal.py`. Fill in your business details in `site/business.json`, then run `python3 site/build.py`. When you change the terms, change the date there and `TERMS_VERSION` in `_shared/billing.ts`.
+
 ## Testing the security rules
 
 You need PostgreSQL 16 running locally (see `tests/sql/run.sh` for the socket and port). Then:
@@ -163,6 +180,8 @@ You need PostgreSQL 16 running locally (see `tests/sql/run.sh` for the socket an
 ```bash
 tests/sql/run.sh
 node --experimental-strip-types tests/gateway/usage.test.mjs
+stripe-mock -http-port 12111 &   # github.com/stripe/stripe-mock
+deno test -A tests/gateway/billing.test.ts
 ```
 
 ## Notes

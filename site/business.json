@@ -1,0 +1,11 @@
+{
+  "_note": "Your business details, shown on the privacy policy, terms and cookie notice. Fill these in, then run: python3 site/build.py. Leave company_number or vat_number empty if you don't have one.",
+  "trading_name": "Sheepdog Marketing",
+  "legal_name": "",
+  "address": "",
+  "company_number": "",
+  "vat_number": "",
+  "email": "",
+  "ico_number": "",
+  "updated": "28 December 2026"
+}

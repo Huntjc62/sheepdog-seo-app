@@ -8,7 +8,8 @@
 //   OPENSEO_MCP_URL  the OpenSEO MCP server address
 //   OPENSEO_TOKEN    an OpenSEO access token for your account
 import { admin, caller, cors, hasPerm, json } from "../_shared/auth.ts";
-import { capsFor, paidCall } from "../_shared/usage.ts";
+import { callTool } from "../_shared/openseo.ts";
+import { capsFor, paidCall, paymentDue } from "../_shared/usage.ts";
 
 // Tools that read data already paid for, or cost nothing
 const FREE = new Set([
@@ -26,60 +27,6 @@ const PAID = new Set([
 ]);
 // Tools used while linking a website to an OpenSEO project
 const SETUP = new Set(["list_projects"]);
-
-let session: { id: string | null; at: number } | null = null;
-
-async function rpc(method: string, params: unknown, id: number | null) {
-  const url = Deno.env.get("OPENSEO_MCP_URL"), token = Deno.env.get("OPENSEO_TOKEN");
-  if (!url || !token) throw new Error("OpenSEO isn’t connected yet. Set OPENSEO_MCP_URL and OPENSEO_TOKEN in Supabase.");
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json", Accept: "application/json, text/event-stream", Authorization: `Bearer ${token}`,
-  };
-  if (session?.id) headers["Mcp-Session-Id"] = session.id;
-  const body: Record<string, unknown> = { jsonrpc: "2.0", method, params };
-  if (id !== null) body.id = id;
-  const r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
-  const sid = r.headers.get("Mcp-Session-Id");
-  if (sid) session = { id: sid, at: Date.now() };
-  if (id === null) return null;
-  if (r.status === 404 && session) { session = null; throw new Error("session"); }
-  if (!r.ok) throw new Error(`OpenSEO answered ${r.status}`);
-  const text = await r.text();
-  if ((r.headers.get("content-type") ?? "").includes("text/event-stream")) {
-    for (const line of text.split("\n").reverse()) {
-      if (!line.startsWith("data:")) continue;
-      const m = JSON.parse(line.slice(5));
-      if (m.id === id) return m;
-    }
-    throw new Error("OpenSEO sent no answer");
-  }
-  return JSON.parse(text);
-}
-
-async function callTool(name: string, args: unknown) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      if (!session || Date.now() - session.at > 20 * 60e3) {
-        session = null;
-        const init = await rpc("initialize", {
-          protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "sheepdog-seo", version: "1.0" },
-        }, 1);
-        if (init?.error) throw new Error(init.error.message);
-        await rpc("notifications/initialized", {}, null);
-      }
-      const res = await rpc("tools/call", { name, arguments: args ?? {} }, 2);
-      if (res?.error) return { ok: false, error: res.error.message };
-      const out = res?.result ?? {};
-      const text = (out.content ?? []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("\n");
-      if (out.isError) return { ok: false, error: text || "OpenSEO returned an error" };
-      if (out.structuredContent) return out.structuredContent;
-      try { return JSON.parse(text); } catch { return { text }; }
-    } catch (e) {
-      if ((e as Error).message === "session" && attempt === 0) continue;
-      throw e;
-    }
-  }
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -125,9 +72,13 @@ Deno.serve(async (req) => {
       return data;
     };
     const plan = await one(sb.from("docs").select("data").eq("col", "priv").eq("id", "s_plan").eq("owner", p.id).maybeSingle());
+    const pl = (plan as { data: Record<string, unknown> } | null)?.data ?? null;
+    // Card customers who haven't paid can still look at their data and stop schedules, but not run paid checks
+    if (p.role !== "admin" && paymentDue(pl) && !(tool === "set_rank_tracker_schedule" && args.scheduleInterval === "manual"))
+      return json({ payload: { ok: false, error: "Your subscription isn’t active, so checks are paused. Open Plans to start it or update your card." } });
     const payload = await paidCall({
       user: p.id,
-      caps: capsFor((plan as { data: Record<string, unknown> } | null)?.data ?? null),
+      caps: capsFor(pl),
       enforce: p.role !== "admin",
       rpc: (fn, a) => one(sb.rpc(fn, a)),
       tracker: (id) => one(sb.from("usage_trackers").select("user_id,sched,est,monthly").eq("tracker_id", id).maybeSingle()),

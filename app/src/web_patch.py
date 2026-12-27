@@ -17,3 +17,5 @@ src=src.replace("<title>", "<meta name=\"robots\" content=\"noindex\">\n<title>"
 src=src.replace('</style>', open('src/web.css').read()+'</style>',1)
 # No shared demo in the standalone version: Heritage Healthcare is a real client website here
 rep("const DEMO_PID='p_heritage';", "const DEMO_PID='p__none';")
+# card payments: load once the person's plan is known
+rep("dbDone=true;syncGsc(false);loadAgency();", "dbDone=true;syncGsc(false);loadAgency();billReturn();")

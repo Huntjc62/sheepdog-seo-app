@@ -1,12 +1,13 @@
 // Sheepdog SEO: user management for admins.
 // POST { action, ...fields } with the signed-in admin's access token.
 //   list                                   -> everyone, their access, plan and sign-in state
-//   invite { email, full_name, role, perms, all_sites, sites, plan, extra }
-//   update { id, full_name, role, perms, all_sites, sites, plan, extra }
+//   invite { email, full_name, role, perms, all_sites, sites, plan, extra, pay }   pay: invoice | card | free
+//   update { id, full_name, role, perms, all_sites, sites, plan, extra, pay }
 //   suspend { id, on }                     -> block or restore sign-in
 //   resend  { id }                         -> email a new invite or password-reset link
 //   remove  { id }                         -> delete the person and their sign-in
 import { admin, caller, cors, json, PERMS } from "../_shared/auth.ts";
+import { isLiveKey, isOpen, rowOf, stripeKey, trimSchedules } from "../_shared/billing.ts";
 
 const ROLES = ["admin", "manager", "editor", "viewer"];
 const PLANS = ["starter", "growth", "enterprise"];
@@ -36,6 +37,10 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
 
+  const live = isLiveKey(stripeKey());
+  /** Paying by card right now? Then Stripe decides their plan, not this screen. */
+  const byCard = async (id: string) => { const r = await rowOf({ sb, live }, id); return !!r && isOpen(r.status); };
+
   const setAccess = async (id: string) => {
     if (Array.isArray(b.sites)) {
       const sites = [...new Set((b.sites as unknown[]).filter((s) => typeof s === "string" && /^p_[A-Za-z0-9_-]{1,40}$/.test(s as string)))] as string[];
@@ -45,12 +50,15 @@ Deno.serve(async (req) => {
         if (error) throw error;
       }
     }
-    if (typeof b.plan === "string" || typeof b.extra === "number" || typeof b.comp === "boolean") {
+    const pay = typeof b.pay === "string" ? b.pay : typeof b.comp === "boolean" ? (b.comp ? "free" : "invoice") : null;
+    if (pay && !["invoice", "card", "free"].includes(pay)) throw new Error("Unknown way to pay");
+    if ((typeof b.plan === "string" || typeof b.extra === "number" || pay) && !(await byCard(id))) {
       const { data: cur } = await sb.from("docs").select("data").eq("col", "priv").eq("id", "s_plan").eq("owner", id).maybeSingle();
       const d = { ...(cur?.data ?? {}), id: "s_plan" } as Record<string, unknown>;
       if (typeof b.plan === "string") { if (!PLANS.includes(b.plan)) throw new Error("Unknown plan"); d.plan = b.plan; }
       if (typeof b.extra === "number") d.extra = Math.max(0, Math.min(50, Math.floor(b.extra)));
-      if (typeof b.comp === "boolean") d.comp = b.comp;
+      // Card customers get their paid checks once they've subscribed; the Stripe webhook clears "due"
+      if (pay) { d.comp = pay === "free"; d.bill = pay === "card" ? "card" : "invoice"; d.due = pay === "card"; }
       d.at = Date.now();
       const { error } = await sb.from("docs").upsert({ col: "priv", id: "s_plan", owner: id, okey: id, data: d }, { onConflict: "col,id,okey" });
       if (error) throw error;
@@ -60,11 +68,12 @@ Deno.serve(async (req) => {
   try {
     switch (b.action) {
       case "list": {
-        const [{ data: people }, { data: access }, { data: plans }, { data: sites }, auth] = await Promise.all([
+        const [{ data: people }, { data: access }, { data: plans }, { data: sites }, { data: subs }, auth] = await Promise.all([
           sb.from("profiles").select("*").order("created_at"),
           sb.from("site_access").select("*"),
           sb.from("docs").select("owner,data").eq("col", "priv").eq("id", "s_plan"),
           sb.from("docs").select("id,owner,data->>name,data->>domain").eq("col", "ws").like("id", "p\\_%"),
+          sb.from("subscriptions").select("user_id,plan,extra,billing,status,current_period_end,ends_at").eq("live", live),
           sb.auth.admin.listUsers({ perPage: 1000 }),
         ]);
         const au = new Map((auth.data?.users ?? []).map((u) => [u.id, u]));
@@ -73,6 +82,7 @@ Deno.serve(async (req) => {
             ...p,
             sites: (access ?? []).filter((a) => a.user_id === p.id).map((a) => a.site),
             plan: (plans ?? []).find((x) => x.owner === p.id)?.data ?? null,
+            sub: (subs ?? []).find((x) => x.user_id === p.id && x.status !== "none") ?? null,
             last_sign_in_at: au.get(p.id)?.last_sign_in_at ?? null,
             confirmed: !!au.get(p.id)?.email_confirmed_at,
           })),
@@ -120,6 +130,9 @@ Deno.serve(async (req) => {
       case "remove": {
         const id = String(b.id ?? "");
         if (id === who.profile.id) return json({ error: "You can’t remove yourself." }, 400);
+        if (await byCard(id)) return json({ error: "They still have a card subscription, so they’d keep being charged. Cancel it in Stripe first, then remove them." }, 400);
+        // Scheduled rank checks would carry on costing money after they've gone
+        if ((await trimSchedules(sb, id, 0)).left > 0) return json({ error: "Couldn’t stop their scheduled rank checks. Try again in a minute." }, 502);
         const { error } = await sb.auth.admin.deleteUser(id);
         if (error) throw error;
         return json({ ok: true });

@@ -9,3 +9,4 @@ supabase/.branches/
 app/index.html
 tests/web/seed.js
 tests/web/out/
+__pycache__/

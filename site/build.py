@@ -7,7 +7,9 @@ Writes web/index.html, features.html, pricing.html, faq.html, contact.html, site
 favicon.svg, robots.txt, sitemap.xml and img/. The app itself is web/app.html (built from app/src).
 Prices and allowances below match app/src/tiers.js and app/src/oseo2.js: change both together.
 """
-import html, os, shutil
+import html, os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import legal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'web')
@@ -96,6 +98,7 @@ def page(slug, title, desc, body, extra_head=''):
    <div><h2>Sheepdog SEO</h2><ul><li><a href="/features">Features</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
    <div><h2>Your account</h2><ul><li><a href="/contact">Book a demo</a></li><li><a href="/app">Sign in</a></li></ul></div>
    <div><h2>Sheepdog Marketing</h2><ul><li><a href="{HUB}">The Sheepdog Marketing Hub</a></li><li><a href="/contact">Talk to the team</a></li></ul></div>
+   <div><h2>Legal</h2><ul><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms of Service</a></li><li><a href="/cookies">Cookie Notice</a></li></ul></div>
   </div>
   <div class="legal"><span>© <span id="yr">2026</span> Sheepdog Marketing</span><span>Screens show a made-up example business.</span></div>
  </div>
@@ -190,12 +193,17 @@ def build():
     for f in ('site.css', 'site.js', 'favicon.svg', 'robots.txt'):
         shutil.copy(os.path.join(HERE, f), os.path.join(OUT, f))
 
-    pages = {'index': home(), 'features': features(), 'pricing': pricing(), 'faq': faqpage(), 'contact': contact()}
+    pages = {'index': home(), 'features': features(), 'pricing': pricing(), 'faq': faqpage(), 'contact': contact(),
+             'privacy': page('privacy', 'Privacy Policy · Sheepdog SEO', 'How Sheepdog SEO collects, uses and protects personal data and your Google data.', legal.privacy()),
+             'terms': page('terms', 'Terms of Service · Sheepdog SEO', 'The terms for using Sheepdog SEO: plans, limits, payment, cancelling and liability.', legal.terms(PLANS, 45)),
+             'cookies': page('cookies', 'Cookie Notice · Sheepdog SEO', 'What Sheepdog SEO stores in your browser, and why.', legal.cookies())}
+    if legal.MISSING:
+        print('! Legal pages: still to fill in in site/business.json:', ', '.join(legal.MISSING))
     for name, htm in pages.items():
         with open(os.path.join(OUT, name + '.html'), 'w') as fh:
             fh.write(htm)
     with open(os.path.join(OUT, 'sitemap.xml'), 'w') as fh:
-        locs = [BASE + '/'] + [f'{BASE}/{s}' for s, _ in PAGES]
+        locs = [BASE + '/'] + [f'{BASE}/{s}' for s, _ in PAGES + legal.LINKS]
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                  + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in locs) + '</urlset>\n')
     print('wrote', ', '.join(pages), 'to', os.path.normpath(OUT))
@@ -515,7 +523,7 @@ def contact():
    <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
    <p class="msg" hidden tabindex="-1" role="status"></p>
    <div><button class="btn" type="submit">Request my demo</button></div>
-   <p class="fine">We only use these details to reply to you about Sheepdog SEO. We don’t add you to a mailing list.</p>
+   <p class="fine">We only use these details to reply to you about Sheepdog SEO. We don’t add you to a mailing list. See our <a href="/privacy">Privacy Policy</a>.</p>
   </form>
   <div class="side">
    <div class="card"><div class="icon">{I['phone']}</div><h3>What happens next</h3><p>Someone from Sheepdog Marketing will reply within one working day to find a time that suits you.</p></div>
