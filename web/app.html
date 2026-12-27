@@ -849,6 +849,11 @@ dialog h3{font-size:18px;font-weight:650;letter-spacing:-.02em}
 .usebox{background:light-dark(#f4f5fd,#181b3c);border:1px solid light-dark(#e2e4f6,#2a2e62);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5}
 .usebox b{color:var(--ink)}
 @media(max-width:640px){.syncb{justify-content:flex-start;margin-top:-12px}.syncd{display:none}}
+/* demo requests: the Reply link looks like a small button */
+a.btn-l{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;font-size:13px;font-weight:550;border-radius:7px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);box-shadow:var(--sh1);text-decoration:none;vertical-align:middle}
+a.btn-l:hover{border-color:var(--ink)}
+#enqs select.enqst{min-height:34px;font-size:13.5px;padding:4px 30px 4px 10px;width:auto}
+.chip[aria-pressed=true] b{color:inherit}
 /* standalone: users and sign-in pieces */
 .sme{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
 .sme .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pu,#2a2c7a);color:#fff;font-weight:700;flex:none}
@@ -1776,13 +1781,13 @@ function renderProj(){
 function updNav(){
   const p=P(),S=p?stats():null,as=p&&has('tech')?auditStats():null;
   const L={users:'Users',alerts:'Alerts',comps:'Competitors',serp:'SERP analyser',rt:'Rank tracker',groups:'Keyword groups',research:'Keyword research',content:'Content brief',pages:'Pages',digest:'Weekly digest',overview:'Overview',opps:'Opportunities',rankings:'Keywords',gsc:'Search Console',ga:'Analytics',branches:LOCS,services:p?.svcLabel||'Services',tech:'Technical SEO',data:'Search & links',reports:'Reports',plan:'Plans'};
-  const N={rankings:[S?.ks.length,'keywords tracked'],opps:[S?S.ks.filter(k=>{const c=S.inf.get(k).cur;return c>3&&c<=20}).length:0,'keywords at positions 4–20'],tech:[as?.warnPages,'pages need a fix'],branches:[has('locations')?LOC_N():0,'locations'],alerts:[p?unread():0,'new alerts'],comps:[p?.comp&&has('comps')?cmpPinned().length:0,'competitors followed']};
+  const N={rankings:[S?.ks.length,'keywords tracked'],opps:[S?S.ks.filter(k=>{const c=S.inf.get(k).cur;return c>3&&c<=20}).length:0,'keywords at positions 4–20'],tech:[as?.warnPages,'pages need a fix'],branches:[has('locations')?LOC_N():0,'locations'],alerts:[p?unread():0,'new alerts'],comps:[p?.comp&&has('comps')?cmpPinned().length:0,'competitors followed'],users:[window.WENQ_NEW||0,'new demo requests']};
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>{
     const t=b.dataset.tab,lk=TABF[t]&&!has(TABF[t]),[n,w]=N[t]||[],e=b.querySelector('.nb');
     b.querySelector('.l').textContent=L[t];
     if(lk){e.innerHTML=LOCKI;e.className='nb lk';e.title=`Part of the ${TIERS[need(TABF[t])].n} plan`}
     else if(t==='digest'&&dgDue()){e.textContent='Due';e.className='nb hot';e.title='This week’s digest is due'}
-    else{e.textContent=n?num(n):'';e.className='nb'+(n?'':' z')+(t==='alerts'&&n?' hot':'');e.title=n?`${num(n)} ${w}`:''}
+    else{e.textContent=n?num(n):'';e.className='nb'+(n?'':' z')+((t==='alerts'||t==='users')&&n?' hot':'');e.title=n?`${num(n)} ${w}`:''}
   });
   $('#sAcct').hidden=!!RO||!can('edit_settings');$('#sNew').hidden=!!RO_OWN||!can('add_websites');
   {const u=$('#tabs [data-tab=users]');if(u)u.hidden=!isAdm();const pl=$('#tabs [data-tab=plan]');if(pl)pl.hidden=!can('see_plan')}
@@ -3819,7 +3824,8 @@ function renderUsers(){
    <td>${u.status==='suspended'?'<span class="lose"><b>Suspended</b></span>':u.confirmed?'Active':'<span class="sub">Invite sent</span>'}</td>
    <td class="sub">${u.last_sign_in_at?fmtDay(ymd(new Date(u.last_sign_in_at))):'Never'}</td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No one matches.</td></tr>'}
   </tbody></table></div></div>
-  <p class="note">New people get an email invite to choose their password. Roles set the starting permissions; you can switch any permission on or off per person. Admins always have every permission and can open every website.</p></section>`;
+  <p class="note">New people get an email invite to choose their password. Roles set the starting permissions; you can switch any permission on or off per person. Admins always have every permission and can open every website.</p></section>${enqHtml()}`;
+  if(WENQ==null&&!WENQ_BUSY)loadEnq();
 }
 function userDlg(id){
   const u=id?USERS.find(x=>x.id===id):{role:'viewer',perms:{},sites:[],all_sites:false,plan:{plan:'starter',extra:0},full_name:'',email:''};if(!u)return;
@@ -3866,6 +3872,53 @@ Object.assign(GROW,{
 });
 function confirmIt(t,msg){if(t.dataset.sure==='1')return true;t.dataset.sure='1';const o=t.textContent;t.textContent='Click again to confirm';t.title=msg;toast(msg);setTimeout(()=>{t.dataset.sure='';t.textContent=o},4000);return false}
 document.addEventListener('input',e=>{if(e.target.id!=='uQ')return;ui.uf=e.target.value;clearTimeout(window.__uT);window.__uT=setTimeout(()=>{renderUsers();const i=$('#uQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)});
+
+/* ---------- demo requests from the public website (admins only; table site_enquiries) ---------- */
+let WENQ=null,WENQ_ERR='',WENQ_BUSY=false;
+const ENQ_ST=[['new','New'],['contacted','Contacted'],['won','Became a customer'],['closed','Closed']];
+async function loadEnq(){if(!isAdm()||!window.SD?.sb||WENQ_BUSY)return;WENQ_BUSY=true;
+  try{const{data,error}=await SD.sb.from('site_enquiries').select('*').order('created_at',{ascending:false}).limit(500);if(error)throw error;WENQ=data||[];WENQ_ERR=''}
+  catch(e){WENQ_ERR=e.message||String(e);WENQ=WENQ||[]}
+  WENQ_BUSY=false;window.WENQ_NEW=WENQ.filter(x=>x.status==='new').length;updNav();if(ui.tab==='users')renderUsers()}
+function enqHtml(){
+  if(!isAdm())return'';
+  if(WENQ==null)return`<section style="margin-top:22px"><h2>Website demo requests</h2><p class="hint">Loading…</p></section>`;
+  const f=ui.enqf||'new',cnt=v=>v==='all'?WENQ.length:WENQ.filter(x=>x.status===v).length;
+  const q=(ui.enqq||'').toLowerCase(),L=WENQ.filter(x=>(f==='all'||x.status===f)&&(!q||[x.name,x.email,x.business,x.website,x.message].join(' ').toLowerCase().includes(q)));
+  const site=w=>{if(!w)return'';const u=/^https?:\/\//i.test(w)?w:'https://'+w;return/^https?:\/\/[^\s"'<>]+$/i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(w.replace(/^https?:\/\//i,'').replace(/\/$/,''))}</a>`:esc(w)};
+  const reply=x=>`mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent('Your Sheepdog SEO demo')}&body=${encodeURIComponent(`Hi ${String(x.name||'').split(' ')[0]},\n\nThanks for asking for a demo of Sheepdog SEO. `)}`;
+  return`<section id="enqs" style="margin-top:22px"><div class="chh"><div><h2>Website demo requests</h2><p class="hint" style="margin:4px 0 0">Sent from the Book a demo page on the website. Only admins can see these.</p></div><div class="row"><button class="sm" data-act="enqReload">Refresh</button>${WENQ.length?'<button class="sm" data-act="enqCsv">Download CSV</button>':''}</div></div>
+  ${WENQ_ERR?`<div class="bnr warn" role="alert">Couldn’t load demo requests: ${esc(WENQ_ERR)}</div>`:''}
+  <div class="filters" style="margin:0 0 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="chips" role="group" aria-label="Show">${[...ENQ_ST,['all','All']].map(([v,l])=>`<button class="chip" data-act="enqF" data-v="${v}" aria-pressed="${f===v}">${esc(l)} <b>${cnt(v)}</b></button>`).join('')}</div>
+   <input id="enqQ" type="search" placeholder="Find a request" value="${esc(ui.enqq||'')}" aria-label="Find a demo request" style="max-width:260px"></div>
+  <div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>Person</th><th>Business</th><th>Plan</th><th>Message</th><th>Status</th><th><span class="vh">Actions</span></th></tr></thead><tbody>
+  ${L.map(x=>`<tr><td class="sub" style="white-space:nowrap">${esc(fmtDay(ymd(new Date(x.created_at))))}<div class="sub">${esc(new Date(x.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}</div></td>
+   <td><b>${esc(x.name)}</b><div class="sub"><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></div></td>
+   <td>${esc(x.business)}<div class="sub">${site(x.website)}</div></td>
+   <td>${x.plan&&TIERS[x.plan]?esc(TIERS[x.plan].n):'<span class="sub">Not sure</span>'}</td>
+   <td class="sub" style="max-width:340px;white-space:pre-wrap">${x.message?esc(x.message):'–'}</td>
+   <td><select class="enqst" data-id="${esc(x.id)}" aria-label="Status for ${esc(x.name)}">${ENQ_ST.map(([v,l])=>`<option value="${v}"${x.status===v?' selected':''}>${esc(l)}</option>`).join('')}</select></td>
+   <td style="white-space:nowrap"><a class="sm btn-l" href="${esc(reply(x))}" data-act="enqReply" data-id="${esc(x.id)}">Reply</a> <button class="sm del" data-act="enqDel" data-id="${esc(x.id)}">Delete</button></td></tr>`).join('')||`<tr><td colspan="7" class="hint">${WENQ.length?'No requests match.':'No demo requests yet. They’ll appear here when someone fills in the form on the website.'}</td></tr>`}
+  </tbody></table></div></div></section>`;
+}
+async function enqSet(id,patch,msg){
+  try{const{error}=await SD.sb.from('site_enquiries').update(patch).eq('id',+id);if(error)throw error;const x=WENQ.find(r=>String(r.id)===String(id));if(x)Object.assign(x,patch);toast(msg)}
+  catch(e){toast('Couldn’t save: '+(e.message||e))}
+  window.WENQ_NEW=WENQ.filter(x=>x.status==='new').length;updNav();renderUsers()}
+Object.assign(GROW,{
+  enqF:t=>{ui.enqf=t.dataset.v;renderUsers()},
+  enqReload:()=>{WENQ=null;renderUsers()},
+  enqReply:t=>{const x=WENQ.find(r=>String(r.id)===t.dataset.id);if(x&&x.status==='new')setTimeout(()=>enqSet(x.id,{status:'contacted'},'Marked as contacted'),300)},
+  enqDel:async t=>{if(!confirmIt(t,'Delete this demo request for good?'))return;
+    try{const{error}=await SD.sb.from('site_enquiries').delete().eq('id',+t.dataset.id);if(error)throw error;WENQ=WENQ.filter(r=>String(r.id)!==t.dataset.id);toast('Request deleted')}catch(e){toast('Couldn’t delete: '+(e.message||e))}
+    window.WENQ_NEW=WENQ.filter(x=>x.status==='new').length;updNav();renderUsers()},
+  enqCsv:()=>{const rows=[['Received','Name','Email','Business','Website','Plan','Message','Status'],...WENQ.map(x=>[x.created_at,x.name,x.email,x.business,x.website||'',x.plan||'',x.message||'',x.status])];
+    const c=rows.map(r=>r.map(v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='sheepdog-seo-demo-requests.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+});
+document.addEventListener('change',e=>{if(e.target.classList?.contains('enqst'))enqSet(e.target.dataset.id,{status:e.target.value},'Status saved')});
+document.addEventListener('input',e=>{if(e.target.id!=='enqQ')return;ui.enqq=e.target.value;clearTimeout(window.__eT);window.__eT=setTimeout(()=>{renderUsers();const i=$('#enqQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)});
+setTimeout(()=>{if(isAdm())loadEnq()},1500);
 
 fromHash();render();
 

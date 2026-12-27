@@ -14,7 +14,8 @@
   function q(table) {
     const f = []; let one = null, op = 'select', payload = null, rng = null;
     const api = {
-      select() { return api; }, order() { return api; },
+      select() { return api; }, order() { return api; }, limit() { return api; },
+      update(row) { op = 'update'; payload = row; return api; },
       eq(k, v) { f.push(r => (k.includes('->') ? true : r[k] === v)); return api; },
       like(k, v) { const re = new RegExp('^' + v.replace(/\\_/g, '_').replace(/%/g, '.*') + '$'); f.push(r => re.test(r[k])); return api; },
       range(a, b) { rng = [a, b]; return api; },
@@ -24,6 +25,14 @@
       then(res, rej) { return Promise.resolve(run()).then(res, rej); },
     };
     function run() {
+      if (table === 'site_enquiries') {
+        S.enq ||= [{ id: 1, created_at: '2026-12-26T10:15:00Z', name: 'Sam Example', email: 'sam@example.com', business: 'Example Plumbing', website: 'exampleplumbing.co.uk', plan: 'growth', message: 'We cover 3 towns.', page: '/contact', status: 'new' }, { id: 2, created_at: '2026-12-20T09:00:00Z', name: 'Alex Test', email: 'alex@example.com', business: 'Test Cafe', website: '', plan: '', message: '', page: '/contact', status: 'contacted' }];
+        if (me()?.role !== 'admin') return { data: [], error: null };
+        const rows = S.enq.filter(r => f.every(g => g(r)));
+        if (op === 'update') { rows.forEach(r => Object.assign(r, payload)); save(); return { error: null }; }
+        if (op === 'delete') { S.enq = S.enq.filter(r => !rows.includes(r)); save(); return { error: null }; }
+        return { data: rows.map(r => ({ ...r })), error: null };
+      }
       if (table === 'profiles') {
         let rows = S.users.filter(u => u.id === me()?.id || me()?.role === 'admin').filter(r => f.every(g => g(r)));
         return { data: one ? rows[0] || null : rows, error: null };

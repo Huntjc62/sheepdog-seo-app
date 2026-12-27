@@ -165,13 +165,13 @@ function renderProj(){
 function updNav(){
   const p=P(),S=p?stats():null,as=p&&has('tech')?auditStats():null;
   const L={users:'Users',alerts:'Alerts',comps:'Competitors',serp:'SERP analyser',rt:'Rank tracker',groups:'Keyword groups',research:'Keyword research',content:'Content brief',pages:'Pages',digest:'Weekly digest',overview:'Overview',opps:'Opportunities',rankings:'Keywords',gsc:'Search Console',ga:'Analytics',branches:LOCS,services:p?.svcLabel||'Services',tech:'Technical SEO',data:'Search & links',reports:'Reports',plan:'Plans'};
-  const N={rankings:[S?.ks.length,'keywords tracked'],opps:[S?S.ks.filter(k=>{const c=S.inf.get(k).cur;return c>3&&c<=20}).length:0,'keywords at positions 4–20'],tech:[as?.warnPages,'pages need a fix'],branches:[has('locations')?LOC_N():0,'locations'],alerts:[p?unread():0,'new alerts'],comps:[p?.comp&&has('comps')?cmpPinned().length:0,'competitors followed']};
+  const N={rankings:[S?.ks.length,'keywords tracked'],opps:[S?S.ks.filter(k=>{const c=S.inf.get(k).cur;return c>3&&c<=20}).length:0,'keywords at positions 4–20'],tech:[as?.warnPages,'pages need a fix'],branches:[has('locations')?LOC_N():0,'locations'],alerts:[p?unread():0,'new alerts'],comps:[p?.comp&&has('comps')?cmpPinned().length:0,'competitors followed'],users:[window.WENQ_NEW||0,'new demo requests']};
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>{
     const t=b.dataset.tab,lk=TABF[t]&&!has(TABF[t]),[n,w]=N[t]||[],e=b.querySelector('.nb');
     b.querySelector('.l').textContent=L[t];
     if(lk){e.innerHTML=LOCKI;e.className='nb lk';e.title=`Part of the ${TIERS[need(TABF[t])].n} plan`}
     else if(t==='digest'&&dgDue()){e.textContent='Due';e.className='nb hot';e.title='This week’s digest is due'}
-    else{e.textContent=n?num(n):'';e.className='nb'+(n?'':' z')+(t==='alerts'&&n?' hot':'');e.title=n?`${num(n)} ${w}`:''}
+    else{e.textContent=n?num(n):'';e.className='nb'+(n?'':' z')+((t==='alerts'||t==='users')&&n?' hot':'');e.title=n?`${num(n)} ${w}`:''}
   });
   $('#sAcct').hidden=!!RO||!can('edit_settings');$('#sNew').hidden=!!RO_OWN||!can('add_websites');
   {const u=$('#tabs [data-tab=users]');if(u)u.hidden=!isAdm();const pl=$('#tabs [data-tab=plan]');if(pl)pl.hidden=!can('see_plan')}
