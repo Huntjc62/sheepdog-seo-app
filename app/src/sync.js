@@ -20,7 +20,7 @@ const SYNC_SRC={
 };
 const CORE=['gsc','rk','au'];
 // what each page shows; paid pages name the check a resync runs
-const SYNC_PAGE={rankings:['gsc','rk'],tech:['au'],gsc:['lgsc'],ga:['lga'],data:['gsc','lga','bl'],
+const SYNC_PAGE={rankings:['gsc','rk'],improve:['gsc','rk','au'],tech:['au'],gsc:['lgsc'],ga:['lga'],data:['gsc','lga','bl'],
   rt:{paid:'rt'},comps:{paid:'cmp'},serp:{paid:'serp'},research:{paid:'res'},content:{paid:'cb'}};
 function paidInfo(kind){
   const p=P();
